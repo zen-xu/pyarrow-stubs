@@ -553,7 +553,7 @@ class FileSystem(_Weakrefable):
         compression: str | None = "detect",
         buffer_size: int | None = None,
         metadata: dict[str, str] | None = None,
-    ):
+    ) -> NativeFile:
         """
         Open an output stream for appending.
 
