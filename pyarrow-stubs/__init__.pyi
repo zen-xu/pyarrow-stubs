@@ -107,7 +107,7 @@ from pyarrow.lib import (
     UuidType,
     JsonType,
     OpaqueType,
-    PyExtensionType,
+    PyExtensionType,  # ty: ignore[deprecated]
     UnknownExtensionType,
     register_extension_type,
     unregister_extension_type,

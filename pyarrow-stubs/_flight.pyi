@@ -492,7 +492,7 @@ class MetadataRecordBatchWriter(_CRecordBatchWriter):
         """Prepare to write data to this stream with the given schema."""
     def write_metadata(self, buf: Buffer) -> None:
         """Write Flight metadata by itself."""
-    def write_batch(self, batch: RecordBatch) -> None:  # type: ignore[override]
+    def write_batch(self, batch: RecordBatch) -> None:  # ty: ignore[incompatible-method-override]
         """
         Write RecordBatch to stream.
 
@@ -1076,9 +1076,9 @@ class _ServerMiddlewareFactoryWrapper(ServerMiddlewareFactory):
     """Wrapper to bundle server middleware into a single C++ one."""
 
     def __init__(self, factories: dict[str, ServerMiddlewareFactory]) -> None: ...
-    def start_call(  # type: ignore[override]
+    def start_call(
         self, info: CallInfo, headers: dict[str, list[str] | list[bytes]]
-    ) -> _ServerMiddlewareFactoryWrapper | None: ...
+    ) -> _ServerMiddlewareWrapper | None: ...
 
 class _ServerMiddlewareWrapper(ServerMiddleware):
     def __init__(self, middleware: dict[str, ServerMiddleware]) -> None: ...

@@ -42,7 +42,7 @@ class ParquetFileFormat(FileFormat):
     ) -> None: ...
     @property
     def read_options(self) -> ParquetReadOptions: ...
-    def make_write_options(self) -> ParquetFileWriteOptions: ...  # type: ignore[override]
+    def make_write_options(self, **kwargs) -> ParquetFileWriteOptions: ...
     def equals(self, other: ParquetFileFormat) -> bool: ...
     @property
     def default_extname(self) -> str: ...
@@ -207,7 +207,6 @@ class ParquetFileWriteOptions(FileWriteOptions):
     def _set_arrow_properties(self) -> None: ...
     def _set_encryption_config(self) -> None: ...
 
-@dataclass(kw_only=True)
 class ParquetFragmentScanOptions(FragmentScanOptions):
     """
     Scan-specific options for Parquet fragments.
@@ -249,16 +248,29 @@ class ParquetFragmentScanOptions(FragmentScanOptions):
         If True, verify the page checksum for each page read from the file.
     """
 
-    use_buffered_stream: bool = False
-    buffer_size: int = 8192
-    pre_buffer: bool = True
-    cache_options: CacheOptions | None = None
-    thrift_string_size_limit: int | None = None
-    thrift_container_size_limit: int | None = None
-    decryption_config: ParquetDecryptionConfig | None = None
-    decryption_properties: FileDecryptionProperties | None = None
-    page_checksum_verification: bool = False
+    use_buffered_stream: bool
+    buffer_size: int
+    pre_buffer: bool
+    cache_options: CacheOptions | None
+    thrift_string_size_limit: int | None
+    thrift_container_size_limit: int | None
+    decryption_config: ParquetDecryptionConfig | None
+    decryption_properties: FileDecryptionProperties | None
+    page_checksum_verification: bool
 
+    def __init__(
+        self,
+        *,
+        use_buffered_stream: bool = False,
+        buffer_size: int = 8192,
+        pre_buffer: bool = True,
+        cache_options: CacheOptions | None = None,
+        thrift_string_size_limit: int | None = None,
+        thrift_container_size_limit: int | None = None,
+        decryption_config: ParquetDecryptionConfig | None = None,
+        decryption_properties: FileDecryptionProperties | None = None,
+        page_checksum_verification: bool = False,
+    ) -> None: ...
     def equals(self, other: ParquetFragmentScanOptions) -> bool: ...
 
 @dataclass

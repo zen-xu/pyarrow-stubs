@@ -295,7 +295,7 @@ class LargeListViewScalar(Scalar[types.LargeListViewType[_DataTypeT]]):
 class StructScalar(Scalar[types.StructType], collections.abc.Mapping[str, Scalar]):
     def __len__(self) -> int: ...
     def __iter__(self) -> Iterator[str]: ...
-    def __getitem__(self, __key: str) -> Scalar[Any]: ...  # type: ignore[override]
+    def __getitem__(self, __key: str) -> Scalar[Any]: ...
     def _as_py_tuple(self) -> list[tuple[str, Any]]: ...
 
 class MapScalar(Scalar[types.MapType[types._K, types._ValueT]]):
@@ -387,10 +387,10 @@ class FixedShapeTensorScalar(ExtensionScalar):
             Tensor represented stored in FixedShapeTensorScalar.
         """
 
-_V = TypeVar("_V")
+_V_co = TypeVar("_V_co", covariant=True)
 
-class NullableCollection(Protocol[_V]):  # pyright: ignore[reportInvalidTypeVarUse]
-    def __iter__(self) -> Iterator[_V] | Iterator[_V | None]: ...
+class NullableCollection(Protocol[_V_co]):
+    def __iter__(self) -> Iterator[_V_co | None]: ...
     def __len__(self) -> int: ...
     def __contains__(self, item: Any, /) -> bool: ...
 
@@ -409,7 +409,7 @@ def scalar(
     memory_pool: MemoryPool | None = None,
 ) -> BinaryScalar: ...
 @overload
-def scalar(  # pyright: ignore[reportOverlappingOverload]
+def scalar(
     value: bool,
     *,
     from_pandas: bool | None = None,
@@ -437,7 +437,7 @@ def scalar(
     memory_pool: MemoryPool | None = None,
 ) -> Decimal128Scalar: ...
 @overload
-def scalar(  # pyright: ignore[reportOverlappingOverload]
+def scalar(
     value: dt.datetime,
     *,
     from_pandas: bool | None = None,
@@ -465,7 +465,7 @@ def scalar(
     memory_pool: MemoryPool | None = None,
 ) -> DurationScalar[Literal["us"]]: ...
 @overload
-def scalar(  # pyright: ignore[reportOverlappingOverload]
+def scalar(
     value: MonthDayNano,
     *,
     from_pandas: bool | None = None,

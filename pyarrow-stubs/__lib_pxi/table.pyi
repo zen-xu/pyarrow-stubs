@@ -54,11 +54,11 @@ from pyarrow.lib import Device, MemoryManager, MemoryPool, MonthDayNano, Schema
 from pyarrow.lib import Field as _Field
 
 from . import array, scalar, types
-from .array import Array, NullableCollection, StructArray, _CastAs, _PandasConvertible
+from .array import Array, StructArray, _CastAs, _PandasConvertible
 from .device import DeviceAllocationType
 from .io import Buffer
 from .ipc import RecordBatchReader
-from .scalar import Int64Scalar, Scalar
+from .scalar import Int64Scalar, NullableCollection, Scalar
 from .tensor import Tensor
 from .types import DataType, _AsPyType, _BasicDataType, _DataTypeT
 
@@ -1133,7 +1133,7 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         >>> n_legs.num_chunks
         2
         """
-    def chunk(self, i: int) -> ChunkedArray[_Scalar_co]:
+    def chunk(self, i: int) -> Array[_Scalar_co]:
         """
         Select a chunk by its index.
 
@@ -1158,7 +1158,7 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         ]
         """
     @property
-    def chunks(self) -> list[Array[_Scalar_co]]:
+    def chunks(self: ChunkedArray[_ScalarT]) -> list[Array[_ScalarT]]:
         """
         Convert to a list of single-chunked arrays.
 
