@@ -44,6 +44,7 @@ from pyarrow._stubs_typing import (
     NullEncoding,
     NullSelectionBehavior,
     Order,
+    PyScalar,
     SupportArrowArray,
     SupportArrowDeviceArray,
     SupportArrowStream,
@@ -52,6 +53,7 @@ from pyarrow.compute import ArrayOrChunkedArray, Expression
 from pyarrow.interchange.dataframe import _PyArrowDataFrame
 from pyarrow.lib import Device, MemoryManager, MemoryPool, MonthDayNano, Schema
 from pyarrow.lib import Field as _Field
+from typing_extensions import CapsuleType
 
 from . import array, scalar, types
 from .array import Array, StructArray, _CastAs, _PandasConvertible
@@ -60,9 +62,10 @@ from .io import Buffer
 from .ipc import RecordBatchReader
 from .scalar import Int64Scalar, NullableCollection, Scalar
 from .tensor import Tensor
-from .types import DataType, _AsPyType, _BasicDataType, _DataTypeT
+from .types import DataType, _BasicDataType, _DataTypeT
 
 Field: TypeAlias = _Field[DataType]
+_AsPyType = TypeVar("_AsPyType")
 _ScalarT = TypeVar("_ScalarT", bound=Scalar)
 _Scalar_co = TypeVar("_Scalar_co", bound=Scalar, covariant=True)
 
@@ -315,7 +318,6 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         -------
         value : Scalar (index) or ChunkedArray (slice)
         """
-    def getitem(self, i: int) -> Scalar: ...
     def is_null(self, *, nan_is_null: bool = False) -> ChunkedArray[scalar.BooleanScalar]:
         """
         Return boolean array indicating the null values.
@@ -391,7 +393,7 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
           ]
         ]
         """
-    def fill_null(self, fill_value: Scalar[_DataTypeT]) -> Self:
+    def fill_null(self, fill_value: Scalar | PyScalar) -> Self:
         """
         Replace each null element in values with fill_value.
 
@@ -425,7 +427,7 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
           ]
         ]
         """
-    def equals(self, other: Self) -> bool:
+    def equals(self, other: ChunkedArray[Scalar]) -> bool:
         """
         Return whether the contents of two chunked arrays are equal.
 
@@ -476,12 +478,17 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     def cast(
         self,
         target_type: None = None,
-        safe: bool | None = None,
-        options: CastOptions | None = None,
-    ) -> Self: ...
+        safe: None = None,
+        *,
+        options: CastOptions,
+    ) -> ChunkedArray[Scalar[DataType]]: ...
     @overload
     def cast(
-        self, target_type: _CastAs, safe: bool | None = None, options: CastOptions | None = None
+        self, target_type: None, safe: None, options: CastOptions
+    ) -> ChunkedArray[Scalar[DataType]]: ...
+    @overload
+    def cast(
+        self, target_type: _CastAs, safe: bool | None = None, options: None = None
     ) -> ChunkedArray[Scalar[_CastAs]]: ...
     def cast(self, *args, **kwargs):
         """
@@ -515,7 +522,16 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         >>> n_legs_seconds.type
         DurationType(duration[s])
         """
-    def dictionary_encode(self, null_encoding: NullEncoding = "mask") -> Self:
+    @overload
+    def dictionary_encode(
+        self: ChunkedArray[Scalar[types._BasicValueT]], null_encoding: NullEncoding = "mask"
+    ) -> ChunkedArray[scalar.DictionaryScalar[types.Int32Type, types._BasicValueT]]: ...
+    @overload
+    def dictionary_encode(
+        self: ChunkedArray[scalar.DictionaryScalar[types._IndexT, types._BasicValueT]],
+        null_encoding: NullEncoding = "mask",
+    ) -> ChunkedArray[scalar.DictionaryScalar[types._IndexT, types._BasicValueT]]: ...
+    def dictionary_encode(self, null_encoding="mask"):
         """
         Compute dictionary-encoded representation of array.
 
@@ -677,7 +693,7 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
           100
         ]
         """
-    def unique(self) -> ChunkedArray[_Scalar_co]:
+    def unique(self) -> Array[_Scalar_co]:
         """
         Compute distinct elements in array
 
@@ -1224,20 +1240,7 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def iterchunks(
         self: ChunkedArray[scalar.Int32Scalar],
-    ) -> Generator[array.Int32Array, None, None]:
-        """
-        Convert to an iterator of ChunkArrays.
-
-        Examples
-        --------
-        >>> import pyarrow as pa
-        >>> n_legs = pa.chunked_array([[2, 2, 4], [4, None, 100]])
-        >>> for i in n_legs.iterchunks():
-        ...     print(i.null_count)
-        0
-        1
-
-        """
+    ) -> Generator[array.Int32Array, None, None]: ...
     @overload
     def iterchunks(
         self: ChunkedArray[scalar.UInt64Scalar],
@@ -1292,6 +1295,10 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     ) -> Generator[array.Time64Array[types._Time64Unit], None, None]: ...
     @overload
     def iterchunks(
+        self: ChunkedArray[scalar.TimestampScalar[types._Unit, types._Tz]],
+    ) -> Generator[array.TimestampArray[types._Unit, types._Tz], None, None]: ...
+    @overload
+    def iterchunks(
         self: ChunkedArray[scalar.DurationScalar[types._Unit]],
     ) -> Generator[array.DurationArray[types._Unit], None, None]: ...
     @overload
@@ -1340,6 +1347,10 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     ) -> Generator[array.LargeListArray[_DataTypeT], None, None]: ...
     @overload
     def iterchunks(
+        self: ChunkedArray[scalar.ListViewScalar[_DataTypeT]],
+    ) -> Generator[array.ListViewArray[_DataTypeT], None, None]: ...
+    @overload
+    def iterchunks(
         self: ChunkedArray[scalar.LargeListViewScalar[_DataTypeT]],
     ) -> Generator[array.LargeListViewArray[_DataTypeT], None, None]: ...
     @overload
@@ -1356,8 +1367,10 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     ) -> Generator[array.DictionaryArray[types._IndexT, types._BasicValueT], None, None]: ...
     @overload
     def iterchunks(
-        self: ChunkedArray[scalar.RunEndEncodedScalar],
-    ) -> Generator[array.RunEndEncodedArray, None, None]: ...
+        self: ChunkedArray[scalar.RunEndEncodedScalar[types._RunEndType, types._BasicValueT]],
+    ) -> Generator[
+        array.RunEndEncodedArray[types._RunEndType, types._BasicValueT], None, None
+    ]: ...
     @overload
     def iterchunks(
         self: ChunkedArray[scalar.UnionScalar],
@@ -1378,6 +1391,8 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     def iterchunks(
         self: ChunkedArray[scalar.OpaqueScalar],
     ) -> Generator[array.OpaqueArray, None, None]: ...
+    @overload
+    def iterchunks(self) -> Generator[Array[_Scalar_co], None, None]: ...
     def iterchunks(self):
         """
         Convert to an iterator of ChunkArrays.
@@ -1393,11 +1408,44 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
 
         """
     def __iter__(self) -> Iterator[_Scalar_co]: ...
+    @overload
     def to_pylist(
         self: ChunkedArray[Scalar[_BasicDataType[_AsPyType]]],
         *,
         maps_as_pydicts: Literal["lossy", "strict"] | None = None,
-    ) -> list[_AsPyType | None]:
+    ) -> list[_AsPyType | None]: ...
+    @overload
+    def to_pylist(
+        self: ChunkedArray[scalar.StructScalar],
+        *,
+        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
+    ) -> list[dict[str, object] | None]: ...
+    @overload
+    def to_pylist(
+        self: ChunkedArray[
+            Scalar[
+                types.DictionaryType[Any, _BasicDataType[_AsPyType], Any]
+                | types.RunEndEncodedType[Any, _BasicDataType[_AsPyType]]
+            ]
+        ],
+        *,
+        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
+    ) -> list[_AsPyType | None]: ...
+    @overload
+    def to_pylist(
+        self: ChunkedArray[
+            Scalar[
+                types.ListType[_BasicDataType[_AsPyType]]
+                | types.LargeListType[_BasicDataType[_AsPyType]]
+                | types.ListViewType[_BasicDataType[_AsPyType]]
+                | types.LargeListViewType[_BasicDataType[_AsPyType]]
+                | types.FixedSizeListType[_BasicDataType[_AsPyType], Any]
+            ]
+        ],
+        *,
+        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
+    ) -> list[list[_AsPyType | None] | None]: ...
+    def to_pylist(self, *, maps_as_pydicts=None):
         """
         Convert to a list of native Python objects.
 
@@ -1422,7 +1470,7 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         >>> n_legs.to_pylist()
         [2, 2, 4, 4, None, 100]
         """
-    def __arrow_c_stream__(self, requested_schema=None) -> Any:
+    def __arrow_c_stream__(self, requested_schema: CapsuleType | None = None) -> CapsuleType:
         """
         Export to a C ArrowArrayStream PyCapsule.
 
@@ -1458,247 +1506,330 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         Whether all chunks in the ChunkedArray are CPU-accessible.
         """
 
+_Chunks: TypeAlias = (
+    Iterable[Iterable[object] | SupportArrowArray] | SupportArrowStream | SupportArrowArray
+)
+
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[bool]],
+    arrays: Array[_ScalarT] | ChunkedArray[_ScalarT] | Iterable[Array[_ScalarT]],
+    type: None = None,
+) -> ChunkedArray[_ScalarT]: ...
+@overload
+def chunked_array(
+    arrays: Iterable[NullableCollection[None]],
+    type: None = None,
+) -> ChunkedArray[scalar.NullScalar]: ...
+@overload
+def chunked_array(
+    arrays: Iterable[NullableCollection[bool]],
     type: None = None,
 ) -> ChunkedArray[scalar.BooleanScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[int]],
+    arrays: Iterable[NullableCollection[int]],
     type: None = None,
 ) -> ChunkedArray[scalar.Int64Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[float]],
+    arrays: Iterable[NullableCollection[float]],
     type: None = None,
 ) -> ChunkedArray[scalar.DoubleScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[Decimal]],
+    arrays: Iterable[NullableCollection[Decimal]],
     type: None = None,
 ) -> ChunkedArray[scalar.Decimal128Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[dict[str, Any]]],
+    arrays: Iterable[NullableCollection[dict[str, Any]]],
     type: None = None,
 ) -> ChunkedArray[scalar.StructScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[dt.datetime]],
+    arrays: Iterable[NullableCollection[dt.datetime]],
     type: None = None,
 ) -> ChunkedArray[scalar.TimestampScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[dt.date]],
+    arrays: Iterable[NullableCollection[dt.date]],
     type: None = None,
 ) -> ChunkedArray[scalar.Date32Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[dt.time]],
+    arrays: Iterable[NullableCollection[dt.time]],
     type: None = None,
 ) -> ChunkedArray[scalar.Time64Scalar[Literal["us"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[dt.timedelta]],
+    arrays: Iterable[NullableCollection[dt.timedelta]],
     type: None = None,
 ) -> ChunkedArray[scalar.DurationScalar[Literal["us"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[MonthDayNano]],
+    arrays: Iterable[NullableCollection[MonthDayNano]],
     type: None = None,
 ) -> ChunkedArray[scalar.MonthDayNanoIntervalScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[str]],
+    arrays: Iterable[NullableCollection[str]],
     type: None = None,
 ) -> ChunkedArray[scalar.StringScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[bytes]],
+    arrays: Iterable[NullableCollection[bytes]],
     type: None = None,
 ) -> ChunkedArray[scalar.BinaryScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[NullableCollection[list[Any]]],
+    arrays: Iterable[NullableCollection[list[Any]]],
     type: None = None,
 ) -> ChunkedArray[scalar.ListScalar[Any]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["null"] | types.NullType,
 ) -> ChunkedArray[scalar.NullScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["bool", "boolean"] | types.BoolType,
 ) -> ChunkedArray[scalar.BooleanScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["i1", "int8"] | types.Int8Type,
 ) -> ChunkedArray[scalar.Int8Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["i2", "int16"] | types.Int16Type,
 ) -> ChunkedArray[scalar.Int16Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["i4", "int32"] | types.Int32Type,
 ) -> ChunkedArray[scalar.Int32Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["i8", "int64"] | types.Int64Type,
 ) -> ChunkedArray[scalar.Int64Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["u1", "uint8"] | types.UInt8Type,
 ) -> ChunkedArray[scalar.UInt8Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["u2", "uint16"] | types.UInt16Type,
 ) -> ChunkedArray[scalar.UInt16Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["u4", "uint32"] | types.Uint32Type,
 ) -> ChunkedArray[scalar.UInt32Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["u8", "uint64"] | types.UInt64Type,
 ) -> ChunkedArray[scalar.UInt64Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["f2", "halffloat", "float16"] | types.Float16Type,
 ) -> ChunkedArray[scalar.HalfFloatScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["f4", "float", "float32"] | types.Float32Type,
 ) -> ChunkedArray[scalar.FloatScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["f8", "double", "float64"] | types.Float64Type,
 ) -> ChunkedArray[scalar.DoubleScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["string", "str", "utf8"] | types.StringType,
 ) -> ChunkedArray[scalar.StringScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["binary"] | types.BinaryType,
 ) -> ChunkedArray[scalar.BinaryScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["large_string", "large_str", "large_utf8"] | types.LargeStringType,
 ) -> ChunkedArray[scalar.LargeStringScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["large_binary"] | types.LargeBinaryType,
 ) -> ChunkedArray[scalar.LargeBinaryScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["binary_view"] | types.BinaryViewType,
 ) -> ChunkedArray[scalar.BinaryViewScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["string_view"] | types.StringViewType,
 ) -> ChunkedArray[scalar.StringViewScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["date32", "date32[day]"] | types.Date32Type,
 ) -> ChunkedArray[scalar.Date32Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["date64", "date64[ms]"] | types.Date64Type,
 ) -> ChunkedArray[scalar.Date64Scalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["time32[s]"] | types.Time32Type[Literal["s"]],
 ) -> ChunkedArray[scalar.Time32Scalar[Literal["s"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["time32[ms]"] | types.Time32Type[Literal["ms"]],
 ) -> ChunkedArray[scalar.Time32Scalar[Literal["ms"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["time64[us]"] | types.Time64Type[Literal["us"]],
 ) -> ChunkedArray[scalar.Time64Scalar[Literal["us"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["time64[ns]"] | types.Time64Type[Literal["ns"]],
 ) -> ChunkedArray[scalar.Time64Scalar[Literal["ns"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["timestamp[s]"] | types.TimestampType[Literal["s"]],
 ) -> ChunkedArray[scalar.TimestampScalar[Literal["s"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["timestamp[ms]"] | types.TimestampType[Literal["ms"]],
 ) -> ChunkedArray[scalar.TimestampScalar[Literal["ms"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["timestamp[us]"] | types.TimestampType[Literal["us"]],
 ) -> ChunkedArray[scalar.TimestampScalar[Literal["us"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["timestamp[ns]"] | types.TimestampType[Literal["ns"]],
 ) -> ChunkedArray[scalar.TimestampScalar[Literal["ns"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["duration[s]"] | types.DurationType[Literal["s"]],
 ) -> ChunkedArray[scalar.DurationScalar[Literal["s"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["duration[ms]"] | types.DurationType[Literal["ms"]],
 ) -> ChunkedArray[scalar.DurationScalar[Literal["ms"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["duration[us]"] | types.DurationType[Literal["us"]],
 ) -> ChunkedArray[scalar.DurationScalar[Literal["us"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any] | SupportArrowStream | SupportArrowArray],
+    arrays: _Chunks,
     type: Literal["duration[ns]"] | types.DurationType[Literal["ns"]],
 ) -> ChunkedArray[scalar.DurationScalar[Literal["ns"]]]: ...
 @overload
 def chunked_array(
-    values: Iterable[Iterable[Any]] | SupportArrowStream | SupportArrowArray,
+    arrays: _Chunks,
     type: Literal["month_day_nano_interval"] | types.MonthDayNanoIntervalType,
 ) -> ChunkedArray[scalar.MonthDayNanoIntervalScalar]: ...
 @overload
 def chunked_array(
-    values: Iterable[Array[_ScalarT]],
-    type: None = None,
-) -> ChunkedArray[_ScalarT]: ...
-def chunked_array(value, type=None):
+    arrays: _Chunks, type: types.TimestampType[types._Unit, types._Tz]
+) -> ChunkedArray[scalar.TimestampScalar[types._Unit, types._Tz]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.Decimal32Type[types._Precision, types._Scale]
+) -> ChunkedArray[scalar.Decimal32Scalar[types._Precision, types._Scale]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.Decimal64Type[types._Precision, types._Scale]
+) -> ChunkedArray[scalar.Decimal64Scalar[types._Precision, types._Scale]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.Decimal128Type[types._Precision, types._Scale]
+) -> ChunkedArray[scalar.Decimal128Scalar[types._Precision, types._Scale]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.Decimal256Type[types._Precision, types._Scale]
+) -> ChunkedArray[scalar.Decimal256Scalar[types._Precision, types._Scale]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.FixedSizeBinaryType
+) -> ChunkedArray[scalar.FixedSizeBinaryScalar]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.ListType[_DataTypeT]
+) -> ChunkedArray[scalar.ListScalar[_DataTypeT]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.FixedSizeListType[_DataTypeT, types._Size]
+) -> ChunkedArray[scalar.FixedSizeListScalar[_DataTypeT, types._Size]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.LargeListType[_DataTypeT]
+) -> ChunkedArray[scalar.LargeListScalar[_DataTypeT]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.ListViewType[_DataTypeT]
+) -> ChunkedArray[scalar.ListViewScalar[_DataTypeT]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.LargeListViewType[_DataTypeT]
+) -> ChunkedArray[scalar.LargeListViewScalar[_DataTypeT]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.StructType
+) -> ChunkedArray[scalar.StructScalar]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.MapType[array._MapKeyT, array._MapItemT, types._Ordered]
+) -> ChunkedArray[scalar.MapScalar[array._MapKeyT, array._MapItemT]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.DictionaryType[types._IndexT, types._BasicValueT, types._Ordered]
+) -> ChunkedArray[scalar.DictionaryScalar[types._IndexT, types._BasicValueT]]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.RunEndEncodedType[types._RunEndType, types._BasicValueT]
+) -> ChunkedArray[scalar.RunEndEncodedScalar[types._RunEndType, types._BasicValueT]]: ...
+@overload
+def chunked_array(arrays: _Chunks, type: types.UnionType) -> ChunkedArray[scalar.UnionScalar]: ...
+@overload
+def chunked_array(arrays: _Chunks, type: types.Bool8Type) -> ChunkedArray[scalar.Bool8Scalar]: ...
+@overload
+def chunked_array(arrays: _Chunks, type: types.UuidType) -> ChunkedArray[scalar.UuidScalar]: ...
+@overload
+def chunked_array(arrays: _Chunks, type: types.JsonType) -> ChunkedArray[scalar.JsonScalar]: ...
+@overload
+def chunked_array(
+    arrays: _Chunks, type: types.OpaqueType
+) -> ChunkedArray[scalar.OpaqueScalar]: ...
+@overload
+def chunked_array(arrays: _Chunks, type: _DataTypeT) -> ChunkedArray[Scalar[_DataTypeT]]: ...
+def chunked_array(arrays, type=None):
     """
     Construct chunked array from list of array-like objects
 
@@ -3320,9 +3451,7 @@ class RecordBatch(_Tabular[Array]):
         n_legs: [2,4,5,100]
         """
     @classmethod
-    def from_struct_array(
-        cls, struct_array: StructArray | ChunkedArray[scalar.StructScalar]
-    ) -> Self:
+    def from_struct_array(cls, struct_array: StructArray) -> Self:
         """
         Construct a RecordBatch from a StructArray.
 
@@ -3459,7 +3588,9 @@ class RecordBatch(_Tabular[Array]):
 
         This is a low-level function intended for expert users.
         """
-    def __arrow_c_array__(self, requested_schema=None):
+    def __arrow_c_array__(
+        self, requested_schema: CapsuleType | None = None
+    ) -> tuple[CapsuleType, CapsuleType]:
         """
         Get a pair of PyCapsules containing a C ArrowArray representation of the object.
 
@@ -3477,7 +3608,7 @@ class RecordBatch(_Tabular[Array]):
             A pair of PyCapsules containing a C ArrowSchema and ArrowArray,
             respectively.
         """
-    def __arrow_c_stream__(self, requested_schema=None):
+    def __arrow_c_stream__(self, requested_schema: CapsuleType | None = None) -> CapsuleType:
         """
         Export the batch as an Arrow C stream PyCapsule.
 
@@ -3545,7 +3676,9 @@ class RecordBatch(_Tabular[Array]):
 
         This is a low-level function intended for expert users.
         """
-    def __arrow_c_device_array__(self, requested_schema=None, **kwargs):
+    def __arrow_c_device_array__(
+        self, requested_schema: CapsuleType | None = None, **kwargs
+    ) -> tuple[CapsuleType, CapsuleType]:
         """
         Get a pair of PyCapsules containing a C ArrowDeviceArray representation
         of the object.
@@ -3617,7 +3750,12 @@ class RecordBatch(_Tabular[Array]):
         RecordBatch
         """
 
-def table_to_blocks(options, table: Table, categories, extension_columns): ...
+def table_to_blocks(
+    options: dict[str, object],
+    table: Table,
+    categories: Iterable[str] | None,
+    extension_columns: Iterable[str] | None,
+) -> list[dict[str, object]]: ...
 
 JoinType: TypeAlias = Literal[
     "left semi",
@@ -4060,7 +4198,7 @@ class Table(_Tabular[ChunkedArray[Any]]):
         ["Flamingo","Parrot","Dog","Horse","Brittle stars","Centipede"]  -- indices:
         [3,4,5]]
         """
-    def equals(self, other: Self, check_metadata: bool = False) -> Self:
+    def equals(self, other: Self, check_metadata: bool = False) -> bool:
         """
         Check if contents of two tables are equal.
 
@@ -5057,7 +5195,7 @@ class Table(_Tabular[ChunkedArray[Any]]):
         n_legs: [[null,5,null,5,null]]
         animal: [[null,"Brittle stars",null,"Brittle stars",null]]
         """
-    def __arrow_c_stream__(self, requested_schema=None):
+    def __arrow_c_stream__(self, requested_schema: CapsuleType | None = None) -> CapsuleType:
         """
         Export the table as an Arrow C stream PyCapsule.
 
@@ -5224,7 +5362,7 @@ def record_batch(
 
 @overload
 def table(
-    data: Mapping[str, Sequence[Any] | Array[Any]],
+    data: Mapping[str, Sequence[Any] | ArrayOrChunkedArray[Any] | np.ndarray],
     schema: Schema | None = None,
     metadata: MetaData | None = None,
     nthreads: int | None = None,
@@ -5459,8 +5597,8 @@ class TableGroupBy:
     values_sum: [[3,7,5]]
     """
 
-    keys: str | list[str]
-    def __init__(self, table: Table, keys: str | list[str], use_threads: bool = True): ...
+    keys: list[str]
+    def __init__(self, table: Table, keys: str | list[str], use_threads: bool = True) -> None: ...
     def aggregate(
         self,
         aggregations: Iterable[

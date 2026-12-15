@@ -8,7 +8,7 @@ from ._fs import FileSystem
 from .lib import KeyValueMetadata
 
 class _ProxyOptions(TypedDict):
-    schema: Required[Literal["http", "https"]]
+    scheme: Required[Literal["http", "https"]]
     host: Required[str]
     port: Required[int]
     username: NotRequired[str]
@@ -41,7 +41,7 @@ def resolve_s3_region(bucket: str) -> str: ...
 
 class S3RetryStrategy:
     max_attempts: int
-    def __init__(self, max_attempts=3) -> None: ...
+    def __init__(self, max_attempts: int = 3) -> None: ...
 
 class AwsStandardS3RetryStrategy(S3RetryStrategy): ...
 class AwsDefaultS3RetryStrategy(S3RetryStrategy): ...
@@ -57,7 +57,7 @@ class S3FileSystem(FileSystem):
         region: str | None = None,
         request_timeout: float | None = None,
         connect_timeout: float | None = None,
-        scheme: Literal["http", "https"] = "https",
+        scheme: Literal["http", "https"] | None = None,
         endpoint_override: str | None = None,
         background_writes: bool = True,
         default_metadata: dict | KeyValueMetadata | None = None,

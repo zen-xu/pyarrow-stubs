@@ -43,15 +43,21 @@ dev = [
   "pandas",
   "pandas-stubs",
   "pre-commit",
+  "pytest>=9.2.0",
   "ruff==0.15.18",
   "scipy",
   "sparse",
   "ty>=1,<2",
   "types-cffi",
+  "typing-extensions>=4.16.0",
 ]
 
 [tool.uv.dependency-groups]
 dev = { requires-python = ">=3.11" }
+
+[tool.ty.src]
+# pytest matches intentional diagnostics in these files against inline expectations.
+exclude = ["tests/typing/test_*.py"]
 
 [tool.ruff]
 fix            = true

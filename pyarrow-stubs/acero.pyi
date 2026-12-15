@@ -8,7 +8,7 @@ if sys.version_info >= (3, 10):
     from typing import TypeAlias
 else:
     from typing_extensions import TypeAlias
-from typing import Literal
+from typing import Literal, Sequence
 
 from . import lib
 from .compute import Expression, FunctionOptions
@@ -41,14 +41,14 @@ class ProjectNodeOptions(ExecNodeOptions):
 class AggregateNodeOptions(ExecNodeOptions):
     def __init__(
         self,
-        aggregates: list[tuple[list[str], str, FunctionOptions, str]],
+        aggregates: list[tuple[_StrOrExpr | list[_StrOrExpr], str, FunctionOptions | None, str]],
         keys: list[_StrOrExpr] | None = None,
     ) -> None: ...
 
 class OrderByNodeOptions(ExecNodeOptions):
     def __init__(
         self,
-        sort_keys: tuple[tuple[str, Literal["ascending", "descending"]], ...] = (),
+        sort_keys: Sequence[tuple[_StrOrExpr, Literal["ascending", "descending"]]] = (),
         *,
         null_placement: Literal["at_start", "at_end"] = "at_end",
     ) -> None: ...

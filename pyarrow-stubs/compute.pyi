@@ -88,7 +88,8 @@ from pyarrow._compute import register_tabular_function as register_tabular_funct
 from pyarrow._compute import register_vector_function as register_vector_function
 
 from pyarrow._compute import _Order, _Placement
-from pyarrow._stubs_typing import ArrayLike, ScalarLike
+from pyarrow._stubs_typing import ScalarLike
+from .__lib_pxi.types import _BasicValueT, _IndexT
 from . import lib
 
 _F = TypeVar("_F", bound=Callable[..., Any])
@@ -127,7 +128,7 @@ def field(*name_or_index: str | tuple[str, ...] | int) -> Expression:
     <pyarrow.compute.Expression FieldRef.Nested(FieldRef.Name(a) ...
     """
 
-def scalar(value: bool | float | str) -> Expression:
+def scalar(value: lib.Scalar | bool | float | str | bytes | None) -> Expression:
     """Expression representing a scalar value.
 
     Creates an Expression object representing a scalar value that can be used
@@ -197,11 +198,15 @@ BinaryScalar: TypeAlias = (
 )
 StringScalar: TypeAlias = lib.Scalar[lib.StringType] | lib.Scalar[lib.LargeStringType]
 StringOrBinaryScalar: TypeAlias = StringScalar | BinaryScalar
-_ListScalar: TypeAlias = lib.ListViewScalar[_DataTypeT] | lib.FixedSizeListScalar[_DataTypeT, Any]
-_LargeListScalar: TypeAlias = lib.LargeListScalar[_DataTypeT] | lib.LargeListViewScalar[_DataTypeT]
-ListScalar: TypeAlias = (
-    lib.ListScalar[_DataTypeT] | _ListScalar[_DataTypeT] | _LargeListScalar[_DataTypeT]
+_ListScalar: TypeAlias = (
+    lib.Scalar[lib.ListType[_DataTypeT]]
+    | lib.Scalar[lib.ListViewType[_DataTypeT]]
+    | lib.Scalar[lib.FixedSizeListType[_DataTypeT, Any]]
 )
+_LargeListScalar: TypeAlias = (
+    lib.Scalar[lib.LargeListType[_DataTypeT]] | lib.Scalar[lib.LargeListViewType[_DataTypeT]]
+)
+ListScalar: TypeAlias = _ListScalar[_DataTypeT] | _LargeListScalar[_DataTypeT]
 TemporalScalar: TypeAlias = (
     lib.Date32Scalar
     | lib.Date64Scalar
@@ -215,17 +220,19 @@ NumericOrDurationScalar: TypeAlias = NumericScalar | lib.DurationScalar
 NumericOrTemporalScalar: TypeAlias = NumericScalar | TemporalScalar
 
 _NumericOrTemporalScalarT = TypeVar("_NumericOrTemporalScalarT", bound=NumericOrTemporalScalar)
-NumericArray: TypeAlias = ArrayOrChunkedArray[_NumericScalarT]
+NumericArray: TypeAlias = ArrayOrChunkedArray[NumericScalar]
 _NumericArrayT = TypeVar("_NumericArrayT", bound=NumericArray)
 _NumericScalarT = TypeVar("_NumericScalarT", bound=NumericScalar)
 _NumericOrDurationT = TypeVar("_NumericOrDurationT", bound=NumericOrDurationScalar)
 NumericOrDurationArray: TypeAlias = ArrayOrChunkedArray[NumericOrDurationScalar]
 _NumericOrDurationArrayT = TypeVar("_NumericOrDurationArrayT", bound=NumericOrDurationArray)
-NumericOrTemporalArray: TypeAlias = ArrayOrChunkedArray[_NumericOrTemporalScalarT]
+NumericOrTemporalArray: TypeAlias = ArrayOrChunkedArray[NumericOrTemporalScalar]
 _NumericOrTemporalArrayT = TypeVar("_NumericOrTemporalArrayT", bound=NumericOrTemporalArray)
 BooleanArray: TypeAlias = ArrayOrChunkedArray[lib.BooleanScalar]
 _BooleanArrayT = TypeVar("_BooleanArrayT", bound=BooleanArray)
 IntegerArray: TypeAlias = ArrayOrChunkedArray[IntegerScalar]
+_IntegerArrayT = TypeVar("_IntegerArrayT", bound=IntegerArray)
+_IntegerScalarT = TypeVar("_IntegerScalarT", bound=IntegerScalar)
 _FloatScalarT = TypeVar("_FloatScalarT", bound=FloatScalar)
 FloatArray: TypeAlias = ArrayOrChunkedArray[FloatScalar]
 _FloatArrayT = TypeVar("_FloatArrayT", bound=FloatArray)
@@ -596,7 +603,7 @@ memory_pool : pyarrow.MemoryPool, optional
 
 @overload
 def mean(
-    array: FloatScalar | FloatArray,
+    array: ScalarOrArray[FloatScalar | IntegerScalar | lib.BooleanScalar],
     /,
     *,
     skip_nulls: bool = True,
@@ -706,15 +713,47 @@ def mode(
     <pyarrow.StructScalar: [('mode', 1), ('count', 2)]>
     """
 
+@overload
 def product(
-    array: _ScalarT | lib.NumericArray[_ScalarT],
+    array: ScalarOrArray[SignedIntegerScalar],
     /,
     *,
     skip_nulls: bool = True,
     min_count: int = 1,
     options: ScalarAggregateOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
-) -> _ScalarT:
+) -> lib.Int64Scalar: ...
+@overload
+def product(
+    array: ScalarOrArray[UnsignedIntegerScalar | lib.BooleanScalar],
+    /,
+    *,
+    skip_nulls: bool = True,
+    min_count: int = 1,
+    options: ScalarAggregateOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.UInt64Scalar: ...
+@overload
+def product(
+    array: ScalarOrArray[FloatScalar],
+    /,
+    *,
+    skip_nulls: bool = True,
+    min_count: int = 1,
+    options: ScalarAggregateOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.DoubleScalar: ...
+@overload
+def product(
+    array: ScalarOrArray[_NumericScalarT],
+    /,
+    *,
+    skip_nulls: bool = True,
+    min_count: int = 1,
+    options: ScalarAggregateOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _NumericScalarT: ...
+def product(*args, **kwargs):
     """
     Compute the product of values in a numeric array.
 
@@ -741,7 +780,7 @@ def product(
 def quantile(
     array: NumericScalar | NumericArray,
     /,
-    q: float = 0.5,
+    q: float | Sequence[float] = 0.5,
     *,
     interpolation: Literal["linear", "lower", "higher", "nearest", "midpoint"] = "linear",
     skip_nulls: bool = True,
@@ -822,42 +861,34 @@ def stddev(
         If not passed, will allocate memory from the default memory pool.
     """
 
-def sum(
-    array: _NumericScalarT | NumericArray[_NumericScalarT],
-    /,
-    *,
-    skip_nulls: bool = True,
-    min_count: int = 1,
-    options: ScalarAggregateOptions | None = None,
-    memory_pool: lib.MemoryPool | None = None,
-) -> _NumericScalarT:
-    """
-    Compute the sum of a numeric array.
+sum = _clone_signature(product)
+"""
+Compute the sum of a numeric array.
 
-    Null values are ignored by default. Minimum count of non-null
-    values can be set and null is returned if too few are present.
-    This can be changed through ScalarAggregateOptions.
+Null values are ignored by default. Minimum count of non-null
+values can be set and null is returned if too few are present.
+This can be changed through ScalarAggregateOptions.
 
-    Parameters
-    ----------
-    array : Array-like
-        Argument to compute function.
-    skip_nulls : bool, default True
-        Whether to skip (ignore) nulls in the input.
-        If False, any null in the input forces the output to null.
-    min_count : int, default 1
-        Minimum number of non-null values in the input.  If the number
-        of non-null values is below `min_count`, the output is null.
-    options : pyarrow.compute.ScalarAggregateOptions, optional
-        Alternative way of passing options.
-    memory_pool : pyarrow.MemoryPool, optional
-        If not passed, will allocate memory from the default memory pool.
-    """
+Parameters
+----------
+array : Array-like
+    Argument to compute function.
+skip_nulls : bool, default True
+    Whether to skip (ignore) nulls in the input.
+    If False, any null in the input forces the output to null.
+min_count : int, default 1
+    Minimum number of non-null values in the input.  If the number
+    of non-null values is below `min_count`, the output is null.
+options : pyarrow.compute.ScalarAggregateOptions, optional
+    Alternative way of passing options.
+memory_pool : pyarrow.MemoryPool, optional
+    If not passed, will allocate memory from the default memory pool.
+"""
 
 def tdigest(
     array: NumericScalar | NumericArray,
     /,
-    q: float = 0.5,
+    q: float | Sequence[float] = 0.5,
     *,
     delta: int = 100,
     buffer_size: int = 500,
@@ -936,10 +967,10 @@ def variance(
 def top_k_unstable(
     values: lib.Array | lib.ChunkedArray | lib.RecordBatch | lib.Table,
     k: int,
-    sort_keys: list | None = None,
+    sort_keys: list[str] | None = None,
     *,
     memory_pool: lib.MemoryPool | None = None,
-) -> lib.Array:
+) -> lib.UInt64Array:
     """
     Select the indices of the top-k ordered elements from array- or table-like
     data.
@@ -980,10 +1011,10 @@ def top_k_unstable(
 def bottom_k_unstable(
     values: lib.Array | lib.ChunkedArray | lib.RecordBatch | lib.Table,
     k: int,
-    sort_keys: list | None = None,
+    sort_keys: list[str] | None = None,
     *,
     memory_pool: lib.MemoryPool | None = None,
-) -> lib.Array:
+) -> lib.UInt64Array:
     """
     Select the indices of the bottom-k ordered elements from
     array- or table-like data.
@@ -1551,24 +1582,24 @@ memory_pool : pyarrow.MemoryPool, optional
 # ========================= 2.1 Bit-wise functions =========================
 @overload
 def bit_wise_and(
-    x: _NumericScalarT, y: _NumericScalarT, /, *, memory_pool: lib.MemoryPool | None = None
-) -> _NumericScalarT: ...
+    x: _IntegerScalarT, y: _IntegerScalarT, /, *, memory_pool: lib.MemoryPool | None = None
+) -> _IntegerScalarT: ...
 @overload
 def bit_wise_and(
-    x: _NumericArrayT,
-    y: _NumericArrayT,
+    x: _IntegerArrayT,
+    y: _IntegerArrayT,
     /,
     *,
     memory_pool: lib.MemoryPool | None = None,
-) -> _NumericArrayT: ...
+) -> _IntegerArrayT: ...
 @overload
 def bit_wise_and(
-    x: NumericScalar, y: _NumericArrayT, /, *, memory_pool: lib.MemoryPool | None = None
-) -> _NumericArrayT: ...
+    x: IntegerScalar, y: _IntegerArrayT, /, *, memory_pool: lib.MemoryPool | None = None
+) -> _IntegerArrayT: ...
 @overload
 def bit_wise_and(
-    x: _NumericArrayT, y: NumericScalar, /, *, memory_pool: lib.MemoryPool | None = None
-) -> _NumericArrayT: ...
+    x: _IntegerArrayT, y: IntegerScalar, /, *, memory_pool: lib.MemoryPool | None = None
+) -> _IntegerArrayT: ...
 @overload
 def bit_wise_and(
     x: Expression,
@@ -1580,14 +1611,14 @@ def bit_wise_and(
 @overload
 def bit_wise_and(
     x: Expression,
-    y: NumericScalar | ArrayOrChunkedArray[NumericScalar],
+    y: IntegerScalar | ArrayOrChunkedArray[IntegerScalar],
     /,
     *,
     memory_pool: lib.MemoryPool | None = None,
 ) -> Expression: ...
 @overload
 def bit_wise_and(
-    x: NumericScalar | ArrayOrChunkedArray[NumericScalar],
+    x: IntegerScalar | ArrayOrChunkedArray[IntegerScalar],
     y: Expression,
     /,
     *,
@@ -1595,12 +1626,12 @@ def bit_wise_and(
 ) -> Expression: ...
 @overload
 def bit_wise_and(
-    x: _NumericArrayT, y: int, /, *, memory_pool: lib.MemoryPool | None = None
-) -> _NumericArrayT: ...
+    x: _IntegerArrayT, y: int, /, *, memory_pool: lib.MemoryPool | None = None
+) -> _IntegerArrayT: ...
 @overload
 def bit_wise_and(
-    x: int, y: _NumericArrayT, /, *, memory_pool: lib.MemoryPool | None = None
-) -> _NumericArrayT: ...
+    x: int, y: _IntegerArrayT, /, *, memory_pool: lib.MemoryPool | None = None
+) -> _IntegerArrayT: ...
 def bit_wise_and(*args, **kwargs):
     """
     Bit-wise AND the arguments element-wise.
@@ -1619,12 +1650,12 @@ def bit_wise_and(*args, **kwargs):
 
 @overload
 def bit_wise_not(
-    x: _NumericScalarT, /, *, memory_pool: lib.MemoryPool | None = None
-) -> _NumericScalarT: ...
+    x: _IntegerScalarT, /, *, memory_pool: lib.MemoryPool | None = None
+) -> _IntegerScalarT: ...
 @overload
 def bit_wise_not(
-    x: _NumericArrayT, /, *, memory_pool: lib.MemoryPool | None = None
-) -> _NumericArrayT: ...
+    x: _IntegerArrayT, /, *, memory_pool: lib.MemoryPool | None = None
+) -> _IntegerArrayT: ...
 @overload
 def bit_wise_not(x: Expression, /, *, memory_pool: lib.MemoryPool | None = None) -> Expression: ...
 def bit_wise_not(*args, **kwargs):
@@ -1877,7 +1908,7 @@ def round(*args, **kwargs):
 def round_to_multiple(
     x: _NumericScalarT,
     /,
-    multiple: int = 0,
+    multiple: float = 1.0,
     round_mode: Literal[
         "down",
         "up",
@@ -1898,7 +1929,7 @@ def round_to_multiple(
 def round_to_multiple(
     x: _NumericArrayT,
     /,
-    multiple: int = 0,
+    multiple: float = 1.0,
     round_mode: Literal[
         "down",
         "up",
@@ -1919,7 +1950,7 @@ def round_to_multiple(
 def round_to_multiple(
     x: Expression,
     /,
-    multiple: int = 0,
+    multiple: float = 1.0,
     round_mode: Literal[
         "down",
         "up",
@@ -2241,8 +2272,12 @@ def logb(
 ) -> lib.NumericArray[lib.FloatScalar] | lib.NumericArray[lib.DoubleScalar]: ...
 @overload
 def logb(
-    x: Expression | Any, b: Expression | Any, /, *, memory_pool: lib.MemoryPool | None = None
-) -> Expression | Any: ...
+    x: Expression,
+    b: Expression | float | FloatScalar,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
 def logb(*args, **kwargs):
     """
     Compute base `b` logarithm.
@@ -2628,11 +2663,11 @@ memory_pool : pyarrow.MemoryPool, optional
 
 @overload
 def max_element_wise(
-    *args: ScalarOrArray[_Scalar_CoT],
+    *args: _ScalarOrArrayT,
     skip_nulls: bool = True,
     options: ElementWiseAggregateOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
-) -> _Scalar_CoT: ...
+) -> _ScalarOrArrayT: ...
 @overload
 def max_element_wise(
     *args: Expression,
@@ -4244,14 +4279,14 @@ memory_pool : pyarrow.MemoryPool, optional
 # ========================= 2.14 String splitting =========================
 @overload
 def ascii_split_whitespace(
-    strings: _StringScalarT,
+    strings: lib.Scalar[_DataTypeT],
     /,
     *,
     max_splits: int | None = None,
     reverse: bool = False,
     options: SplitOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
-) -> lib.ListArray[_StringScalarT]: ...
+) -> lib.ListScalar[_DataTypeT]: ...
 @overload
 def ascii_split_whitespace(
     strings: lib.Array[lib.Scalar[_DataTypeT]],
@@ -4300,15 +4335,15 @@ def ascii_split_whitespace(*args, **kwargs):
 
 @overload
 def split_pattern(
-    strings: _StringOrBinaryScalarT,
+    strings: lib.Scalar[_DataTypeT],
     /,
     pattern: str,
     *,
     max_splits: int | None = None,
     reverse: bool = False,
-    options: SplitOptions | None = None,
+    options: SplitPatternOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
-) -> lib.ListArray[_StringOrBinaryScalarT]: ...
+) -> lib.ListScalar[_DataTypeT]: ...
 @overload
 def split_pattern(
     strings: lib.Array[lib.Scalar[_DataTypeT]],
@@ -5203,7 +5238,32 @@ memory_pool : pyarrow.MemoryPool, optional
 """
 
 # ========================= 2.20 Selecting / multiplexing =========================
-def case_when(cond, /, *cases, memory_pool: lib.MemoryPool | None = None):
+_Value: TypeAlias = (
+    lib.Array | lib.ChunkedArray | lib.Scalar | float | str | bytes | Sequence[object] | None
+)
+
+@overload
+def case_when(
+    cond: Expression,
+    /,
+    *cases: Expression | _Value,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+@overload
+def case_when(
+    cond: lib.StructArray | lib.StructScalar,
+    /,
+    *cases: _ArrayT,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _ArrayT: ...
+@overload
+def case_when(
+    cond: lib.StructArray | lib.StructScalar,
+    /,
+    *cases: _Value,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array | lib.ChunkedArray | lib.Scalar: ...
+def case_when(*args, **kwargs):
     """
     Choose values based on multiple conditions.
 
@@ -5229,7 +5289,28 @@ def case_when(cond, /, *cases, memory_pool: lib.MemoryPool | None = None):
         If not passed, will allocate memory from the default memory pool.
     """
 
-def choose(indices, /, *values, memory_pool: lib.MemoryPool | None = None):
+@overload
+def choose(
+    indices: Expression,
+    /,
+    *values: Expression | _Value,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+@overload
+def choose(
+    indices: IntegerArray | IntegerScalar | int,
+    /,
+    *values: _ArrayT,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _ArrayT: ...
+@overload
+def choose(
+    indices: IntegerArray | IntegerScalar | int,
+    /,
+    *values: _Value,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array | lib.ChunkedArray | lib.Scalar: ...
+def choose(*args, **kwargs):
     """
     Choose values from several arrays.
 
@@ -5268,7 +5349,15 @@ def coalesce(
         If not passed, will allocate memory from the default memory pool.
     """
 
-fill_null = coalesce
+@overload
+def fill_null(values: _ArrayT, fill_value: _Value) -> _ArrayT: ...
+@overload
+def fill_null(
+    values: _ScalarT, fill_value: lib.Scalar | float | str | bytes | None
+) -> _ScalarT: ...
+@overload
+def fill_null(values: lib.Scalar, fill_value: _ArrayT) -> _ArrayT: ...
+
 """Replace each null element in values with a corresponding
 element from fill_value.
 
@@ -5320,14 +5409,34 @@ Examples
 ]
 """
 
+@overload
 def if_else(
-    cond: ArrayLike | ScalarLike,
-    left: ArrayLike | ScalarLike,
-    right: ArrayLike | ScalarLike,
+    cond: Expression,
+    left: Expression | _Value,
+    right: Expression | _Value,
     /,
     *,
     memory_pool: lib.MemoryPool | None = None,
-) -> ArrayLike | ScalarLike:
+) -> Expression: ...
+@overload
+def if_else(
+    cond: BooleanArray | lib.BooleanScalar | bool,
+    left: _ArrayT,
+    right: _ArrayT,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _ArrayT: ...
+@overload
+def if_else(
+    cond: BooleanArray | lib.BooleanScalar | bool,
+    left: _Value,
+    right: _Value,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array | lib.ChunkedArray | lib.Scalar: ...
+def if_else(*args, **kwargs):
     """
     Choose values based on a condition.
 
@@ -5397,7 +5506,7 @@ def list_value_length(*args, **kwargs):
 def make_struct(
     *args: lib.Scalar,
     field_names: list[str] | tuple[str, ...] = (),
-    field_nullability: bool | None = None,
+    field_nullability: Sequence[bool] | None = None,
     field_metadata: list[lib.KeyValueMetadata] | None = None,
     options: MakeStructOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
@@ -5406,7 +5515,7 @@ def make_struct(
 def make_struct(
     *args: lib.Array | lib.ChunkedArray,
     field_names: list[str] | tuple[str, ...] = (),
-    field_nullability: bool | None = None,
+    field_nullability: Sequence[bool] | None = None,
     field_metadata: list[lib.KeyValueMetadata] | None = None,
     options: MakeStructOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
@@ -5415,7 +5524,7 @@ def make_struct(
 def make_struct(
     *args: Expression,
     field_names: list[str] | tuple[str, ...] = (),
-    field_nullability: bool | None = None,
+    field_nullability: Sequence[bool] | None = None,
     field_metadata: list[lib.KeyValueMetadata] | None = None,
     options: MakeStructOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
@@ -6192,7 +6301,7 @@ values : Array-like or scalar-like
 memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
-month = _clone_signature(day_of_week)
+month = _clone_signature(day)
 """
 Extract month number.
 
@@ -6224,7 +6333,7 @@ values : Array-like or scalar-like
 memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
-quarter = _clone_signature(day_of_week)
+quarter = _clone_signature(day)
 """
 Extract quarter of year number.
 
@@ -6255,7 +6364,23 @@ values : Array-like or scalar-like
 memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
-subsecond = _clone_signature(hour)
+
+@overload
+def subsecond(
+    values: lib.TimestampScalar | lib.Time32Scalar | lib.Time64Scalar,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.DoubleScalar: ...
+@overload
+def subsecond(
+    values: TemporalArray, /, *, memory_pool: lib.MemoryPool | None = None
+) -> lib.DoubleArray: ...
+@overload
+def subsecond(
+    values: Expression, /, *, memory_pool: lib.MemoryPool | None = None
+) -> Expression: ...
+
 """
 Extract subsecond values.
 
@@ -6416,7 +6541,9 @@ def year_month_day(*args, **kwargs):
     """
 
 # ========================= 2.24 Temporal difference =========================
-def day_time_interval_between(start, end, /, *, memory_pool: lib.MemoryPool | None = None):
+def day_time_interval_between(
+    start: Expression, end: Expression, /, *, memory_pool: lib.MemoryPool | None = None
+) -> Expression:
     """
     Compute the number of days and milliseconds between two timestamps.
 
@@ -6437,9 +6564,19 @@ def day_time_interval_between(start, end, /, *, memory_pool: lib.MemoryPool | No
         If not passed, will allocate memory from the default memory pool.
     """
 
+@overload
 def days_between(
-    start, end, /, *, memory_pool: lib.MemoryPool | None = None
-) -> lib.Int64Scalar | lib.Int64Array:
+    start: Expression, end: Expression, /, *, memory_pool: lib.MemoryPool | None = None
+) -> Expression: ...
+@overload
+def days_between(
+    start: TemporalScalar | TemporalArray,
+    end: TemporalScalar | TemporalArray,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int64Scalar | lib.Int64Array: ...
+def days_between(*args, **kwargs):
     """
     Compute the number of days between two timestamps.
 
@@ -6538,9 +6675,19 @@ memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
 
+@overload
 def month_day_nano_interval_between(
-    start, end, /, *, memory_pool: lib.MemoryPool | None = None
-) -> lib.MonthDayNanoIntervalScalar | lib.MonthDayNanoIntervalArray:
+    start: Expression, end: Expression, /, *, memory_pool: lib.MemoryPool | None = None
+) -> Expression: ...
+@overload
+def month_day_nano_interval_between(
+    start: TemporalScalar | TemporalArray,
+    end: TemporalScalar | TemporalArray,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.MonthDayNanoIntervalScalar | lib.MonthDayNanoIntervalArray: ...
+def month_day_nano_interval_between(*args, **kwargs):
     """
     Compute the number of months, days and nanoseconds between two timestamps.
 
@@ -6561,7 +6708,9 @@ def month_day_nano_interval_between(
         If not passed, will allocate memory from the default memory pool.
     """
 
-def month_interval_between(start, end, /, *, memory_pool: lib.MemoryPool | None = None):
+def month_interval_between(
+    start: Expression, end: Expression, /, *, memory_pool: lib.MemoryPool | None = None
+) -> Expression:
     """
     Compute the number of months between two timestamps.
 
@@ -6635,16 +6784,29 @@ memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
 
+@overload
 def weeks_between(
-    start,
-    end,
+    start: Expression,
+    end: Expression,
     /,
     *,
     count_from_zero: bool = True,
     week_start: int = 1,
     options: DayOfWeekOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
-) -> lib.Int64Scalar | lib.Int64Array:
+) -> Expression: ...
+@overload
+def weeks_between(
+    start: TemporalScalar | TemporalArray,
+    end: TemporalScalar | TemporalArray,
+    /,
+    *,
+    count_from_zero: bool = True,
+    week_start: int = 1,
+    options: DayOfWeekOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int64Scalar | lib.Int64Array: ...
+def weeks_between(*args, **kwargs):
     """
     Compute the number of weeks between two timestamps.
 
@@ -6828,7 +6990,7 @@ def cumulative_sum(
     start: lib.Scalar | None = None,
     *,
     skip_nulls: bool = False,
-    options: CumulativeSumOptions | None = None,
+    options: CumulativeOptions | CumulativeSumOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> _NumericArrayT: ...
 @overload
@@ -6838,7 +7000,7 @@ def cumulative_sum(
     start: lib.Scalar | None = None,
     *,
     skip_nulls: bool = False,
-    options: CumulativeSumOptions | None = None,
+    options: CumulativeOptions | CumulativeSumOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> Expression: ...
 def cumulative_sum(*args, **kwargs):
@@ -6980,49 +7142,89 @@ options : pyarrow.compute.CumulativeOptions, optional
 memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
-cumulative_mean = _clone_signature(cumulative_sum)
-"""
-Compute the cumulative max over a numeric input.
 
-`values` must be numeric. Return an array/chunked array which is the
-cumulative max computed over `values`. The default start is the minimum
-value of input type (so that any other value will replace the
-start as the new maximum).
+@overload
+def cumulative_mean(
+    values: lib.Array[NumericScalar],
+    /,
+    start: lib.Scalar | None = None,
+    *,
+    skip_nulls: bool = False,
+    options: CumulativeOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.DoubleArray: ...
+@overload
+def cumulative_mean(
+    values: lib.ChunkedArray[NumericScalar],
+    /,
+    start: lib.Scalar | None = None,
+    *,
+    skip_nulls: bool = False,
+    options: CumulativeOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.DoubleScalar]: ...
+@overload
+def cumulative_mean(
+    values: Expression,
+    /,
+    start: lib.Scalar | None = None,
+    *,
+    skip_nulls: bool = False,
+    options: CumulativeOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
 
-Parameters
-----------
-values : Array-like
-    Argument to compute function.
-start : Scalar, default None
-    Starting value for the cumulative operation. If none is given,
-    a default value depending on the operation and input type is used.
-skip_nulls : bool, default False
-    When false, the first encountered null is propagated.
-options : pyarrow.compute.CumulativeOptions, optional
-    Alternative way of passing options.
-memory_pool : pyarrow.MemoryPool, optional
-    If not passed, will allocate memory from the default memory pool.
-"""
 # ========================= 3.2 Associative transforms =========================
 
 @overload
 def dictionary_encode(
-    array: _ScalarOrArrayT,
+    array: lib.DictionaryArray[_IndexT, _BasicValueT],
     /,
     null_encoding: Literal["mask", "encode"] = "mask",
     *,
-    options=None,
+    options: DictionaryEncodeOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
-) -> _ScalarOrArrayT: ...
+) -> lib.DictionaryArray[_IndexT, _BasicValueT]: ...
+@overload
+def dictionary_encode(
+    array: lib.ChunkedArray[lib.DictionaryScalar[_IndexT, _BasicValueT]],
+    /,
+    null_encoding: Literal["mask", "encode"] = "mask",
+    *,
+    options: DictionaryEncodeOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.DictionaryScalar[_IndexT, _BasicValueT]]: ...
+@overload
+def dictionary_encode(
+    array: lib.Array[lib.Scalar[_BasicValueT]] | lib.Scalar[_BasicValueT],
+    /,
+    null_encoding: Literal["mask", "encode"] = "mask",
+    *,
+    options: DictionaryEncodeOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.DictionaryArray[lib.Int32Type, _BasicValueT]: ...
+@overload
+def dictionary_encode(
+    array: lib.ChunkedArray[lib.Scalar[_BasicValueT]],
+    /,
+    null_encoding: Literal["mask", "encode"] = "mask",
+    *,
+    options: DictionaryEncodeOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.DictionaryScalar[lib.Int32Type, _BasicValueT]]: ...
 @overload
 def dictionary_encode(
     array: Expression,
     /,
     null_encoding: Literal["mask", "encode"] = "mask",
     *,
-    options=None,
+    options: DictionaryEncodeOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> Expression: ...
+@overload
+def unique(
+    array: lib.ChunkedArray[_ScalarT], /, *, memory_pool: lib.MemoryPool | None = None
+) -> lib.Array[_ScalarT]: ...
 @overload
 def unique(array: _ArrayT, /, *, memory_pool: lib.MemoryPool | None = None) -> _ArrayT: ...
 @overload
@@ -7497,7 +7699,7 @@ def list_element(
     /,
     *,
     memory_pool: lib.MemoryPool | None = None,
-) -> _DataTypeT: ...
+) -> lib.Scalar[_DataTypeT]: ...
 def list_element(*args, **kwargs):
     """
     Compute elements using of nested list values using an index.
@@ -7527,13 +7729,31 @@ def list_flatten(
 ) -> Expression: ...
 @overload
 def list_flatten(
+    lists: lib.Array[ListScalar[_DataTypeT]],
+    /,
+    recursive: Literal[False] = False,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[lib.Scalar[_DataTypeT]]: ...
+@overload
+def list_flatten(
+    lists: lib.ChunkedArray[ListScalar[_DataTypeT]],
+    /,
+    recursive: Literal[False] = False,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.Scalar[_DataTypeT]]: ...
+@overload
+def list_flatten(
     lists: ArrayOrChunkedArray[ListScalar[Any]],
     /,
     recursive: bool = False,
     *,
     options: ListFlattenOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
-) -> lib.ListArray[Any]: ...
+) -> lib.Array | lib.ChunkedArray: ...
 def list_flatten(*args, **kwargs):
     """
     Flatten list values.
@@ -7638,15 +7858,47 @@ def list_slice(*args, **kwargs):
         If not passed, will allocate memory from the default memory pool.
     """
 
+@overload
 def map_lookup(
-    container,
+    container: Expression,
     /,
-    query_key,
-    occurrence: str,
+    query_key: lib.Scalar | float | str | bytes,
+    occurrence: Literal["first", "last", "all"],
     *,
     options: MapLookupOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
-):
+) -> Expression: ...
+@overload
+def map_lookup(
+    container: lib.Array,
+    /,
+    query_key: lib.Scalar | float | str | bytes,
+    occurrence: Literal["first", "last", "all"],
+    *,
+    options: MapLookupOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array: ...
+@overload
+def map_lookup(
+    container: lib.ChunkedArray,
+    /,
+    query_key: lib.Scalar | float | str | bytes,
+    occurrence: Literal["first", "last", "all"],
+    *,
+    options: MapLookupOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray: ...
+@overload
+def map_lookup(
+    container: lib.Scalar,
+    /,
+    query_key: lib.Scalar | float | str | bytes,
+    occurrence: Literal["first", "last", "all"],
+    *,
+    options: MapLookupOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Scalar: ...
+def map_lookup(*args, **kwargs):
     """
     Find the items corresponding to a given key in a Map.
 
@@ -7669,14 +7921,43 @@ def map_lookup(
         If not passed, will allocate memory from the default memory pool.
     """
 
+@overload
 def struct_field(
-    values,
+    values: Expression,
     /,
-    indices,
+    indices: int | str | bytes | list[int] | list[str] | list[bytes] | Expression,
     *,
     options: StructFieldOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
-):
+) -> Expression: ...
+@overload
+def struct_field(
+    values: lib.Array,
+    /,
+    indices: int | str | bytes | list[int] | list[str] | list[bytes] | Expression,
+    *,
+    options: StructFieldOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array: ...
+@overload
+def struct_field(
+    values: lib.ChunkedArray,
+    /,
+    indices: int | str | bytes | list[int] | list[str] | list[bytes] | Expression,
+    *,
+    options: StructFieldOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray: ...
+@overload
+def struct_field(
+    values: lib.Scalar,
+    /,
+    indices: int | str | bytes | list[int] | list[str] | list[bytes] | Expression,
+    *,
+    options: StructFieldOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Scalar: ...
+def struct_field(*args, **kwargs):
     """
     Extract children of a struct or union by index.
 
@@ -7703,7 +7984,9 @@ def struct_field(
         If not passed, will allocate memory from the default memory pool.
     """
 
-def fill_null_backward(values, /, *, memory_pool: lib.MemoryPool | None = None):
+def fill_null_backward(
+    values: _ArrayT, /, *, memory_pool: lib.MemoryPool | None = None
+) -> _ArrayT:
     """
     Carry non-null values backward to fill null slots.
 
@@ -7718,7 +8001,7 @@ def fill_null_backward(values, /, *, memory_pool: lib.MemoryPool | None = None):
         If not passed, will allocate memory from the default memory pool.
     """
 
-def fill_null_forward(values, /, *, memory_pool: lib.MemoryPool | None = None):
+def fill_null_forward(values: _ArrayT, /, *, memory_pool: lib.MemoryPool | None = None) -> _ArrayT:
     """
     Carry non-null values forward to fill null slots.
 
@@ -7734,13 +8017,13 @@ def fill_null_forward(values, /, *, memory_pool: lib.MemoryPool | None = None):
     """
 
 def replace_with_mask(
-    values,
+    values: _ArrayT,
     mask: list[bool] | list[bool | None] | BooleanArray,
-    replacements,
+    replacements: lib.Array | lib.Scalar | float | str | bytes | None,
     /,
     *,
     memory_pool: lib.MemoryPool | None = None,
-):
+) -> _ArrayT:
     """
     Replace items selected with a mask.
 

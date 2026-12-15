@@ -1,5 +1,7 @@
 # ruff: noqa: F403
-from typing import NamedTuple
+from typing import Iterable
+
+from typing_extensions import Self
 
 from .__lib_pxi.array import *
 from .__lib_pxi.benchmark import *
@@ -17,10 +19,14 @@ from .__lib_pxi.table import *
 from .__lib_pxi.tensor import *
 from .__lib_pxi.types import *
 
-class MonthDayNano(NamedTuple):
-    days: int
-    months: int
-    nanoseconds: int
+class MonthDayNano(tuple[int, int, int]):
+    def __new__(cls, sequence: Iterable[int], /) -> Self: ...
+    @property
+    def months(self) -> int: ...
+    @property
+    def days(self) -> int: ...
+    @property
+    def nanoseconds(self) -> int: ...
 
 def cpu_count() -> int:
     """

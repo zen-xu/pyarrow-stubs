@@ -23,12 +23,11 @@ from pyarrow.lib import (
     MonthDayNano,
     Table,
 )
-from typing_extensions import TypeVar, deprecated
+from typing_extensions import TypeAlias, TypeVar, deprecated
 
 from .io import Buffer
 from .scalar import ExtensionScalar
 
-_AsPyType = TypeVar("_AsPyType")
 _DataTypeT = TypeVar("_DataTypeT", bound=DataType)
 
 class _Weakrefable: ...
@@ -143,7 +142,7 @@ class DataType(_Weakrefable):
         >>> pa.int64().equals(pa.int64())
         True
         """
-    def to_pandas_dtype(self) -> np.generic:
+    def to_pandas_dtype(self) -> type[np.generic] | np.dtype | pd.api.extensions.ExtensionDtype:
         """
         Return the equivalent NumPy / Pandas dtype.
 
@@ -186,7 +185,9 @@ class DataType(_Weakrefable):
             ArrowSchema pointer.
         """
 
-class _BasicDataType(DataType, Generic[_AsPyType]): ...
+_AsPyType_co = TypeVar("_AsPyType_co", covariant=True)
+
+class _BasicDataType(DataType, Generic[_AsPyType_co]): ...
 class NullType(_BasicDataType[None]): ...
 class BoolType(_BasicDataType[bool]): ...
 class UInt8Type(_BasicDataType[int]): ...
@@ -213,7 +214,7 @@ class BinaryViewType(_BasicDataType[bytes]): ...
 _Unit = TypeVar("_Unit", bound=Literal["s", "ms", "us", "ns"], default=Literal["us"])
 _Tz = TypeVar("_Tz", str, None, default=None)
 
-class TimestampType(_BasicDataType[int], Generic[_Unit, _Tz]):
+class TimestampType(_BasicDataType[dt.datetime], Generic[_Unit, _Tz]):
     """
     Concrete class for timestamp data types.
 
@@ -341,7 +342,9 @@ class DurationType(_BasicDataType[dt.timedelta], Generic[_Unit]):
         's'
         """
 
-class FixedSizeBinaryType(_BasicDataType[Decimal]):
+_BinaryValue = TypeVar("_BinaryValue", bytes, Decimal, default=bytes)
+
+class FixedSizeBinaryType(_BasicDataType[_BinaryValue]):
     """
     Concrete class for fixed-size binary data types.
 
@@ -354,10 +357,10 @@ class FixedSizeBinaryType(_BasicDataType[Decimal]):
     FixedSizeBinaryType(fixed_size_binary[3])
     """
 
-_Precision = TypeVar("_Precision", default=Any)
-_Scale = TypeVar("_Scale", default=Any)
+_Precision = TypeVar("_Precision", bound=int, default=Any)
+_Scale = TypeVar("_Scale", bound=int, default=Any)
 
-class Decimal32Type(FixedSizeBinaryType, Generic[_Precision, _Scale]):
+class Decimal32Type(FixedSizeBinaryType[Decimal], Generic[_Precision, _Scale]):
     """
     Concrete class for decimal32 data types.
 
@@ -394,7 +397,7 @@ class Decimal32Type(FixedSizeBinaryType, Generic[_Precision, _Scale]):
         2
         """
 
-class Decimal64Type(FixedSizeBinaryType, Generic[_Precision, _Scale]):
+class Decimal64Type(FixedSizeBinaryType[Decimal], Generic[_Precision, _Scale]):
     """
     Concrete class for decimal64 data types.
 
@@ -431,7 +434,7 @@ class Decimal64Type(FixedSizeBinaryType, Generic[_Precision, _Scale]):
         2
         """
 
-class Decimal128Type(FixedSizeBinaryType, Generic[_Precision, _Scale]):
+class Decimal128Type(FixedSizeBinaryType[Decimal], Generic[_Precision, _Scale]):
     """
     Concrete class for decimal128 data types.
 
@@ -468,7 +471,7 @@ class Decimal128Type(FixedSizeBinaryType, Generic[_Precision, _Scale]):
         2
         """
 
-class Decimal256Type(FixedSizeBinaryType, Generic[_Precision, _Scale]):
+class Decimal256Type(FixedSizeBinaryType[Decimal], Generic[_Precision, _Scale]):
     """
     Concrete class for decimal256 data types.
 
@@ -505,7 +508,9 @@ class Decimal256Type(FixedSizeBinaryType, Generic[_Precision, _Scale]):
         38
         """
 
-class ListType(DataType, Generic[_DataTypeT]):
+_DataTypeT_co = TypeVar("_DataTypeT_co", bound=DataType, covariant=True, default=DataType)
+
+class ListType(DataType, Generic[_DataTypeT_co]):
     """
     Concrete class for list data types.
 
@@ -518,7 +523,7 @@ class ListType(DataType, Generic[_DataTypeT]):
     ListType(list<item: string>)
     """
     @property
-    def value_field(self) -> Field[_DataTypeT]:
+    def value_field(self) -> Field[_DataTypeT_co]:
         """
         The field for list values.
 
@@ -529,7 +534,7 @@ class ListType(DataType, Generic[_DataTypeT]):
         pyarrow.Field<item: string>
         """
     @property
-    def value_type(self) -> _DataTypeT:
+    def value_type(self) -> _DataTypeT_co:
         """
         The data type of list values.
 
@@ -540,7 +545,7 @@ class ListType(DataType, Generic[_DataTypeT]):
         DataType(string)
         """
 
-class LargeListType(DataType, Generic[_DataTypeT]):
+class LargeListType(DataType, Generic[_DataTypeT_co]):
     """
     Concrete class for large list data types
     (like ListType, but with 64-bit offsets).
@@ -554,9 +559,9 @@ class LargeListType(DataType, Generic[_DataTypeT]):
     LargeListType(large_list<item: string>)
     """
     @property
-    def value_field(self) -> Field[_DataTypeT]: ...
+    def value_field(self) -> Field[_DataTypeT_co]: ...
     @property
-    def value_type(self) -> _DataTypeT:
+    def value_type(self) -> _DataTypeT_co:
         """
         The data type of large list values.
 
@@ -567,7 +572,7 @@ class LargeListType(DataType, Generic[_DataTypeT]):
         DataType(string)
         """
 
-class ListViewType(DataType, Generic[_DataTypeT]):
+class ListViewType(DataType, Generic[_DataTypeT_co]):
     """
     Concrete class for list view data types.
 
@@ -580,7 +585,7 @@ class ListViewType(DataType, Generic[_DataTypeT]):
     ListViewType(list_view<item: string>)
     """
     @property
-    def value_field(self) -> Field[_DataTypeT]:
+    def value_field(self) -> Field[_DataTypeT_co]:
         """
         The field for list view values.
 
@@ -591,7 +596,7 @@ class ListViewType(DataType, Generic[_DataTypeT]):
         pyarrow.Field<item: string>
         """
     @property
-    def value_type(self) -> _DataTypeT:
+    def value_type(self) -> _DataTypeT_co:
         """
         The data type of list view values.
 
@@ -602,7 +607,7 @@ class ListViewType(DataType, Generic[_DataTypeT]):
         DataType(string)
         """
 
-class LargeListViewType(DataType, Generic[_DataTypeT]):
+class LargeListViewType(DataType, Generic[_DataTypeT_co]):
     """
     Concrete class for large list view data types
     (like ListViewType, but with 64-bit offsets).
@@ -616,7 +621,7 @@ class LargeListViewType(DataType, Generic[_DataTypeT]):
     LargeListViewType(large_list_view<item: string>)
     """
     @property
-    def value_field(self) -> Field[_DataTypeT]:
+    def value_field(self) -> Field[_DataTypeT_co]:
         """
         The field for large list view values.
 
@@ -627,7 +632,7 @@ class LargeListViewType(DataType, Generic[_DataTypeT]):
         pyarrow.Field<item: string>
         """
     @property
-    def value_type(self) -> _DataTypeT:
+    def value_type(self) -> _DataTypeT_co:
         """
         The data type of large list view values.
 
@@ -638,7 +643,7 @@ class LargeListViewType(DataType, Generic[_DataTypeT]):
         DataType(string)
         """
 
-class FixedSizeListType(DataType, Generic[_DataTypeT, _Size]):
+class FixedSizeListType(DataType, Generic[_DataTypeT_co, _Size]):
     """
     Concrete class for fixed size list data types.
 
@@ -651,7 +656,7 @@ class FixedSizeListType(DataType, Generic[_DataTypeT, _Size]):
     FixedSizeListType(fixed_size_list<item: int32>[2])
     """
     @property
-    def value_field(self) -> Field[_DataTypeT]:
+    def value_field(self) -> Field[_DataTypeT_co]:
         """
         The field for list values.
 
@@ -662,7 +667,7 @@ class FixedSizeListType(DataType, Generic[_DataTypeT, _Size]):
         pyarrow.Field<item: int32>
         """
     @property
-    def value_type(self) -> _DataTypeT:
+    def value_type(self) -> _DataTypeT_co:
         """
         The data type of large list values.
 
@@ -704,7 +709,9 @@ _BasicValueT = TypeVar("_BasicValueT", bound=_BasicDataType)
 _ValueT = TypeVar("_ValueT", bound=DataType)
 _Ordered = TypeVar("_Ordered", Literal[True], Literal[False], default=Literal[False])
 
-class DictionaryType(DataType, Generic[_IndexT, _BasicValueT, _Ordered]):
+_BasicValueT_co = TypeVar("_BasicValueT_co", bound=_BasicDataType, covariant=True)
+
+class DictionaryType(DataType, Generic[_IndexT, _BasicValueT_co, _Ordered]):
     """
     Concrete class for dictionary data types.
 
@@ -741,7 +748,7 @@ class DictionaryType(DataType, Generic[_IndexT, _BasicValueT, _Ordered]):
         DataType(int16)
         """
     @property
-    def value_type(self) -> _BasicValueT:
+    def value_type(self) -> _BasicValueT_co:
         """
         The dictionary value type.
 
@@ -756,7 +763,9 @@ class DictionaryType(DataType, Generic[_IndexT, _BasicValueT, _Ordered]):
 
 _K = TypeVar("_K", bound=DataType)
 
-class MapType(DataType, Generic[_K, _ValueT, _Ordered]):
+_KeyType_co = TypeVar("_KeyType_co", bound=DataType, covariant=True)
+
+class MapType(DataType, Generic[_KeyType_co, _DataTypeT_co, _Ordered]):
     """
     Concrete class for map data types.
 
@@ -772,7 +781,7 @@ class MapType(DataType, Generic[_K, _ValueT, _Ordered]):
     """
 
     @property
-    def key_field(self) -> Field[_K]:
+    def key_field(self) -> Field[_KeyType_co]:
         """
         The field for keys in the map entries.
 
@@ -783,7 +792,7 @@ class MapType(DataType, Generic[_K, _ValueT, _Ordered]):
         pyarrow.Field<key: string not null>
         """
     @property
-    def key_type(self) -> _K:
+    def key_type(self) -> _KeyType_co:
         """
         The data type of keys in the map entries.
 
@@ -794,7 +803,7 @@ class MapType(DataType, Generic[_K, _ValueT, _Ordered]):
         DataType(string)
         """
     @property
-    def item_field(self) -> Field[_ValueT]:
+    def item_field(self) -> Field[_DataTypeT_co]:
         """
         The field for items in the map entries.
 
@@ -805,7 +814,7 @@ class MapType(DataType, Generic[_K, _ValueT, _Ordered]):
         pyarrow.Field<value: int32>
         """
     @property
-    def item_type(self) -> _ValueT:
+    def item_type(self) -> _DataTypeT_co:
         """
         The data type of items in the map entries.
 
@@ -827,7 +836,7 @@ class MapType(DataType, Generic[_K, _ValueT, _Ordered]):
         True
         """
 
-_Size = TypeVar("_Size", default=int)
+_Size = TypeVar("_Size", bound=int, default=int)
 
 class StructType(DataType):
     """
@@ -1105,16 +1114,16 @@ class DenseUnionType(UnionType):
 
 _RunEndType = TypeVar("_RunEndType", Int16Type, Int32Type, Int64Type)
 
-class RunEndEncodedType(DataType, Generic[_RunEndType, _BasicValueT]):
+class RunEndEncodedType(DataType, Generic[_RunEndType, _BasicValueT_co]):
     """
     Concrete class for run-end encoded types.
     """
     @property
     def run_end_type(self) -> _RunEndType: ...
     @property
-    def value_type(self) -> _BasicValueT: ...
+    def value_type(self) -> _BasicValueT_co: ...
 
-_StorageT = TypeVar("_StorageT", bound=Array | ChunkedArray)
+_StorageT = TypeVar("_StorageT", bound=Array)
 
 class BaseExtensionType(DataType):
     """
@@ -1138,7 +1147,10 @@ class BaseExtensionType(DataType):
         """
         The underlying storage type.
         """
-    def wrap_array(self, storage: _StorageT) -> _StorageT: ...
+    @overload
+    def wrap_array(self, storage: _StorageT) -> ExtensionArray[_StorageT]: ...
+    @overload
+    def wrap_array(self, storage: ChunkedArray) -> ChunkedArray[ExtensionScalar]: ...
 
 class ExtensionType(BaseExtensionType):
     """
@@ -1269,7 +1281,7 @@ class ExtensionType(BaseExtensionType):
         return value of ``__arrow_ext_serialize__``).
         """
 
-class FixedShapeTensorType(BaseExtensionType, Generic[_ValueT]):
+class FixedShapeTensorType(BaseExtensionType, Generic[_DataTypeT_co]):
     """
     Concrete class for fixed shape tensor extension type.
 
@@ -1289,7 +1301,7 @@ class FixedShapeTensorType(BaseExtensionType, Generic[_ValueT]):
     [0, 2, 1]
     """
     @property
-    def value_type(self) -> _ValueT:
+    def value_type(self) -> _DataTypeT_co:
         """
         Data type of an individual tensor.
         """
@@ -1532,24 +1544,31 @@ class KeyValueMetadata(_Metadata, Mapping[bytes, bytes]):
     **kwargs : optional
         additional key-value metadata
     """
-    def __init__(self, __arg0__: Mapping[bytes, bytes] | None = None, **kwargs) -> None: ...
+    def __init__(self, __arg0__: _MetadataInput | None = None, **kwargs: str | bytes) -> None: ...
     def equals(self, other: KeyValueMetadata) -> bool: ...
     def __len__(self) -> int: ...
     def __contains__(self, __key: object) -> bool: ...
-    def __getitem__(self, __key: Any) -> Any: ...
+    def __getitem__(self, key: str | bytes, /) -> bytes: ...
     def __iter__(self) -> Iterator[bytes]: ...
-    def get_all(self, key: str) -> list[bytes]: ...
+    def get_all(self, key: str | bytes) -> list[bytes]: ...
     def to_dict(self) -> dict[bytes, bytes]:
         """
         Convert KeyValueMetadata to dict. If a key occurs twice, the value for
         the first one is returned
         """
 
-def ensure_metadata(
-    meta: Mapping[bytes | str, bytes | str] | KeyValueMetadata | None, allow_none: bool = False
-) -> KeyValueMetadata | None: ...
+_MetadataInput: TypeAlias = (
+    Mapping[str, str | bytes] | Mapping[bytes, str | bytes] | Mapping[str | bytes, str | bytes]
+)
 
-_DataTypeT_co = TypeVar("_DataTypeT_co", bound=DataType, covariant=True)
+@overload
+def ensure_metadata(meta: _MetadataInput, allow_none: bool = False) -> KeyValueMetadata: ...
+@overload
+def ensure_metadata(meta: None, allow_none: Literal[False] = False) -> KeyValueMetadata: ...
+@overload
+def ensure_metadata(meta: None, allow_none: Literal[True]) -> None: ...
+@overload
+def ensure_metadata(meta: None, allow_none: bool) -> KeyValueMetadata | None: ...
 
 class Field(_Weakrefable, Generic[_DataTypeT_co]):
     """
@@ -1650,7 +1669,7 @@ class Field(_Weakrefable, Generic[_DataTypeT_co]):
         """
     @property
     def type(self: Field[_DataTypeT]) -> _DataTypeT: ...
-    def with_metadata(self, metadata: dict[bytes | str, bytes | str]) -> Self:
+    def with_metadata(self, metadata: _MetadataInput) -> Self:
         """
         Add metadata as dict of string keys and values to Field
 
@@ -1867,13 +1886,13 @@ class Schema(_Weakrefable):
     """
 
     def __len__(self) -> int: ...
-    def __getitem__(self, key: str) -> Field: ...
+    def __getitem__(self, key: int, /) -> Field[DataType]: ...
     _field = __getitem__
     def __iter__(self) -> Iterator[Field]: ...
     def __hash__(self) -> int: ...
     def __sizeof__(self) -> int: ...
     @property
-    def pandas_metadata(self) -> dict:
+    def pandas_metadata(self) -> dict | None:
         """
         Return deserialized-from-JSON pandas metadata field (if it exists)
 
@@ -1933,7 +1952,7 @@ class Schema(_Weakrefable):
         [DataType(int64), DataType(string)]
         """
     @property
-    def metadata(self) -> dict[bytes, bytes]:
+    def metadata(self) -> dict[bytes, bytes] | None:
         """
         The schema's metadata (if any is set).
 
@@ -2043,7 +2062,7 @@ class Schema(_Weakrefable):
         -- schema metadata --
         pandas: '{"index_columns": [{"kind": "range", "name": null, ...
         """
-    def field(self, i: int | str | bytes) -> Field:
+    def field(self, i: int | str | bytes) -> Field[DataType]:
         """
         Select a field by its column name or numeric index.
 
@@ -2438,10 +2457,17 @@ def unify_schemas(
     """
 
 @overload
-def field(name: SupportArrowSchema) -> Field[Any]: ...
+def field(name: SupportArrowSchema) -> Field[DataType]: ...
 @overload
 def field(
-    name: str, type: _DataTypeT, nullable: bool = ..., metadata: dict[Any, Any] | None = None
+    name: str | bytes, type: str, nullable: bool = ..., metadata: _MetadataInput | None = None
+) -> Field[DataType]: ...
+@overload
+def field(
+    name: str | bytes,
+    type: _DataTypeT,
+    nullable: bool = ...,
+    metadata: _MetadataInput | None = None,
 ) -> Field[_DataTypeT]: ...
 def field(*args, **kwargs):
     """
@@ -2773,7 +2799,7 @@ def string_to_tzinfo(name: str) -> dt.tzinfo:
     """
 
 @overload
-def timestamp(unit: _Unit) -> TimestampType[_Unit, _Tz]: ...
+def timestamp(unit: _Unit) -> TimestampType[_Unit, None]: ...
 @overload
 def timestamp(unit: _Unit, tz: _Tz) -> TimestampType[_Unit, _Tz]: ...
 def timestamp(*args, **kwargs):
@@ -3564,10 +3590,12 @@ def large_list_view(
     """
 
 @overload
-def map_(key_type: _K, item_type: _ValueT) -> MapType[_K, _ValueT, _Ordered]: ...
+def map_(
+    key_type: _K | Field[_K], item_type: _ValueT | Field[_ValueT]
+) -> MapType[_K, _ValueT, Literal[False]]: ...
 @overload
 def map_(
-    key_type: _K, item_type: _ValueT, key_sorted: _Ordered
+    key_type: _K | Field[_K], item_type: _ValueT | Field[_ValueT], keys_sorted: _Ordered
 ) -> MapType[_K, _ValueT, _Ordered]: ...
 def map_(*args, **kwargs):
     """
@@ -3623,7 +3651,7 @@ def map_(*args, **kwargs):
 @overload
 def dictionary(
     index_type: _IndexT, value_type: _BasicValueT
-) -> DictionaryType[_IndexT, _BasicValueT, _Ordered]: ...
+) -> DictionaryType[_IndexT, _BasicValueT, Literal[False]]: ...
 @overload
 def dictionary(
     index_type: _IndexT, value_type: _BasicValueT, ordered: _Ordered
@@ -3670,9 +3698,10 @@ def dictionary(*args, **kwargs):
       ]
     """
 
+_FieldInput: TypeAlias = Field[DataType] | tuple[str, DataType | str]
+
 def struct(
-    fields: Iterable[Field[Any] | tuple[str, Field[Any]] | tuple[str, DataType]]
-    | Mapping[str, Field[Any]],
+    fields: Iterable[_FieldInput] | Mapping[str, DataType | str],
 ) -> StructType:
     """
     Create StructType instance from fields.
@@ -4074,13 +4103,13 @@ def type_for_alias(name: Literal["time64[us]"]) -> Time64Type[Literal["us"]]: ..
 @overload
 def type_for_alias(name: Literal["time64[ns]"]) -> Time64Type[Literal["ns"]]: ...
 @overload
-def type_for_alias(name: Literal["timestamp[s]"]) -> TimestampType[Literal["s"], Any]: ...
+def type_for_alias(name: Literal["timestamp[s]"]) -> TimestampType[Literal["s"], None]: ...
 @overload
-def type_for_alias(name: Literal["timestamp[ms]"]) -> TimestampType[Literal["ms"], Any]: ...
+def type_for_alias(name: Literal["timestamp[ms]"]) -> TimestampType[Literal["ms"], None]: ...
 @overload
-def type_for_alias(name: Literal["timestamp[us]"]) -> TimestampType[Literal["us"], Any]: ...
+def type_for_alias(name: Literal["timestamp[us]"]) -> TimestampType[Literal["us"], None]: ...
 @overload
-def type_for_alias(name: Literal["timestamp[ns]"]) -> TimestampType[Literal["ns"], Any]: ...
+def type_for_alias(name: Literal["timestamp[ns]"]) -> TimestampType[Literal["ns"], None]: ...
 @overload
 def type_for_alias(name: Literal["duration[s]"]) -> DurationType[Literal["s"]]: ...
 @overload
@@ -4091,7 +4120,9 @@ def type_for_alias(name: Literal["duration[us]"]) -> DurationType[Literal["us"]]
 def type_for_alias(name: Literal["duration[ns]"]) -> DurationType[Literal["ns"]]: ...
 @overload
 def type_for_alias(name: Literal["month_day_nano_interval"]) -> MonthDayNanoIntervalType: ...
-def type_for_alias(name):
+@overload
+def type_for_alias(name: str) -> DataType: ...
+def type_for_alias(name: str) -> DataType:
     """
     Return DataType given a string alias if one exists.
 
@@ -4162,13 +4193,13 @@ def ensure_type(ty: Literal["time64[us]"]) -> Time64Type[Literal["us"]]: ...
 @overload
 def ensure_type(ty: Literal["time64[ns]"]) -> Time64Type[Literal["ns"]]: ...
 @overload
-def ensure_type(ty: Literal["timestamp[s]"]) -> TimestampType[Literal["s"], Any]: ...
+def ensure_type(ty: Literal["timestamp[s]"]) -> TimestampType[Literal["s"], None]: ...
 @overload
-def ensure_type(ty: Literal["timestamp[ms]"]) -> TimestampType[Literal["ms"], Any]: ...
+def ensure_type(ty: Literal["timestamp[ms]"]) -> TimestampType[Literal["ms"], None]: ...
 @overload
-def ensure_type(ty: Literal["timestamp[us]"]) -> TimestampType[Literal["us"], Any]: ...
+def ensure_type(ty: Literal["timestamp[us]"]) -> TimestampType[Literal["us"], None]: ...
 @overload
-def ensure_type(ty: Literal["timestamp[ns]"]) -> TimestampType[Literal["ns"], Any]: ...
+def ensure_type(ty: Literal["timestamp[ns]"]) -> TimestampType[Literal["ns"], None]: ...
 @overload
 def ensure_type(ty: Literal["duration[s]"]) -> DurationType[Literal["s"]]: ...
 @overload
@@ -4179,9 +4210,11 @@ def ensure_type(ty: Literal["duration[us]"]) -> DurationType[Literal["us"]]: ...
 def ensure_type(ty: Literal["duration[ns]"]) -> DurationType[Literal["ns"]]: ...
 @overload
 def ensure_type(ty: Literal["month_day_nano_interval"]) -> MonthDayNanoIntervalType: ...
+@overload
+def ensure_type(ty: str) -> DataType: ...
 def schema(
-    fields: Iterable[Field[Any]] | Iterable[tuple[str, DataType]] | Mapping[str, DataType],
-    metadata: dict[bytes | str, bytes | str] | None = None,
+    fields: Iterable[_FieldInput] | Mapping[str, DataType | str] | SupportArrowSchema,
+    metadata: _MetadataInput | None = None,
 ) -> Schema:
     """
     Construct pyarrow.Schema from collection of fields.

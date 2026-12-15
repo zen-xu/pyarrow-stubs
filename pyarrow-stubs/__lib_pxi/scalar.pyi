@@ -3,26 +3,22 @@ import datetime as dt
 import sys
 
 from decimal import Decimal
+from uuid import UUID
 
 if sys.version_info >= (3, 11):
     from typing import Self
 else:
     from typing_extensions import Self
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
 from typing import Any, Generic, Iterator, Literal, Mapping, overload
 
 import numpy as np
 
 from pyarrow._compute import CastOptions
-from pyarrow.lib import Array, Buffer, MemoryPool, MonthDayNano, Tensor, _Weakrefable
+from pyarrow.lib import Array, Buffer, MemoryPool, MonthDayNano, StructArray, Tensor, _Weakrefable
 from typing_extensions import Protocol, TypeVar
 
 from . import types
 from .types import (
-    _AsPyType,
     _DataTypeT,
     _Time32Unit,
     _Time64Unit,
@@ -30,6 +26,7 @@ from .types import (
     _Unit,
 )
 
+_AsPyType = TypeVar("_AsPyType")
 _AsPyTypeK = TypeVar("_AsPyTypeK")
 _AsPyTypeV = TypeVar("_AsPyTypeV")
 _DataType_co = TypeVar("_DataType_co", bound=types.DataType, covariant=True)
@@ -111,60 +108,73 @@ class Scalar(_Weakrefable, Generic[_DataType_co]):
     ) -> _AsPyType: ...
     @overload
     def as_py(
-        self: Scalar[types.ListType[types._BasicDataType[_AsPyType]]],
-        *,
-        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
-    ) -> list[_AsPyType]: ...
-    @overload
-    def as_py(
         self: Scalar[
-            types.ListType[
-                types.DictionaryType[types._IndexT, types._BasicDataType[_AsPyTypeV], Any]
-            ]
+            types.ListType[types._BasicDataType[_AsPyType]]
+            | types.LargeListType[types._BasicDataType[_AsPyType]]
+            | types.ListViewType[types._BasicDataType[_AsPyType]]
+            | types.LargeListViewType[types._BasicDataType[_AsPyType]]
+            | types.FixedSizeListType[types._BasicDataType[_AsPyType], Any]
         ],
         *,
         maps_as_pydicts: Literal["lossy", "strict"] | None = None,
-    ) -> list[dict[int, _AsPyTypeV]]: ...
+    ) -> list[_AsPyType | None]: ...
     @overload
     def as_py(
         self: Scalar[
-            types.ListType[types.DictionaryType[Any, types._BasicDataType[_AsPyTypeV], Any]],
+            types.DictionaryType[Any, types._BasicDataType[_AsPyType], Any]
+            | types.RunEndEncodedType[Any, types._BasicDataType[_AsPyType]]
         ],
         *,
         maps_as_pydicts: Literal["lossy", "strict"] | None = None,
-    ) -> list[dict[Any, _AsPyTypeV]]: ...
+    ) -> _AsPyType: ...
     @overload
     def as_py(
-        self: Scalar[types.ListType[types.DictionaryType[types._IndexT, Any, Any]],],
+        self: Scalar[
+            types.ListType[types.DictionaryType[Any, types._BasicDataType[_AsPyTypeV], Any]]
+        ],
         *,
         maps_as_pydicts: Literal["lossy", "strict"] | None = None,
-    ) -> list[dict[int, Any]]: ...
+    ) -> list[_AsPyTypeV | None]: ...
     @overload
     def as_py(
         self: Scalar[types.StructType],
         *,
         maps_as_pydicts: Literal["lossy", "strict"] | None = None,
-    ) -> list[dict[str, Any]]: ...
+    ) -> dict[str, Any]: ...
     @overload
     def as_py(
         self: Scalar[
-            types.MapType[types._BasicDataType[_AsPyTypeK], types._BasicDataType[_AsPyTypeV]]
+            types.MapType[types._BasicDataType[_AsPyTypeK], types._BasicDataType[_AsPyTypeV], Any]
         ],
         *,
-        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
-    ) -> list[tuple[_AsPyTypeK, _AsPyTypeV]]: ...
+        maps_as_pydicts: None = None,
+    ) -> list[tuple[_AsPyTypeK, _AsPyTypeV | None]]: ...
     @overload
     def as_py(
-        self: Scalar[types.MapType[Any, types._BasicDataType[_AsPyTypeV]]],
+        self: Scalar[
+            types.MapType[types._BasicDataType[_AsPyTypeK], types._BasicDataType[_AsPyTypeV], Any]
+        ],
         *,
-        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
-    ) -> list[tuple[Any, _AsPyTypeV]]: ...
+        maps_as_pydicts: Literal["lossy", "strict"],
+    ) -> dict[_AsPyTypeK, _AsPyTypeV | None]: ...
     @overload
     def as_py(
-        self: Scalar[types.MapType[types._BasicDataType[_AsPyTypeK], Any]],
+        self: Scalar[types.Bool8Type],
         *,
         maps_as_pydicts: Literal["lossy", "strict"] | None = None,
-    ) -> list[tuple[_AsPyTypeK, Any]]: ...
+    ) -> bool: ...
+    @overload
+    def as_py(
+        self: Scalar[types.JsonType],
+        *,
+        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
+    ) -> str: ...
+    @overload
+    def as_py(
+        self: Scalar[types.UuidType],
+        *,
+        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
+    ) -> UUID: ...
     @overload
     def as_py(
         self: Scalar[Any],
@@ -190,10 +200,11 @@ class Scalar(_Weakrefable, Generic[_DataType_co]):
             If 'strict', this instead results in an exception being raised when detected.
         """
 
-_NULL: TypeAlias = None
-NA = _NULL
-
 class NullScalar(Scalar[types.NullType]): ...
+
+_NULL: NullScalar
+NA: NullScalar
+
 class BooleanScalar(Scalar[types.BoolType]): ...
 class UInt8Scalar(Scalar[types.UInt8Type]): ...
 class Int8Scalar(Scalar[types.Int8Type]): ...
@@ -210,19 +221,22 @@ class Decimal32Scalar(Scalar[types.Decimal32Type[types._Precision, types._Scale]
 class Decimal64Scalar(Scalar[types.Decimal64Type[types._Precision, types._Scale]]): ...
 class Decimal128Scalar(Scalar[types.Decimal128Type[types._Precision, types._Scale]]): ...
 class Decimal256Scalar(Scalar[types.Decimal256Type[types._Precision, types._Scale]]): ...
-class Date32Scalar(Scalar[types.Date32Type]): ...
+
+class Date32Scalar(Scalar[types.Date32Type]):
+    @property
+    def value(self) -> int | None: ...
 
 class Date64Scalar(Scalar[types.Date64Type]):
     @property
-    def value(self) -> dt.date | None: ...
+    def value(self) -> int | None: ...
 
 class Time32Scalar(Scalar[types.Time32Type[_Time32Unit]]):
     @property
-    def value(self) -> dt.time | None: ...
+    def value(self) -> int | None: ...
 
 class Time64Scalar(Scalar[types.Time64Type[_Time64Unit]]):
     @property
-    def value(self) -> dt.time | None: ...
+    def value(self) -> int | None: ...
 
 class TimestampScalar(Scalar[types.TimestampType[_Unit, _Tz]]):
     @property
@@ -230,92 +244,92 @@ class TimestampScalar(Scalar[types.TimestampType[_Unit, _Tz]]):
 
 class DurationScalar(Scalar[types.DurationType[_Unit]]):
     @property
-    def value(self) -> dt.timedelta | None: ...
+    def value(self) -> int | None: ...
 
 class MonthDayNanoIntervalScalar(Scalar[types.MonthDayNanoIntervalType]):
     @property
     def value(self) -> MonthDayNano | None: ...
 
 class BinaryScalar(Scalar[types.BinaryType]):
-    def as_buffer(self) -> Buffer: ...
+    def as_buffer(self) -> Buffer | None: ...
 
 class LargeBinaryScalar(Scalar[types.LargeBinaryType]):
-    def as_buffer(self) -> Buffer: ...
+    def as_buffer(self) -> Buffer | None: ...
 
 class FixedSizeBinaryScalar(Scalar[types.FixedSizeBinaryType]):
-    def as_buffer(self) -> Buffer: ...
+    def as_buffer(self) -> Buffer | None: ...
 
 class StringScalar(Scalar[types.StringType]):
-    def as_buffer(self) -> Buffer: ...
+    def as_buffer(self) -> Buffer | None: ...
 
 class LargeStringScalar(Scalar[types.LargeStringType]):
-    def as_buffer(self) -> Buffer: ...
+    def as_buffer(self) -> Buffer | None: ...
 
 class BinaryViewScalar(Scalar[types.BinaryViewType]):
-    def as_buffer(self) -> Buffer: ...
+    def as_buffer(self) -> Buffer | None: ...
 
 class StringViewScalar(Scalar[types.StringViewType]):
-    def as_buffer(self) -> Buffer: ...
+    def as_buffer(self) -> Buffer | None: ...
 
 class ListScalar(Scalar[types.ListType[_DataTypeT]]):
     @property
-    def values(self) -> Array | None: ...
+    def values(self) -> Array[Scalar[_DataTypeT]] | None: ...
     def __len__(self) -> int: ...
     def __getitem__(self, i: int) -> Scalar[_DataTypeT]: ...
-    def __iter__(self) -> Iterator[Array]: ...
+    def __iter__(self) -> Iterator[Scalar[_DataTypeT]]: ...
 
 class FixedSizeListScalar(Scalar[types.FixedSizeListType[_DataTypeT, types._Size]]):
     @property
-    def values(self) -> Array | None: ...
+    def values(self) -> Array[Scalar[_DataTypeT]] | None: ...
     def __len__(self) -> int: ...
     def __getitem__(self, i: int) -> Scalar[_DataTypeT]: ...
-    def __iter__(self) -> Iterator[Array]: ...
+    def __iter__(self) -> Iterator[Scalar[_DataTypeT]]: ...
 
 class LargeListScalar(Scalar[types.LargeListType[_DataTypeT]]):
     @property
-    def values(self) -> Array | None: ...
+    def values(self) -> Array[Scalar[_DataTypeT]] | None: ...
     def __len__(self) -> int: ...
     def __getitem__(self, i: int) -> Scalar[_DataTypeT]: ...
-    def __iter__(self) -> Iterator[Array]: ...
+    def __iter__(self) -> Iterator[Scalar[_DataTypeT]]: ...
 
 class ListViewScalar(Scalar[types.ListViewType[_DataTypeT]]):
     @property
-    def values(self) -> Array | None: ...
+    def values(self) -> Array[Scalar[_DataTypeT]] | None: ...
     def __len__(self) -> int: ...
     def __getitem__(self, i: int) -> Scalar[_DataTypeT]: ...
-    def __iter__(self) -> Iterator[Array]: ...
+    def __iter__(self) -> Iterator[Scalar[_DataTypeT]]: ...
 
 class LargeListViewScalar(Scalar[types.LargeListViewType[_DataTypeT]]):
     @property
-    def values(self) -> Array | None: ...
+    def values(self) -> Array[Scalar[_DataTypeT]] | None: ...
     def __len__(self) -> int: ...
     def __getitem__(self, i: int) -> Scalar[_DataTypeT]: ...
-    def __iter__(self) -> Iterator[Array]: ...
+    def __iter__(self) -> Iterator[Scalar[_DataTypeT]]: ...
 
 class StructScalar(Scalar[types.StructType], collections.abc.Mapping[str, Scalar]):
     def __len__(self) -> int: ...
     def __iter__(self) -> Iterator[str]: ...
-    def __getitem__(self, __key: str) -> Scalar[Any]: ...
+    def __getitem__(self, __key: str | int) -> Scalar[Any]: ...
     def _as_py_tuple(self) -> list[tuple[str, Any]]: ...
 
 class MapScalar(Scalar[types.MapType[types._K, types._ValueT]]):
     @property
-    def values(self) -> Array | None: ...
+    def values(self) -> StructArray | None: ...
     def __len__(self) -> int: ...
-    def __getitem__(self, i: int) -> tuple[Scalar[types._K], types._ValueT, Any]: ...
+    def __getitem__(self, i: int) -> tuple[Scalar[types._K], Scalar[types._ValueT]]: ...
     @overload
     def __iter__(
         self: Scalar[
-            types.MapType[types._BasicDataType[_AsPyTypeK], types._BasicDataType[_AsPyTypeV]]
+            types.MapType[types._BasicDataType[_AsPyTypeK], types._BasicDataType[_AsPyTypeV], Any]
         ],
-    ) -> Iterator[tuple[_AsPyTypeK, _AsPyTypeV]]: ...
+    ) -> Iterator[tuple[_AsPyTypeK, _AsPyTypeV | None]]: ...
     @overload
     def __iter__(
-        self: Scalar[types.MapType[Any, types._BasicDataType[_AsPyTypeV]],],
-    ) -> Iterator[tuple[Any, _AsPyTypeV]]: ...
+        self: Scalar[types.MapType[Any, types._BasicDataType[_AsPyTypeV], Any]],
+    ) -> Iterator[tuple[Any, _AsPyTypeV | None]]: ...
     @overload
     def __iter__(
-        self: Scalar[types.MapType[types._BasicDataType[_AsPyTypeK], Any],],
+        self: Scalar[types.MapType[types._BasicDataType[_AsPyTypeK], Any, Any]],
     ) -> Iterator[tuple[_AsPyTypeK, Any]]: ...
 
 class DictionaryScalar(Scalar[types.DictionaryType[types._IndexT, types._BasicValueT]]):
@@ -324,21 +338,28 @@ class DictionaryScalar(Scalar[types.DictionaryType[types._IndexT, types._BasicVa
     @property
     def value(self) -> Scalar[types._BasicValueT]: ...
     @property
-    def dictionary(self) -> Array: ...
+    def dictionary(self) -> Array[Scalar[types._BasicValueT]]: ...
 
 class RunEndEncodedScalar(Scalar[types.RunEndEncodedType[types._RunEndType, types._BasicValueT]]):
     @property
-    def value(self) -> tuple[int, types._BasicValueT] | None: ...
+    def value(self) -> Scalar[types._BasicValueT] | None: ...
 
 class UnionScalar(Scalar[types.UnionType]):
     @property
-    def value(self) -> Any | None: ...
+    def value(self) -> Scalar | None: ...
     @property
-    def type_code(self) -> str: ...
+    def type_code(self) -> int: ...
 
-class ExtensionScalar(Scalar[types.ExtensionType]):
+_ExtensionTypeT = TypeVar(
+    "_ExtensionTypeT",
+    bound=types.BaseExtensionType,
+    default=types.BaseExtensionType,
+    covariant=True,
+)
+
+class ExtensionScalar(Scalar[_ExtensionTypeT]):
     @property
-    def value(self) -> Any | None: ...
+    def value(self) -> Scalar | None: ...
     @staticmethod
     def from_storage(typ: types.BaseExtensionType, value) -> ExtensionScalar:
         """
@@ -356,12 +377,12 @@ class ExtensionScalar(Scalar[types.ExtensionType]):
         ext_scalar : ExtensionScalar
         """
 
-class Bool8Scalar(Scalar[types.Bool8Type]): ...
-class UuidScalar(Scalar[types.UuidType]): ...
-class JsonScalar(Scalar[types.JsonType]): ...
-class OpaqueScalar(Scalar[types.OpaqueType]): ...
+class Bool8Scalar(ExtensionScalar[types.Bool8Type]): ...
+class UuidScalar(ExtensionScalar[types.UuidType]): ...
+class JsonScalar(ExtensionScalar[types.JsonType]): ...
+class OpaqueScalar(ExtensionScalar[types.OpaqueType]): ...
 
-class FixedShapeTensorScalar(ExtensionScalar):
+class FixedShapeTensorScalar(ExtensionScalar[types.FixedShapeTensorType]):
     def to_numpy(self) -> np.ndarray:
         """
         Convert fixed shape tensor scalar to a numpy.ndarray.
@@ -394,6 +415,14 @@ class NullableCollection(Protocol[_V_co]):
     def __len__(self) -> int: ...
     def __contains__(self, item: Any, /) -> bool: ...
 
+@overload
+def scalar(
+    value: None,
+    type: None = None,
+    *,
+    from_pandas: bool | None = None,
+    memory_pool: MemoryPool | None = None,
+) -> NullScalar: ...
 @overload
 def scalar(
     value: str,
@@ -484,77 +513,77 @@ def scalar(
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.StringType]]: ...
+) -> ListScalar[types.StringType]: ...
 @overload
 def scalar(
     value: NullableCollection[bytes],
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.BinaryType]]: ...
+) -> ListScalar[types.BinaryType]: ...
 @overload
 def scalar(
     value: NullableCollection[bool],
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.BoolType]]: ...
+) -> ListScalar[types.BoolType]: ...
 @overload
 def scalar(
     value: NullableCollection[int],
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.Int64Type]]: ...
+) -> ListScalar[types.Int64Type]: ...
 @overload
 def scalar(
     value: NullableCollection[float],
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.Float64Type]]: ...
+) -> ListScalar[types.Float64Type]: ...
 @overload
 def scalar(
     value: NullableCollection[Decimal],
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.Decimal32Type]]: ...
+) -> ListScalar[types.Decimal128Type]: ...
 @overload
 def scalar(
     value: NullableCollection[dt.datetime],
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.TimestampType[Literal["us"]]]]: ...
+) -> ListScalar[types.TimestampType[Literal["us"]]]: ...
 @overload
 def scalar(
     value: NullableCollection[dt.date],
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.Date32Type]]: ...
+) -> ListScalar[types.Date32Type]: ...
 @overload
 def scalar(
     value: NullableCollection[dt.time],
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.Time64Type[Literal["us"]]]]: ...
+) -> ListScalar[types.Time64Type[Literal["us"]]]: ...
 @overload
 def scalar(
     value: NullableCollection[dt.timedelta],
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.DurationType[Literal["us"]]]]: ...
+) -> ListScalar[types.DurationType[Literal["us"]]]: ...
 @overload
 def scalar(
     value: NullableCollection[MonthDayNano],
     *,
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
-) -> ListScalar[types.ListType[types.MonthDayNanoIntervalType]]: ...
+) -> ListScalar[types.MonthDayNanoIntervalType]: ...
 @overload
 def scalar(
     value: NullableCollection[Any],
@@ -805,6 +834,14 @@ def scalar(
 @overload
 def scalar(
     value: Any,
+    type: types.FixedSizeBinaryType,
+    *,
+    from_pandas: bool | None = None,
+    memory_pool: MemoryPool | None = None,
+) -> FixedSizeBinaryScalar: ...
+@overload
+def scalar(
+    value: Any,
     type: types.ListType[_DataTypeT],
     *,
     from_pandas: bool | None = None,
@@ -914,6 +951,14 @@ def scalar(
     from_pandas: bool | None = None,
     memory_pool: MemoryPool | None = None,
 ) -> OpaqueScalar: ...
+@overload
+def scalar(
+    value: Any,
+    type: types.FixedShapeTensorType,
+    *,
+    from_pandas: bool | None = None,
+    memory_pool: MemoryPool | None = None,
+) -> FixedShapeTensorScalar: ...
 @overload
 def scalar(
     value: Any,

@@ -1,3 +1,9 @@
+import sys
+
+if sys.version_info >= (3, 10):
+    from types import EllipsisType
+else:
+    from builtins import ellipsis as EllipsisType  # noqa: N812
 from typing import (
     Any,
     Callable,
@@ -51,7 +57,7 @@ class Function(lib._Weakrefable):
     * "meta" functions dispatch to other functions.
     """
     @property
-    def arity(self) -> int:
+    def arity(self) -> int | EllipsisType:
         """
         The function arity.
 
@@ -121,14 +127,26 @@ class FunctionRegistry(lib._Weakrefable):
         Return all function names in the registry.
         """
 
-class HashAggregateFunction(Function): ...
 class HashAggregateKernel(Kernel): ...
-class ScalarAggregateFunction(Function): ...
 class ScalarAggregateKernel(Kernel): ...
-class ScalarFunction(Function): ...
 class ScalarKernel(Kernel): ...
-class VectorFunction(Function): ...
 class VectorKernel(Kernel): ...
+
+class HashAggregateFunction(Function):
+    @property
+    def kernels(self) -> list[HashAggregateKernel]: ...
+
+class ScalarAggregateFunction(Function):
+    @property
+    def kernels(self) -> list[ScalarAggregateKernel]: ...
+
+class ScalarFunction(Function):
+    @property
+    def kernels(self) -> list[ScalarKernel]: ...
+
+class VectorFunction(Function):
+    @property
+    def kernels(self) -> list[VectorKernel]: ...
 
 # ==================== _compute.pyx Option classes ====================
 class ArraySortOptions(FunctionOptions):
@@ -589,7 +607,7 @@ class QuantileOptions(FunctionOptions):
     """
     def __init__(
         self,
-        q: float | Sequence[float],
+        q: float | Sequence[float] = 0.5,
         *,
         interpolation: Literal["linear", "lower", "higher", "nearest", "midpoint"] = "linear",
         skip_nulls: bool = True,
@@ -908,7 +926,9 @@ class SetLookupOptions(FunctionOptions):
         like regular values.
         If True, nulls in the input always fail matching.
     """
-    def __init__(self, value_set: lib.Array, *, skip_nulls: bool = True) -> None: ...
+    def __init__(
+        self, value_set: lib.Array | lib.ChunkedArray, *, skip_nulls: bool = False
+    ) -> None: ...
 
 class SliceOptions(FunctionOptions):
     """
@@ -944,7 +964,10 @@ class SortOptions(FunctionOptions):
         Accepted values are "at_start", "at_end".
     """
     def __init__(
-        self, sort_keys: Sequence[tuple[str, _Order]], *, null_placement: _Placement = "at_end"
+        self,
+        sort_keys: Sequence[tuple[str, _Order]] = (),
+        *,
+        null_placement: _Placement = "at_end",
     ) -> None: ...
 
 class SplitOptions(FunctionOptions):
@@ -1639,7 +1662,8 @@ class Expression(lib._Weakrefable):
     def __ge__(self, value: object) -> Expression: ...
     def __le__(self, value: object) -> Expression: ...
     def __truediv__(self, other) -> Expression: ...
-    def is_valid(self) -> bool:
+    def equals(self, other: Expression) -> bool: ...
+    def is_valid(self) -> Expression:
         """
         Check whether the expression is not-null (valid).
 
@@ -1677,9 +1701,10 @@ class Expression(lib._Weakrefable):
         -------
         is_nan : Expression
         """
-    def cast(
-        self, type: lib.DataType, safe: bool = True, options: CastOptions | None = None
-    ) -> Expression:
+    @overload
+    def cast(self, type: lib.DataType, safe: bool | None = None) -> Expression: ...
+    @overload
+    def cast(self, *, options: CastOptions) -> Expression:
         """
         Explicitly set or change the expression's data type.
 

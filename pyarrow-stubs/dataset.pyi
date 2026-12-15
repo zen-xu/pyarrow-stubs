@@ -50,7 +50,7 @@ from pyarrow._dataset_parquet_encryption import (
 from pyarrow.compute import Expression, field, scalar
 from pyarrow.lib import Array, RecordBatch, RecordBatchReader, Schema, Table
 
-from ._fs import SupportedFileSystem
+from ._fs import FileInfo, SupportedFileSystem
 
 _orc_available: bool
 _parquet_available: bool
@@ -104,43 +104,41 @@ __all__ = [
     "field",
     "scalar",
     # Dataset
+    "dataset",
     "partitioning",
     "parquet_dataset",
     "write_dataset",
 ]
 
-_DatasetFormat: TypeAlias = Literal["parquet", "ipc", "arrow", "feather", "csv"]
+_DatasetFormat: TypeAlias = Literal["parquet", "ipc", "arrow", "feather", "csv", "json", "orc"]
+_ReadPartitioning: TypeAlias = Partitioning | PartitioningFactory | Literal["hive"] | list[str]
 
 @overload
 def partitioning(
     schema: Schema,
-) -> Partitioning: ...
+    *,
+    flavor: None = None,
+    dictionaries: dict[str, Array] | None = None,
+) -> DirectoryPartitioning: ...
+@overload
+def partitioning(
+    schema: Schema,
+    *,
+    flavor: Literal["filename", "hive"] | None = None,
+    dictionaries: Literal["infer"],
+) -> PartitioningFactory: ...
 @overload
 def partitioning(
     schema: Schema,
     *,
     flavor: Literal["filename"],
     dictionaries: dict[str, Array] | None = None,
-) -> Partitioning: ...
+) -> FilenamePartitioning: ...
 @overload
 def partitioning(
-    schema: Schema,
     *,
-    flavor: Literal["filename"],
-    dictionaries: Literal["infer"],
-) -> PartitioningFactory: ...
-@overload
-def partitioning(
     field_names: list[str],
-    *,
-    flavor: Literal["filename"],
-) -> PartitioningFactory: ...
-@overload
-def partitioning(
-    schema: Schema,
-    *,
-    flavor: Literal["hive"],
-    dictionaries: Literal["infer"],
+    flavor: Literal["filename"] | None = None,
 ) -> PartitioningFactory: ...
 @overload
 def partitioning(
@@ -153,69 +151,52 @@ def partitioning(
     *,
     flavor: Literal["hive"],
     dictionaries: dict[str, Array] | None = None,
-) -> Partitioning: ...
+) -> HivePartitioning: ...
 def parquet_dataset(
     metadata_path: StrPath,
     schema: Schema | None = None,
-    filesystem: SupportedFileSystem | None = None,
+    filesystem: SupportedFileSystem | str | None = None,
     format: ParquetFileFormat | None = None,
-    partitioning: Partitioning | PartitioningFactory | None = None,
+    partitioning: _ReadPartitioning | None = None,
     partition_base_dir: str | None = None,
 ) -> FileSystemDataset: ...
 @overload
 def dataset(
-    source: StrPath | Sequence[StrPath],
+    source: StrPath | Sequence[StrPath] | Sequence[FileInfo],
     schema: Schema | None = None,
     format: FileFormat | _DatasetFormat | None = None,
     filesystem: SupportedFileSystem | str | None = None,
-    partitioning: Partitioning | PartitioningFactory | str | list[str] | None = None,
+    partitioning: _ReadPartitioning | None = None,
     partition_base_dir: str | None = None,
     exclude_invalid_files: bool | None = None,
     ignore_prefixes: list[str] | None = None,
 ) -> FileSystemDataset: ...
 @overload
 def dataset(
-    source: list[Dataset],
+    source: Sequence[Dataset],
     schema: Schema | None = None,
-    format: FileFormat | _DatasetFormat | None = None,
-    filesystem: SupportedFileSystem | str | None = None,
-    partitioning: Partitioning | PartitioningFactory | str | list[str] | None = None,
-    partition_base_dir: str | None = None,
-    exclude_invalid_files: bool | None = None,
-    ignore_prefixes: list[str] | None = None,
 ) -> UnionDataset: ...
 @overload
 def dataset(
-    source: Iterable[RecordBatch] | Iterable[Table] | RecordBatchReader,
+    source: RecordBatch | Table | RecordBatchReader | Sequence[RecordBatch | Table],
     schema: Schema | None = None,
-    format: FileFormat | _DatasetFormat | None = None,
-    filesystem: SupportedFileSystem | str | None = None,
-    partitioning: Partitioning | PartitioningFactory | str | list[str] | None = None,
-    partition_base_dir: str | None = None,
-    exclude_invalid_files: bool | None = None,
-    ignore_prefixes: list[str] | None = None,
-) -> InMemoryDataset: ...
-@overload
-def dataset(
-    source: RecordBatch | Table,
-    schema: Schema | None = None,
-    format: FileFormat | _DatasetFormat | None = None,
-    filesystem: SupportedFileSystem | str | None = None,
-    partitioning: Partitioning | PartitioningFactory | str | list[str] | None = None,
-    partition_base_dir: str | None = None,
-    exclude_invalid_files: bool | None = None,
-    ignore_prefixes: list[str] | None = None,
 ) -> InMemoryDataset: ...
 def write_dataset(
-    data: Dataset | Table | RecordBatch | RecordBatchReader | list[Table] | Iterable[RecordBatch],
+    data: Dataset
+    | Scanner
+    | Table
+    | RecordBatch
+    | RecordBatchReader
+    | Sequence[Table | RecordBatch]
+    | Iterable[RecordBatch],
     base_dir: StrPath,
     *,
     basename_template: str | None = None,
     format: FileFormat | _DatasetFormat | None = None,
-    partitioning: Partitioning | list[str] | None = None,
-    partitioning_flavor: str | None = None,
+    partitioning: Partitioning | list[str] | tuple[str, ...] | None = None,
+    partitioning_flavor: Literal["hive", "filename"] | None = None,
     schema: Schema | None = None,
-    filesystem: SupportedFileSystem | None = None,
+    filesystem: SupportedFileSystem | str | None = None,
     file_options: FileWriteOptions | None = None,
     use_threads: bool = True,
     max_partitions: int = 1024,
@@ -223,7 +204,7 @@ def write_dataset(
     max_rows_per_file: int = 0,
     min_rows_per_group: int = 0,
     max_rows_per_group: int = 1024 * 1024,
-    file_visitor: Callable[[str], None] | None = None,
+    file_visitor: Callable[[WrittenFile], None] | None = None,
     existing_data_behavior: Literal["error", "overwrite_or_ignore", "delete_matching"] = "error",
     create_dir: bool = True,
-): ...
+) -> None: ...

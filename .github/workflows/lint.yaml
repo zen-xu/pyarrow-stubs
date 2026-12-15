@@ -29,3 +29,13 @@ jobs:
           python-version: "3.11"
           enable-cache: true
       - run: uv run --locked ty check
+
+  pytest:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - run: uv run --locked pytest

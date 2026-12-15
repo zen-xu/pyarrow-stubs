@@ -1,9 +1,9 @@
 from typing import Any
 
 from numba.cuda.cudadrv import driver as _numba_driver
+from typing_extensions import Buffer as _BufferProtocol
 
 from . import lib
-from ._stubs_typing import ArrayLike
 
 class Context(lib._Weakrefable):
     """
@@ -162,7 +162,7 @@ class Context(lib._Weakrefable):
         """
     def buffer_from_data(
         self,
-        data: CudaBuffer | HostBuffer | lib.Buffer | ArrayLike,
+        data: lib.Buffer | _BufferProtocol,
         offset: int = 0,
         size: int = -1,
     ) -> CudaBuffer:
@@ -317,7 +317,7 @@ class CudaBuffer(lib.Buffer):
 
         """
     def copy_from_host(
-        self, data: lib.Buffer | ArrayLike, position: int = 0, nbytes: int = -1
+        self, data: lib.Buffer | _BufferProtocol, position: int = 0, nbytes: int = -1
     ) -> int:
         """Copy data from host to device.
 
@@ -444,7 +444,7 @@ class BufferWriter(lib.NativeFile):
     buffering.
     """
     def __init__(self, obj: CudaBuffer) -> None: ...
-    def writeat(self, position: int, data: ArrayLike) -> None:
+    def writeat(self, position: int, data: lib.Buffer | _BufferProtocol) -> None:
         """Write data to buffer starting from position.
 
         Parameters
@@ -505,7 +505,7 @@ def serialize_record_batch(batch: lib.RecordBatch, ctx: Context) -> CudaBuffer:
     """
 
 def read_message(
-    source: CudaBuffer | BufferReader, pool: lib.MemoryManager | None = None
+    source: CudaBuffer | BufferReader, pool: lib.MemoryPool | None = None
 ) -> lib.Message:
     """Read Arrow IPC message located on GPU device
 
@@ -523,8 +523,8 @@ def read_message(
     """
 
 def read_record_batch(
-    buffer: lib.Buffer,
-    object: lib.Schema,
+    buffer: CudaBuffer,
+    schema: lib.Schema,
     *,
     dictionary_memo: lib.DictionaryMemo | None = None,
     pool: lib.MemoryPool | None = None,

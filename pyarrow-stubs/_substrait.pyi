@@ -1,10 +1,13 @@
-from typing import Any, Callable
+from typing import Callable, Protocol
 
 from ._compute import Expression
 from .lib import Buffer, RecordBatchReader, Schema, Table, _Weakrefable
 
+class _ProtobufMessage(Protocol):
+    def SerializeToString(self) -> bytes: ...  # noqa: N802
+
 def run_query(
-    plan: Buffer | int,
+    plan: Buffer | bytes | memoryview,
     *,
     table_provider: Callable[[list[str], Schema], Table] | None = None,
     use_threads: bool = True,
@@ -12,20 +15,20 @@ def run_query(
 def _parse_json_plan(plan: bytes) -> Buffer: ...
 
 class SubstraitSchema:
-    schema: Schema
-    expression: Expression
-    def __init__(self, schema: Schema, expression: Expression) -> None: ...
-    def to_pysubstrait(self) -> Any: ...
+    schema: memoryview
+    expression: memoryview
+    def __init__(self, schema: memoryview, expression: memoryview) -> None: ...
+    def to_pysubstrait(self) -> _ProtobufMessage: ...
 
 def serialize_schema(schema: Schema) -> SubstraitSchema: ...
-def deserialize_schema(buf: Buffer | bytes) -> Schema: ...
+def deserialize_schema(buf: Buffer | bytes | memoryview | SubstraitSchema) -> Schema: ...
 def serialize_expressions(
     exprs: list[Expression],
     names: list[str],
     schema: Schema,
     *,
     allow_arrow_extensions: bool = False,
-) -> Buffer: ...
+) -> memoryview: ...
 
 class BoundExpressions(_Weakrefable):
     @property
@@ -33,7 +36,9 @@ class BoundExpressions(_Weakrefable):
     @property
     def expressions(self) -> dict[str, Expression]: ...
     @classmethod
-    def from_substrait(cls, message: Buffer | bytes) -> BoundExpressions: ...
+    def from_substrait(
+        cls, message: Buffer | bytes | memoryview | _ProtobufMessage
+    ) -> BoundExpressions: ...
 
-def deserialize_expressions(buf: Buffer | bytes) -> BoundExpressions: ...
+def deserialize_expressions(buf: Buffer | bytes | memoryview) -> BoundExpressions: ...
 def get_supported_functions() -> list[str]: ...

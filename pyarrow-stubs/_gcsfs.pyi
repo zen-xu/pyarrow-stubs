@@ -77,7 +77,7 @@ class GcsFileSystem(FileSystem):
         The GCP location this filesystem will write to.
         """
     @property
-    def project_id(self) -> str:
+    def project_id(self) -> str | None:
         """
         The GCP project id this filesystem will use.
         """
