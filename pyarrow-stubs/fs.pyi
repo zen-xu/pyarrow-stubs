@@ -38,7 +38,7 @@ def copy_files(
     use_threads: bool = True,
 ) -> None: ...
 
-class FSSpecHandler(FileSystemHandler):  # type: ignore[misc]
+class FSSpecHandler(FileSystemHandler):
     fs: SupportedFileSystem
     def __init__(self, fs: SupportedFileSystem) -> None: ...
 

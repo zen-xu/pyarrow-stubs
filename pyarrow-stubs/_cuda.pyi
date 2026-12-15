@@ -1,8 +1,6 @@
 from typing import Any
 
-import cuda  # type: ignore[import-not-found]
-
-from numba.cuda.cudadrv import driver as _numba_driver  # type: ignore[import-not-found]
+from numba.cuda.cudadrv import driver as _numba_driver
 
 from . import lib
 from ._stubs_typing import ArrayLike
@@ -507,7 +505,7 @@ def serialize_record_batch(batch: lib.RecordBatch, ctx: Context) -> CudaBuffer:
     """
 
 def read_message(
-    source: CudaBuffer | cuda.BufferReader, pool: lib.MemoryManager | None = None
+    source: CudaBuffer | BufferReader, pool: lib.MemoryManager | None = None
 ) -> lib.Message:
     """Read Arrow IPC message located on GPU device
 

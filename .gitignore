@@ -109,7 +109,6 @@ venv/
 ENV/
 env.bak/
 venv.bak/
-.pixi/
 
 # Spyder project settings
 .spyderproject
@@ -127,12 +126,5 @@ venv.bak/
 # mkdocs documentation
 /site
 
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# Pyre type checker
-.pyre/
 /poetry.lock
 .idea/**/*

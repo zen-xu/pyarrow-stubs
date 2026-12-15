@@ -1122,7 +1122,7 @@ def repeat(
     value: None | scalar.NullScalar, size: int, memory_pool: MemoryPool | None = None
 ) -> NullArray: ...
 @overload
-def repeat(  # type: ignore[overload-overlap]
+def repeat(
     value: bool | scalar.BooleanScalar, size: int, memory_pool: MemoryPool | None = None
 ) -> BooleanArray: ...
 @overload
@@ -1216,7 +1216,7 @@ def repeat(
     memory_pool: MemoryPool | None = None,
 ) -> DurationArray[types._Unit]: ...
 @overload
-def repeat(  # pyright: ignore[reportOverlappingOverload]
+def repeat(
     value: MonthDayNano | scalar.MonthDayNanoIntervalScalar,
     size: int,
     memory_pool: MemoryPool | None = None,
@@ -3336,7 +3336,7 @@ class MapArray(ListArray[scalar.MapScalar[_MapKeyT, _MapItemT]]):
     ) -> MapArray[_MapKeyT, _MapItemT]: ...
     @overload
     @classmethod
-    def from_arrays(  # pyright: ignore[reportIncompatibleMethodOverride]
+    def from_arrays(
         cls,
         offsets: Int64Array,
         values: Array,
@@ -3346,7 +3346,7 @@ class MapArray(ListArray[scalar.MapScalar[_MapKeyT, _MapItemT]]):
         mask: Mask | None = None,
     ) -> MapArray[_MapKeyT, _MapItemT]: ...
     @classmethod
-    def from_arrays(cls, *args, **kwargs):  # pyright: ignore[reportIncompatibleMethodOverride]
+    def from_arrays(cls, *args, **kwargs):  # ty: ignore[incompatible-method-override]
         """
         Construct MapArray from arrays of int32 offsets and key, item arrays.
 
@@ -3541,7 +3541,7 @@ class UnionArray(Array[scalar.UnionScalar]):
 
 class StringArray(Array[scalar.StringScalar]):
     @staticmethod
-    def from_buffers(  # type: ignore[override]
+    def from_buffers(  # ty: ignore[incompatible-method-override]
         length: int,
         value_offsets: Buffer,
         data: Buffer,
@@ -3570,7 +3570,7 @@ class StringArray(Array[scalar.StringScalar]):
 
 class LargeStringArray(Array[scalar.LargeStringScalar]):
     @staticmethod
-    def from_buffers(  # type: ignore[override]
+    def from_buffers(  # ty: ignore[incompatible-method-override]
         length: int,
         value_offsets: Buffer,
         data: Buffer,
@@ -3618,7 +3618,7 @@ class LargeBinaryArray(Array[scalar.LargeBinaryScalar]):
 class BinaryViewArray(Array[scalar.BinaryViewScalar]): ...
 
 class DictionaryArray(Array[scalar.DictionaryScalar[_IndexT, _BasicValueT]]):
-    def dictionary_encode(self) -> Self: ...  # type: ignore[override]
+    def dictionary_encode(self) -> Self: ...  # ty: ignore[incompatible-method-override]
     def dictionary_decode(self) -> Array[Scalar[_BasicValueT]]:
         """
         Decodes the DictionaryArray to an Array.
@@ -3628,7 +3628,7 @@ class DictionaryArray(Array[scalar.DictionaryScalar[_IndexT, _BasicValueT]]):
     @property
     def dictionary(self) -> Array[Scalar[_BasicValueT]]: ...
     @staticmethod
-    def from_buffers(  # type: ignore[override]
+    def from_buffers(  # ty: ignore[incompatible-method-override]
         type: _BasicValueT,
         length: int,
         buffers: list[Buffer | None],
@@ -3818,7 +3818,7 @@ class RunEndEncodedArray(Array[scalar.RunEndEncodedScalar[_RunEndType, _BasicVal
         RunEndEncodedArray
         """
     @staticmethod
-    def from_buffers(  # pyright: ignore[reportIncompatibleMethodOverride]
+    def from_buffers(  # ty: ignore[incompatible-method-override]
         type: DataType,
         length: int,
         buffers: list[None],
@@ -4129,7 +4129,7 @@ class Bool8Array(ExtensionArray):
         array : numpy.ndarray
         """
     @classmethod
-    def from_storage(cls, storage: Int8Array) -> Self:  # type: ignore[override]
+    def from_storage(cls, storage: Int8Array) -> Self:  # ty: ignore[incompatible-method-override]
         """
         Construct Bool8Array from Int8Array storage.
 

@@ -35,30 +35,23 @@ packages = ["pyarrow-stubs"]
 [tool.isort]
 profile = "black"
 
-[tool.pixi.workspace]
-channels  = ["conda-forge"]
-platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
+[dependency-groups]
+dev = [
+  "fsspec",
+  "ipython",
+  "numpy",
+  "pandas",
+  "pandas-stubs",
+  "pre-commit",
+  "ruff==0.15.18",
+  "scipy",
+  "sparse",
+  "ty>=1,<2",
+  "types-cffi",
+]
 
-[tool.pixi.dependencies]
-python = "3.11.*"
-pip    = "*"
-
-[tool.pixi.pypi-dependencies]
-pyarrow-stubs = { path = ".", editable = true }
-ipython       = "*"
-scipy         = "*"
-pre-commit    = "*"
-ruff          = ">=0.5"
-types-cffi    = "*"
-pandas-stubs  = "*"
-hatchling     = "*"
-fsspec        = "*"
-sparse        = "*"
-pyright       = { version = ">=1.1.385,<2", extras = ["nodejs"] }
-
-[tool.pixi.tasks]
-pyright    = { cmd = "pyright" }
-pre-commit = { cmd = "pre-commit" }
+[tool.uv.dependency-groups]
+dev = { requires-python = ">=3.11" }
 
 [tool.ruff]
 fix            = true
@@ -85,15 +78,3 @@ lines-between-types = 1
 
 [tool.ruff.format]
 docstring-code-format = true
-
-[tool.pyright]
-typeCheckingMode           = "strict"
-reportMissingImports       = false
-reportPrivateUsage         = false
-reportUnknownParameterType = false
-reportMissingTypeArgument  = false
-reportMissingParameterType = false
-reportMissingTypeStubs     = false
-reportUnknownVariableType  = false
-reportUnknownArgumentType  = false
-reportUnknownMemberType    = false

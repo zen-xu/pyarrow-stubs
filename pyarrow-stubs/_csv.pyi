@@ -1,11 +1,10 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import IO, Any, Callable, Literal
 
 from _typeshed import StrPath
 
 from . import lib
 
-@dataclass(kw_only=True)
 class ReadOptions(lib._Weakrefable):
     """
     Options for reading CSV files.
@@ -96,17 +95,27 @@ class ReadOptions(lib._Weakrefable):
     3: [[2022-03-03,2022-03-04]]
     """
 
-    use_threads: bool = field(default=True, kw_only=False)
-    block_size: int | None = None
-    skip_rows: int = 0
-    skip_rows_after_names: int = 0
-    column_names: list[str] | None = None
-    autogenerate_column_names: bool = False
-    encoding: str = "utf8"
+    use_threads: bool
+    block_size: int | None
+    skip_rows: int
+    skip_rows_after_names: int
+    column_names: list[str] | None
+    autogenerate_column_names: bool
+    encoding: str
 
+    def __init__(
+        self,
+        *,
+        use_threads: bool = True,
+        block_size: int | None = None,
+        skip_rows: int = 0,
+        skip_rows_after_names: int = 0,
+        column_names: list[str] | None = None,
+        autogenerate_column_names: bool = False,
+        encoding: str = "utf8",
+    ) -> None: ...
     def validate(self) -> None: ...
 
-@dataclass(kw_only=True)
 class ParseOptions(lib._Weakrefable):
     """
     Options for parsing CSV files.
@@ -182,17 +191,27 @@ class ParseOptions(lib._Weakrefable):
     entry: [[2022-03-01,2022-03-02,2022-03-03,2022-03-04]]
     """
 
-    delimiter: str = field(default=",", kw_only=False)
-    quote_char: str | Literal[False] = '"'
-    double_quote: bool = True
-    escape_char: str | Literal[False] = False
-    newlines_in_values: bool = False
-    ignore_empty_lines: bool = True
-    invalid_row_handler: Callable[[InvalidRow], Literal["skip", "error"]] | None = None
+    delimiter: str
+    quote_char: str | Literal[False]
+    double_quote: bool
+    escape_char: str | Literal[False]
+    newlines_in_values: bool
+    ignore_empty_lines: bool
+    invalid_row_handler: Callable[[InvalidRow], Literal["skip", "error"]] | None
 
+    def __init__(
+        self,
+        *,
+        delimiter: str = ",",
+        quote_char: str | Literal[False] = '"',
+        double_quote: bool = True,
+        escape_char: str | Literal[False] = False,
+        newlines_in_values: bool = False,
+        ignore_empty_lines: bool = True,
+        invalid_row_handler: Callable[[InvalidRow], Literal["skip", "error"]] | None = None,
+    ) -> None: ...
     def validate(self) -> None: ...
 
-@dataclass(kw_only=True)
 class ConvertOptions(lib._Weakrefable):
     """
     Options for converting CSV data.
@@ -397,23 +416,39 @@ class ConvertOptions(lib._Weakrefable):
     fast: [[true,true,false,false,null]]
     """
 
-    check_utf8: bool = field(default=True, kw_only=False)
-    column_types: lib.Schema | dict | None = None
-    null_values: list[str] | None = None
-    true_values: list[str] | None = None
-    false_values: list[str] | None = None
-    decimal_point: str = "."
-    strings_can_be_null: bool = False
-    quoted_strings_can_be_null: bool = True
-    include_columns: list[str] | None = None
-    include_missing_columns: bool = False
-    auto_dict_encode: bool = False
-    auto_dict_max_cardinality: int | None = None
-    timestamp_parsers: list[str] | None = None
+    check_utf8: bool
+    column_types: lib.Schema | dict | None
+    null_values: list[str] | None
+    true_values: list[str] | None
+    false_values: list[str] | None
+    decimal_point: str
+    strings_can_be_null: bool
+    quoted_strings_can_be_null: bool
+    include_columns: list[str] | None
+    include_missing_columns: bool
+    auto_dict_encode: bool
+    auto_dict_max_cardinality: int | None
+    timestamp_parsers: list[str] | None
 
+    def __init__(
+        self,
+        *,
+        check_utf8: bool = True,
+        column_types: lib.Schema | dict | None = None,
+        null_values: list[str] | None = None,
+        true_values: list[str] | None = None,
+        false_values: list[str] | None = None,
+        decimal_point: str = ".",
+        strings_can_be_null: bool = False,
+        quoted_strings_can_be_null: bool = True,
+        include_columns: list[str] | None = None,
+        include_missing_columns: bool = False,
+        auto_dict_encode: bool = False,
+        auto_dict_max_cardinality: int | None = None,
+        timestamp_parsers: list[str] | None = None,
+    ) -> None: ...
     def validate(self) -> None: ...
 
-@dataclass(kw_only=True)
 class WriteOptions(lib._Weakrefable):
     """
     Options for writing CSV files.
@@ -438,11 +473,19 @@ class WriteOptions(lib._Weakrefable):
           will raise an error.
     """
 
-    include_header: bool = field(default=True, kw_only=False)
-    batch_size: int = 1024
-    delimiter: str = ","
-    quoting_style: Literal["needed", "all_valid", "none"] = "needed"
+    include_header: bool
+    batch_size: int
+    delimiter: str
+    quoting_style: Literal["needed", "all_valid", "none"]
 
+    def __init__(
+        self,
+        *,
+        include_header: bool = True,
+        batch_size: int = 1024,
+        delimiter: str = ",",
+        quoting_style: Literal["needed", "all_valid", "none"] = "needed",
+    ) -> None: ...
     def validate(self) -> None: ...
 
 @dataclass

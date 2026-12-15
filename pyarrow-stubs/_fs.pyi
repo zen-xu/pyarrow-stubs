@@ -15,7 +15,7 @@ else:
 
 from typing import Union, overload
 
-from fsspec import AbstractFileSystem  # type: ignore[import-untyped]
+from fsspec import AbstractFileSystem
 
 from .lib import NativeFile, _Weakrefable
 

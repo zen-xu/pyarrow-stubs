@@ -942,7 +942,7 @@ class StructType(DataType):
         """
     def __len__(self) -> int: ...
     def __iter__(self) -> Iterator[Field]: ...
-    __getitem__ = field  # pyright: ignore[reportUnknownVariableType]
+    __getitem__ = field
     @property
     def names(self) -> list[str]:
         """
@@ -1050,7 +1050,7 @@ class UnionType(DataType):
         >>> union[0]
         pyarrow.Field<a: fixed_size_binary[10]>
         """
-    __getitem__ = field  # pyright: ignore[reportUnknownVariableType]
+    __getitem__ = field
 
 class SparseUnionType(UnionType):
     """
@@ -1410,7 +1410,7 @@ class PyExtensionType(ExtensionType):
             Whether to enable auto-loading.
         """
 
-class UnknownExtensionType(PyExtensionType):  # type: ignore
+class UnknownExtensionType(PyExtensionType):  # ty: ignore[deprecated]
     """
     A concrete class for Python-defined extension types that refer to
     an unknown Python implementation.
@@ -1424,7 +1424,7 @@ class UnknownExtensionType(PyExtensionType):  # type: ignore
     """
     def __init__(self, storage_type: DataType, serialized: bytes) -> None: ...
 
-def register_extension_type(ext_type: PyExtensionType) -> None:  # type: ignore
+def register_extension_type(ext_type: BaseExtensionType) -> None:
     """
     Register a Python extension type.
 
@@ -1868,7 +1868,7 @@ class Schema(_Weakrefable):
 
     def __len__(self) -> int: ...
     def __getitem__(self, key: str) -> Field: ...
-    _field = __getitem__  # pyright: ignore[reportUnknownVariableType]
+    _field = __getitem__
     def __iter__(self) -> Iterator[Field]: ...
     def __hash__(self) -> int: ...
     def __sizeof__(self) -> int: ...
@@ -3269,7 +3269,7 @@ and use the string type to create an array:
 def binary(length: Literal[-1] = ...) -> BinaryType: ...
 @overload
 def binary(length: int) -> FixedSizeBinaryType: ...
-def binary(length):
+def binary(length: int = -1) -> BinaryType | FixedSizeBinaryType:
     """
     Create variable-length or fixed size binary type.
 

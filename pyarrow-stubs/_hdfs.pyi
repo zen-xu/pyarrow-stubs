@@ -51,7 +51,7 @@ class HadoopFileSystem(FileSystem):
         extra_conf: dict | None = None,
     ): ...
     @staticmethod
-    def from_uri(uri: str) -> HadoopFileSystem:  # type: ignore[override]
+    def from_uri(uri: str) -> HadoopFileSystem:  # ty: ignore[incompatible-method-override]
         """
         Instantiate HadoopFileSystem object from an URI string.
 
