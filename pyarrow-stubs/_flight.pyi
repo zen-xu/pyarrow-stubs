@@ -1,12 +1,7 @@
 import asyncio
 import enum
-import sys
 
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-from typing import Generator, Generic, Iterable, Iterator, NamedTuple, TypeVar
+from typing import Generator, Generic, Iterable, Iterator, NamedTuple, Self, TypeVar
 
 from typing_extensions import deprecated
 

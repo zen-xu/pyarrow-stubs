@@ -1569,10 +1569,6 @@ memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
 subtract_checked = _clone_signature(add)
-modulo = _clone_signature(add)
-modulo_checked = _clone_signature(add)
-remainder = _clone_signature(add)
-remainder_checked = _clone_signature(add)
 """
 Subtract the arguments element-wise.
 
@@ -1588,6 +1584,14 @@ y : Array-like or scalar-like
 memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
+modulo = _clone_signature(add)
+"""Compute the modulo of the arguments element-wise."""
+modulo_checked = _clone_signature(add)
+"""Compute the modulo of the arguments element-wise, returning an error on overflow."""
+remainder = _clone_signature(add)
+"""Compute the remainder of the arguments element-wise."""
+remainder_checked = _clone_signature(add)
+"""Compute the remainder of the arguments element-wise, returning an error on overflow."""
 
 # ========================= 2.1 Bit-wise functions =========================
 @overload
@@ -3972,41 +3976,6 @@ memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
 utf8_lpad = _clone_signature(ascii_center)
-
-@overload
-def utf8_zero_fill(
-    strings: _StringScalarT,
-    /,
-    width: int,
-    padding: str = "0",
-    *,
-    options: ZeroFillOptions | None = None,
-    memory_pool: lib.MemoryPool | None = None,
-) -> _StringScalarT: ...
-@overload
-def utf8_zero_fill(
-    strings: _StringArrayT,
-    /,
-    width: int,
-    padding: str = "0",
-    *,
-    options: ZeroFillOptions | None = None,
-    memory_pool: lib.MemoryPool | None = None,
-) -> _StringArrayT: ...
-@overload
-def utf8_zero_fill(
-    strings: Expression,
-    /,
-    width: int,
-    padding: str = "0",
-    *,
-    options: ZeroFillOptions | None = None,
-    memory_pool: lib.MemoryPool | None = None,
-) -> Expression: ...
-def utf8_zero_fill(*args, **kwargs):
-    """Left-pad strings to a given width, preserving leading sign characters."""
-
-utf8_zfill = _clone_signature(utf8_zero_fill)
 """
 Right-align strings by padding with a given character.
 
@@ -4056,6 +4025,42 @@ options : pyarrow.compute.PadOptions, optional
 memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
+
+@overload
+def utf8_zero_fill(
+    strings: _StringScalarT,
+    /,
+    width: int,
+    padding: str = "0",
+    *,
+    options: ZeroFillOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _StringScalarT: ...
+@overload
+def utf8_zero_fill(
+    strings: _StringArrayT,
+    /,
+    width: int,
+    padding: str = "0",
+    *,
+    options: ZeroFillOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _StringArrayT: ...
+@overload
+def utf8_zero_fill(
+    strings: Expression,
+    /,
+    width: int,
+    padding: str = "0",
+    *,
+    options: ZeroFillOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+def utf8_zero_fill(*args, **kwargs):
+    """Left-pad strings to a given width, preserving leading sign characters."""
+
+utf8_zfill = _clone_signature(utf8_zero_fill)
+"""Alias of :func:`utf8_zero_fill`."""
 
 # ========================= 2.13 String trimming =========================
 @overload
@@ -7772,7 +7777,7 @@ def inverse_permutation(
     indices: IntegerArray,
     /,
     max_index: int = -1,
-    output_type: _DataTypeT | None = None,
+    output_type: lib.DataType | None = None,
     *,
     options: InversePermutationOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,

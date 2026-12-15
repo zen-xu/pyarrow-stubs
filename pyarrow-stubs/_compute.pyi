@@ -1,9 +1,4 @@
-import sys
-
-if sys.version_info >= (3, 10):
-    from types import EllipsisType
-else:
-    from builtins import ellipsis as EllipsisType  # noqa: N812
+from types import EllipsisType
 from typing import (
     Any,
     Callable,

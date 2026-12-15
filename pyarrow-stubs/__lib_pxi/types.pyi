@@ -1,15 +1,8 @@
 import datetime as dt
-import sys
 
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-
-from typing import Any, Generic, Iterable, Iterator, Literal, overload
+from typing import Any, Generic, Iterable, Iterator, Literal, Self, overload
 
 import numpy as np
 import pandas as pd

@@ -1,15 +1,9 @@
 import collections.abc
 import datetime as dt
-import sys
 
 from decimal import Decimal
+from typing import Any, Generic, Iterator, Literal, Mapping, Self, overload
 from uuid import UUID
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-from typing import Any, Generic, Iterator, Literal, Mapping, overload
 
 import numpy as np
 

@@ -1,17 +1,5 @@
-import sys
-
 from pathlib import Path
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-from typing import IO, Any, Callable, Iterator, Literal, Mapping, Sequence
-
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
+from typing import IO, Any, Callable, Iterator, Literal, Mapping, Self, Sequence, TypeAlias
 
 from pyarrow import _parquet
 from pyarrow._compute import Expression

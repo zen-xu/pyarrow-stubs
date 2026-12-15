@@ -1,20 +1,15 @@
 import builtins
 import datetime as dt
-import sys
 
 from collections.abc import Callable
 from decimal import Decimal
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
 from typing import (
     Any,
     Generic,
     Iterable,
     Iterator,
     Literal,
+    Self,
     Sequence,
     overload,
 )

@@ -26,6 +26,11 @@ from pyarrow.lib import (
 )
 
 def show_versions() -> None: ...
+def have_libhdfs() -> bool:
+    """
+    Return true if HDFS (HadoopFileSystem) library is set up correctly.
+    """
+
 def show_info() -> None: ...
 def _module_is_available(module: str) -> bool: ...
 def _filesystem_is_available(fs: str) -> bool: ...
@@ -618,6 +623,7 @@ __all__ = [
     "MockOutputStream",
     "input_stream",
     "output_stream",
+    "have_libhdfs",
     "ChunkedArray",
     "RecordBatch",
     "Table",

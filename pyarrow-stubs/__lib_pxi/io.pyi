@@ -1,23 +1,11 @@
 import builtins
-import sys
 
 from codecs import IncrementalDecoder, IncrementalEncoder
 from collections.abc import Callable, Iterable
 from io import IOBase
+from typing import Any, Literal, Self, SupportsIndex, TypeAlias, overload
 
 from _typeshed import StrPath
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
-
-from typing import Any, Literal, SupportsIndex, overload
-
 from pyarrow._stubs_typing import Compression, SupportPyBuffer
 from pyarrow.lib import MemoryPool, _Weakrefable
 
