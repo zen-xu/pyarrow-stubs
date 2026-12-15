@@ -1774,7 +1774,12 @@ class DatasetFactory(lib._Weakrefable):
         -------
         Dataset
         """
-    def inspect(self) -> lib.Schema:
+    def inspect(
+        self,
+        *,
+        promote_options: Literal["default", "permissive"] = "default",
+        fragments: int | None = None,
+    ) -> lib.Schema:
         """
         Inspect all data fragments and return a common Schema.
 

@@ -23,11 +23,6 @@ from pyarrow.lib import MemoryPool, _Weakrefable
 
 from .device import Device, DeviceAllocationType, MemoryManager
 
-def have_libhdfs() -> bool:
-    """
-    Return true if HDFS (HadoopFileSystem) library is set up correctly.
-    """
-
 def io_thread_count() -> int:
     """
     Return the number of threads to use for I/O operations.
@@ -1456,7 +1451,6 @@ def output_stream(
     """
 
 __all__ = [
-    "have_libhdfs",
     "io_thread_count",
     "set_io_thread_count",
     "NativeFile",

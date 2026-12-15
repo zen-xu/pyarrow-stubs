@@ -1392,37 +1392,7 @@ class OpaqueType(BaseExtensionType):
         The name of the external system.
         """
 
-@deprecated(
-    "This class is deprecated and its deserialization is disabled by default. "
-    ":class:`ExtensionType` is recommended instead."
-)
-class PyExtensionType(ExtensionType):
-    """
-    Concrete base class for Python-defined extension types based on pickle
-    for (de)serialization.
-
-    .. warning::
-       This class is deprecated and its deserialization is disabled by default.
-       :class:`ExtensionType` is recommended instead.
-
-    Parameters
-    ----------
-    storage_type : DataType
-        The storage type for which the extension is built.
-    """
-    def __init__(self, storage_type: DataType) -> None: ...
-    @classmethod
-    def set_auto_load(cls, value: bool) -> None:
-        """
-        Enable or disable auto-loading of serialized PyExtensionType instances.
-
-        Parameters
-        ----------
-        value : bool
-            Whether to enable auto-loading.
-        """
-
-class UnknownExtensionType(PyExtensionType):  # ty: ignore[deprecated]
+class UnknownExtensionType(ExtensionType):
     """
     A concrete class for Python-defined extension types that refer to
     an unknown Python implementation.
@@ -2367,6 +2337,7 @@ class Schema(_Weakrefable):
         truncate_metadata: bool = True,
         show_field_metadata: bool = True,
         show_schema_metadata: bool = True,
+        element_size_limit: int = 100,
     ) -> str:
         """
         Return human-readable representation of Schema
@@ -2778,7 +2749,7 @@ def tzinfo_to_string(tz: dt.tzinfo) -> str:
         Time zone name
     """
 
-def string_to_tzinfo(name: str) -> dt.tzinfo:
+def string_to_tzinfo(name: str, *, prefer_zoneinfo: bool = True) -> dt.tzinfo:
     """
     Convert a time zone name into a time zone object.
 
@@ -4378,7 +4349,6 @@ __all__ = [
     "UuidType",
     "JsonType",
     "OpaqueType",
-    "PyExtensionType",
     "UnknownExtensionType",
     "register_extension_type",
     "unregister_extension_type",

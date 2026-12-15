@@ -223,14 +223,17 @@ def test_struct_and_map_scalars():
     pairs = pa.scalar([("a", 2), ("b", None)], pa.map_(pa.string(), pa.int32()))
     assert_type(pairs, pa.MapScalar[lib.StringType, lib.Int32Type])
     assert_type(pairs.values, pa.StructArray | None)
+    assert_type(pairs.keys(), list[Any])
     assert_type(len(pairs), int)
     assert_type(pairs[0], tuple[pa.Scalar[lib.StringType], pa.Scalar[lib.Int32Type]])
+    assert_type(pairs["a"], pa.Scalar[lib.Int32Type])
+    assert_type(pairs[b"a"], pa.Scalar[lib.Int32Type])
     for entry in pairs:
         assert_type(entry, tuple[str, int | None])
     assert_type(pairs.as_py(), list[tuple[str, int | None]])
     assert_type(pairs.as_py(maps_as_pydicts="lossy"), dict[str, int | None])
     assert_type(pairs.as_py(maps_as_pydicts="strict"), dict[str, int | None])
-    pairs["a"]  # E: invalid-argument-type
+    pairs[1.5]  # E: invalid-argument-type
 
 
 def test_encoded_and_union_scalars():
@@ -274,7 +277,38 @@ def test_extension_and_generic_scalars():
     assert_type(tensor, lib.FixedShapeTensorScalar)
     assert_type(tensor.to_numpy(), np.ndarray)
     assert_type(tensor.to_tensor(), pa.Tensor)
+    assert_type(tensor.__dlpack__(max_version=(1, 0), copy=False), Any)
+    assert_type(tensor.__dlpack_device__(), tuple[int, int])
     inferred = pa.infer_type([1, 2])
     assert_type(pa.scalar(1, inferred), pa.Scalar[pa.DataType])
     items: NullableCollection[str] = ["a", None]
     assert_type(pa.scalar(items), pa.ListScalar[lib.StringType])
+
+
+def test_scalar_operators_and_protocols():
+    num = pa.scalar(10, pa.int64())
+    arr = pa.array([1, 2, 3])
+    chunked = pa.chunked_array([[1, 2], [3]])
+    assert_type(abs(num), pa.Int64Scalar)
+    assert_type(-num, pa.Int64Scalar)
+    assert_type(num + 1, pa.Scalar)
+    assert_type(num + num, pa.Scalar)
+    assert_type(num + arr, pa.Array)
+    assert_type(num + chunked, pa.ChunkedArray)
+    assert_type(num - 1, pa.Scalar)
+    assert_type(num * 2, pa.Scalar)
+    assert_type(num / 2, pa.Scalar)
+    assert_type(num**2, pa.Scalar)
+    assert_type(num & 3, pa.Scalar)
+    assert_type(num | 3, pa.Scalar)
+    assert_type(num ^ 3, pa.Scalar)
+    assert_type(num << 1, pa.Scalar)
+    assert_type(num >> 1, pa.Scalar)
+    assert_type(bool(pa.scalar(True)), bool)
+    assert_type([10, 20, 30][pa.scalar(1, pa.int32())], int)
+    assert_type(pa.scalar(1.5).__float__(), float)
+    _as_float: float = float(pa.scalar(1.5))
+    assert_type(int(pa.scalar(1.5)), int)
+    assert_type(bytes(pa.scalar(b"abc")), bytes)
+    assert_type(memoryview(pa.scalar(b"abc")), memoryview)
+    assert_type(memoryview(pa.scalar("abc")), memoryview)

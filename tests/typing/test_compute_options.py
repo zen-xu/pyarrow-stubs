@@ -38,8 +38,8 @@ def test_aggregate_and_ranking_options():
         pc.QuantileOptions(),
         pc.QuantileOptions([0.1, 0.9], interpolation="nearest"),
         pc.RandomOptions(initializer="system"),
-        pc.RankOptions([("key", "descending")], tiebreaker="dense"),
-        pc.RankQuantileOptions("ascending", null_placement="at_start"),
+        pc.RankOptions([("key", "descending")], null_placement=None, tiebreaker="dense"),
+        pc.RankQuantileOptions("ascending", null_placement=None),
         pc.RoundBinaryOptions("half_to_odd"),
         pc.RoundOptions(2, "half_up"),
         pc.RoundToMultipleOptions(0.25, "towards_zero"),
@@ -47,7 +47,7 @@ def test_aggregate_and_ranking_options():
         pc.SelectKOptions(3, [("key", "ascending")]),
         pc.SkewOptions(skip_nulls=False, biased=False),
         pc.SortOptions(),
-        pc.SortOptions([("key", "ascending")], null_placement="at_end"),
+        pc.SortOptions([("key", "ascending")], null_placement=None),
         pc.TDigestOptions([0.25, 0.75], delta=200, buffer_size=1000),
         pc.VarianceOptions(ddof=1, min_count=2),
         pc.WinsorizeOptions(0.1, 0.9),
@@ -82,6 +82,7 @@ def test_temporal_and_string_options():
         pc.TrimOptions(" \t"),
         pc.Utf8NormalizeOptions("NFKC"),
         pc.WeekOptions(week_starts_monday=False, first_week_is_fully_in_year=True),
+        pc.ZeroFillOptions(8, "0"),
     ]
     assert_type([opt.serialize() for opt in options], list[pa.Buffer])
     pc.AssumeTimezoneOptions("UTC", ambiguous="skip")  # E: invalid-argument-type
@@ -95,18 +96,22 @@ def test_nested_and_selection_options():
     options: list[pc.FunctionOptions] = [
         pc.DictionaryEncodeOptions("encode"),
         pc.FilterOptions("emit_null"),
+        pc.InversePermutationOptions(max_index=10, output_type=pa.int32()),
         pc.ListFlattenOptions(recursive=True),
         pc.ListSliceOptions(0, 3, return_fixed_size_list=True),
         pc.MakeStructOptions(["key"], field_nullability=[False]),
         pc.MapLookupOptions(pa.scalar("key"), "last"),
         pc.NullOptions(nan_is_null=True),
         pc.RunEndEncodeOptions(pa.int16()),
+        pc.ScatterOptions(max_index=10),
+        pc.SearchSortedOptions(side="right"),
         pc.SetLookupOptions(pa.chunked_array([[1], [2]]), skip_nulls=True),
         pc.StructFieldOptions(["outer", "inner"]),
         pc.StructFieldOptions(pc.field("outer", "inner")),
         pc.TakeOptions(boundscheck=False),
     ]
     assert_type([opt.serialize() for opt in options], list[pa.Buffer])
+    pc.SearchSortedOptions(side="middle")  # E: invalid-argument-type
     pc.MapLookupOptions(pa.scalar("key"), "any")  # E: invalid-argument-type
     pc.FilterOptions("keep")  # E: invalid-argument-type
     pc.MakeStructOptions(["key"], field_nullability=False)  # E: invalid-argument-type

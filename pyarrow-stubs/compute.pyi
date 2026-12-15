@@ -24,6 +24,7 @@ from pyarrow._compute import FunctionRegistry as FunctionRegistry
 from pyarrow._compute import HashAggregateFunction as HashAggregateFunction
 from pyarrow._compute import HashAggregateKernel as HashAggregateKernel
 from pyarrow._compute import IndexOptions as IndexOptions
+from pyarrow._compute import InversePermutationOptions as InversePermutationOptions
 from pyarrow._compute import JoinOptions as JoinOptions
 from pyarrow._compute import Kernel as Kernel
 from pyarrow._compute import ListFlattenOptions as ListFlattenOptions
@@ -53,6 +54,8 @@ from pyarrow._compute import ScalarAggregateKernel as ScalarAggregateKernel
 from pyarrow._compute import ScalarAggregateOptions as ScalarAggregateOptions
 from pyarrow._compute import ScalarFunction as ScalarFunction
 from pyarrow._compute import ScalarKernel as ScalarKernel
+from pyarrow._compute import ScatterOptions as ScatterOptions
+from pyarrow._compute import SearchSortedOptions as SearchSortedOptions
 from pyarrow._compute import SelectKOptions as SelectKOptions
 from pyarrow._compute import SetLookupOptions as SetLookupOptions
 from pyarrow._compute import SkewOptions as SkewOptions
@@ -73,6 +76,7 @@ from pyarrow._compute import VectorFunction as VectorFunction
 from pyarrow._compute import VectorKernel as VectorKernel
 from pyarrow._compute import WeekOptions as WeekOptions
 from pyarrow._compute import WinsorizeOptions as WinsorizeOptions
+from pyarrow._compute import ZeroFillOptions as ZeroFillOptions
 
 # Functions
 from pyarrow._compute import call_function as call_function
@@ -968,6 +972,7 @@ def top_k_unstable(
     values: lib.Array | lib.ChunkedArray | lib.RecordBatch | lib.Table,
     k: int,
     sort_keys: list[str] | None = None,
+    null_placements: _Placement | Sequence[_Placement] | None = None,
     *,
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.UInt64Array:
@@ -1012,6 +1017,7 @@ def bottom_k_unstable(
     values: lib.Array | lib.ChunkedArray | lib.RecordBatch | lib.Table,
     k: int,
     sort_keys: list[str] | None = None,
+    null_placements: _Placement | Sequence[_Placement] | None = None,
     *,
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.UInt64Array:
@@ -1563,6 +1569,10 @@ memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
 subtract_checked = _clone_signature(add)
+modulo = _clone_signature(add)
+modulo_checked = _clone_signature(add)
+remainder = _clone_signature(add)
+remainder_checked = _clone_signature(add)
 """
 Subtract the arguments element-wise.
 
@@ -2515,6 +2525,8 @@ def atan2(*args, **kwargs):
     memory_pool : pyarrow.MemoryPool, optional
         If not passed, will allocate memory from the default memory pool.
     """
+
+hypot = _clone_signature(atan2)
 
 # ========================= 2.5 Comparisons functions =========================
 @overload
@@ -3960,6 +3972,41 @@ memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
 utf8_lpad = _clone_signature(ascii_center)
+
+@overload
+def utf8_zero_fill(
+    strings: _StringScalarT,
+    /,
+    width: int,
+    padding: str = "0",
+    *,
+    options: ZeroFillOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _StringScalarT: ...
+@overload
+def utf8_zero_fill(
+    strings: _StringArrayT,
+    /,
+    width: int,
+    padding: str = "0",
+    *,
+    options: ZeroFillOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _StringArrayT: ...
+@overload
+def utf8_zero_fill(
+    strings: Expression,
+    /,
+    width: int,
+    padding: str = "0",
+    *,
+    options: ZeroFillOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+def utf8_zero_fill(*args, **kwargs):
+    """Left-pad strings to a given width, preserving leading sign characters."""
+
+utf8_zfill = _clone_signature(utf8_zero_fill)
 """
 Right-align strings by padding with a given character.
 
@@ -7522,7 +7569,7 @@ def rank(
     /,
     sort_keys: _Order = "ascending",
     *,
-    null_placement: _Placement = "at_end",
+    null_placement: _Placement | None = None,
     tiebreaker: Literal["min", "max", "first", "dense"] = "first",
     options: RankOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
@@ -7626,7 +7673,7 @@ def sort_indices(
     /,
     sort_keys: Sequence[tuple[str, _Order]] = (),
     *,
-    null_placement: _Placement = "at_end",
+    null_placement: _Placement | None = None,
     options: SortOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.UInt64Array: ...
@@ -7636,7 +7683,7 @@ def sort_indices(
     /,
     sort_keys: Sequence[tuple[str, _Order]] = (),
     *,
-    null_placement: _Placement = "at_end",
+    null_placement: _Placement | None = None,
     options: SortOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> Expression: ...
@@ -7670,6 +7717,98 @@ def sort_indices(*args, **kwargs):
     memory_pool : pyarrow.MemoryPool, optional
         If not passed, will allocate memory from the default memory pool.
     """
+
+def rank_normal(
+    input: lib.Array | lib.ChunkedArray,
+    /,
+    sort_keys: _Order | Sequence[tuple[str, _Order]] = "ascending",
+    *,
+    null_placement: _Placement | None = None,
+    options: RankQuantileOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.DoubleArray: ...
+def rank_quantile(
+    input: lib.Array | lib.ChunkedArray,
+    /,
+    sort_keys: _Order | Sequence[tuple[str, _Order]] = "ascending",
+    *,
+    null_placement: _Placement | None = None,
+    options: RankQuantileOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.DoubleArray: ...
+@overload
+def search_sorted(
+    values: lib.Array | lib.ChunkedArray,
+    needles: lib.Scalar,
+    /,
+    side: Literal["left", "right"] = "left",
+    *,
+    options: SearchSortedOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.UInt64Scalar: ...
+@overload
+def search_sorted(
+    values: lib.Array | lib.ChunkedArray,
+    needles: lib.Array | lib.ChunkedArray,
+    /,
+    side: Literal["left", "right"] = "left",
+    *,
+    options: SearchSortedOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.UInt64Array: ...
+@overload
+def search_sorted(
+    values: Expression,
+    needles: Expression | lib.Array | lib.ChunkedArray | lib.Scalar,
+    /,
+    side: Literal["left", "right"] = "left",
+    *,
+    options: SearchSortedOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+def search_sorted(*args, **kwargs): ...
+@overload
+def inverse_permutation(
+    indices: IntegerArray,
+    /,
+    max_index: int = -1,
+    output_type: _DataTypeT | None = None,
+    *,
+    options: InversePermutationOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array: ...
+@overload
+def inverse_permutation(
+    indices: Expression,
+    /,
+    max_index: int = -1,
+    output_type: lib.DataType | None = None,
+    *,
+    options: InversePermutationOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+def inverse_permutation(*args, **kwargs): ...
+@overload
+def scatter(
+    values: _ArrayT,
+    indices: IntegerArray,
+    /,
+    max_index: int = -1,
+    *,
+    options: ScatterOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _ArrayT: ...
+@overload
+def scatter(
+    values: Expression,
+    indices: Expression | IntegerArray,
+    /,
+    max_index: int = -1,
+    *,
+    options: ScatterOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+def scatter(*args, **kwargs): ...
 
 # ========================= 3.6 Structural transforms =========================
 @overload

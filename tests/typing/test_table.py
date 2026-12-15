@@ -143,6 +143,7 @@ def test_table_dataframe_and_python_conversions():
     assert_type(table.to_pydict(maps_as_pydicts="strict"), dict[str, list[Any]])
     assert_type(table.__dataframe__(allow_copy=False), _PyArrowDataFrame)
     assert_type(table.__array__(dtype=np.dtype("float64"), copy=True), np.ndarray)
+    assert_type(table.to_tensor(null_to_nan=True, row_major=False), pa.Tensor)
     table.to_pydict(maps_as_pydicts="pairs")  # E: invalid-argument-type
     table.to_pylist(maps_as_pydicts=True)  # E: invalid-argument-type
 
@@ -208,6 +209,7 @@ def test_table_joins():
         right_suffix="_right",
         coalesce_keys=False,
         use_threads=False,
+        filter_expression=pc.field("id") > 0,
     )
     assert_type(joined, pa.Table)
     asof = left.join_asof(right, "time", "id", tolerance=-2, right_on="when", right_by=["key"])

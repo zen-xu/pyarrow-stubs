@@ -426,6 +426,7 @@ class ConvertOptions(lib._Weakrefable):
     def column_types(self) -> dict[str, lib.DataType]: ...
     @column_types.setter
     def column_types(self, value: lib.Schema | Mapping[str, lib.DataType | str]) -> None: ...
+    default_column_type: lib.DataType | None
     null_values: list[str]
     true_values: list[str]
     false_values: list[str]
@@ -445,6 +446,7 @@ class ConvertOptions(lib._Weakrefable):
         *,
         check_utf8: bool = True,
         column_types: lib.Schema | Mapping[str, lib.DataType | str] | None = None,
+        default_column_type: lib.DataType | None = None,
         null_values: list[str] | None = None,
         true_values: list[str] | None = None,
         false_values: list[str] | None = None,
@@ -487,7 +489,10 @@ class WriteOptions(lib._Weakrefable):
     include_header: bool
     batch_size: int
     delimiter: str
+    eol: str
+    null_string: str
     quoting_style: Literal["needed", "all_valid", "none"]
+    quoting_header: Literal["needed", "all_valid", "none"]
 
     def __init__(
         self,
@@ -495,7 +500,10 @@ class WriteOptions(lib._Weakrefable):
         include_header: bool = True,
         batch_size: int = 1024,
         delimiter: str = ",",
+        eol: str = "\n",
+        null_string: str = "",
         quoting_style: Literal["needed", "all_valid", "none"] = "needed",
+        quoting_header: Literal["needed", "all_valid", "none"] = "needed",
     ) -> None: ...
     def validate(self) -> None: ...
 

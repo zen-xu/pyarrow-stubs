@@ -16,13 +16,22 @@ if TYPE_CHECKING:
 
 
 def test_read_options():
-    options = ipc.IpcReadOptions(ensure_native_endian=True, use_threads=False, included_fields=[1])
+    options = ipc.IpcReadOptions(
+        ensure_native_endian=True,
+        ensure_alignment=ipc.Alignment.At64Byte,
+        use_threads=False,
+        included_fields=[1],
+    )
     assert_type(options.ensure_native_endian, bool)
+    assert_type(options.ensure_alignment, ipc.Alignment)
     assert_type(options.use_threads, bool)
     assert_type(options.included_fields, list[int])
     options.included_fields = [0, 2]
+    options.ensure_alignment = ipc.Alignment.DataTypeSpecific
+    options.ensure_alignment = ipc.Alignment.Any
     ipc.IpcReadOptions(False)  # E: too-many-positional-arguments
     ipc.IpcReadOptions(included_fields=["name"])  # E: invalid-argument-type
+    ipc.IpcReadOptions(ensure_alignment="64")  # E: invalid-argument-type
 
 
 def test_write_options():
@@ -74,8 +83,13 @@ def test_stream_writer():
         writer.write_batch(table)  # E: invalid-argument-type
         writer.write_table(batch)  # E: invalid-argument-type
         writer.write_batch(batch, custom_metadata={"part": 1})  # E: invalid-argument-type
-    direct = ipc.RecordBatchStreamWriter(BytesIO(), batch.schema, use_legacy_format=True)
+    direct = ipc.RecordBatchStreamWriter(BytesIO(), batch.schema)
     assert_type(direct.close(), None)
+    ipc.RecordBatchStreamWriter(
+        BytesIO(),
+        batch.schema,
+        use_legacy_format=True,  # E: unknown-argument
+    )
     ipc.new_stream(sink, batch.schema, options=ipc.IpcReadOptions())  # E: invalid-argument-type
 
 
@@ -129,7 +143,9 @@ def test_ipc_file_round_trip():
     batch = pa.RecordBatch.from_arrays([pa.array([1, 2])], names=["id"])
     metadata = pa.KeyValueMetadata({b"part": b"1"})
     sink = pa.BufferOutputStream()
-    with ipc.new_file(sink, batch.schema, options=ipc.IpcWriteOptions()) as writer:
+    with ipc.new_file(
+        sink, batch.schema, options=ipc.IpcWriteOptions(), metadata={"file": "meta"}
+    ) as writer:
         assert_type(writer, ipc.RecordBatchFileWriter)
         assert_type(writer.write_batch(batch, custom_metadata=metadata), None)
         assert_type(writer.stats, ipc.WriteStats)
@@ -139,6 +155,8 @@ def test_ipc_file_round_trip():
     ) as reader:
         assert_type(reader, ipc.RecordBatchFileReader)
         assert_type(reader.num_record_batches, int)
+        assert_type(reader.count_rows(), int)
+        assert_type(reader.metadata, dict[bytes, bytes] | None)
         assert_type(reader.schema, pa.Schema)
         assert_type(reader.get_batch(0), pa.RecordBatch)
         assert_type(reader.get_record_batch(0), pa.RecordBatch)
@@ -150,7 +168,7 @@ def test_ipc_file_round_trip():
         assert_type(reader.read_pandas(), pd.DataFrame)
         reader.get_batch("0")  # E: invalid-argument-type
     path = Path("records.arrow")
-    with ipc.RecordBatchFileWriter(path, batch.schema) as file_writer:
+    with ipc.RecordBatchFileWriter(path, batch.schema, metadata={b"file": b"meta"}) as file_writer:
         assert_type(file_writer.write(batch), None)
     assert_type(ipc.RecordBatchFileReader(path).get_batch(0), pa.RecordBatch)
     assert_type(ipc.open_file(memoryview(buf)), ipc.RecordBatchFileReader)

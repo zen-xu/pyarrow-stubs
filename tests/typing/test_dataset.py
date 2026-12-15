@@ -271,7 +271,7 @@ def test_dataset_factories():
     assert_type(discovered.root_partition, ds.Expression)
     explicit.root_partition = ds.field("year") == 2024
     assert_type(union.inspect_schemas(), list[pa.Schema])
-    assert_type(union.inspect(), pa.Schema)
+    assert_type(union.inspect(promote_options="permissive", fragments=5), pa.Schema)
     base_factory: ds.DatasetFactory = discovered
     assert_type(base_factory.finish(), ds.Dataset)
     assert_type(union.finish(schema=union.inspect()), ds.Dataset)
@@ -340,6 +340,8 @@ def test_parquet_scan_options():
         thrift_string_size_limit=4096,
         thrift_container_size_limit=1024,
         page_checksum_verification=True,
+        schema_depth_limit=100,
+        arrow_extensions_enabled=True,
     )
     assert_type(options.equals(ds.ParquetFragmentScanOptions()), bool)
     assert_type(options.use_buffered_stream, bool)
@@ -349,12 +351,21 @@ def test_parquet_scan_options():
     assert_type(options.thrift_string_size_limit, int)
     assert_type(options.thrift_container_size_limit, int)
     assert_type(options.page_checksum_verification, bool)
+    assert_type(options.schema_depth_limit, int)
+    assert_type(options.arrow_extensions_enabled, bool)
     options.cache_options = pa.CacheOptions()
     ds.ParquetFragmentScanOptions(False)  # E: too-many-positional-arguments
     ds.ParquetFragmentScanOptions(buffer_size="8K")  # E: invalid-argument-type
-    read = ds.ParquetReadOptions(dictionary_columns=["city"], coerce_int96_timestamp_unit="us")
+    read = ds.ParquetReadOptions(
+        dictionary_columns=["city"],
+        coerce_int96_timestamp_unit="us",
+        binary_type=pa.large_binary(),
+        list_type=pa.LargeListType,
+    )
     assert_type(read.dictionary_columns, set[str])
     assert_type(read.coerce_int96_timestamp_unit, str)
+    assert_type(read.binary_type, pa.DataType)
+    assert_type(read.list_type, type[pa.DataType])
     read.coerce_int96_timestamp_unit = None
     assert_type(read.equals(ds.ParquetReadOptions()), bool)
     fmt = ds.ParquetFileFormat(read_options=read, default_fragment_scan_options=options)
@@ -455,6 +466,7 @@ def test_parquet_write_options():
             max_rows_per_group=256,
             file_visitor=output.append,
             existing_data_behavior="delete_matching",
+            preserve_order=True,
         ),
         None,
     )

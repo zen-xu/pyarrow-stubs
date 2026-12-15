@@ -51,10 +51,7 @@ def test_pandas_compat_functions():
 def test_pandas_api_shim():
     shim = lib._pandas_api
     assert_type(shim.have_pandas, bool)
-    assert_type(shim.has_sparse, bool)
     assert_type(shim.version, str)
-    assert_type(shim.is_v1(), bool)
-    assert_type(shim.is_ge_v21(), bool)
     assert_type(shim.is_ge_v23(), bool)
     assert_type(shim.is_ge_v3(), bool)
     assert_type(shim.categorical_type, type[pd.Categorical])

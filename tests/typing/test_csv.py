@@ -73,6 +73,7 @@ def test_convert_options():
     options = csv.ConvertOptions(
         check_utf8=True,
         column_types={"id": pa.int32(), "date": "date32"},
+        default_column_type=pa.string(),
         null_values=["NA"],
         true_values=["Y"],
         false_values=["N"],
@@ -87,6 +88,7 @@ def test_convert_options():
     )
     assert_type(options.check_utf8, bool)
     assert_type(options.column_types, dict[str, pa.DataType])
+    assert_type(options.default_column_type, pa.DataType | None)
     assert_type(options.null_values, list[str])
     assert_type(options.true_values, list[str])
     assert_type(options.false_values, list[str])
@@ -108,15 +110,25 @@ def test_convert_options():
 
 def test_write_options():
     options = csv.WriteOptions(
-        include_header=False, batch_size=256, delimiter=";", quoting_style="all_valid"
+        include_header=False,
+        batch_size=256,
+        delimiter=";",
+        quoting_style="all_valid",
+        eol="\r\n",
+        null_string="NULL",
+        quoting_header="needed",
     )
     assert_type(options.include_header, bool)
     assert_type(options.batch_size, int)
     assert_type(options.delimiter, str)
     assert_type(options.quoting_style, Literal["needed", "all_valid", "none"])
+    assert_type(options.eol, str)
+    assert_type(options.null_string, str)
+    assert_type(options.quoting_header, Literal["needed", "all_valid", "none"])
     assert_type(options.validate(), None)
     csv.WriteOptions(True)  # E: too-many-positional-arguments
     csv.WriteOptions(quoting_style="always")  # E: invalid-argument-type
+    csv.WriteOptions(quoting_header="always")  # E: invalid-argument-type
 
 
 def test_read_csv():

@@ -87,17 +87,32 @@ def test_associative_selections_and_sorting():
         pc.array_sort_indices(words, "descending", null_placement="at_start"), pa.UInt64Array
     )
     assert_type(pc.partition_nth_indices(words, 2), pa.UInt64Array)
-    assert_type(pc.rank(words, "ascending", tiebreaker="dense"), pa.UInt64Array)
+    assert_type(
+        pc.rank(words, "ascending", null_placement=None, tiebreaker="dense"), pa.UInt64Array
+    )
+    assert_type(pc.rank_normal(words, "ascending", null_placement="at_end"), pa.DoubleArray)
+    assert_type(pc.rank_quantile(words, "ascending", null_placement="at_start"), pa.DoubleArray)
     assert_type(pc.select_k_unstable(words, 2, [("k", "ascending")]), pa.UInt64Array)
-    assert_type(pc.top_k_unstable(words, 2), pa.UInt64Array)
-    assert_type(pc.bottom_k_unstable(table, 1, sort_keys=["k"]), pa.UInt64Array)
+    assert_type(pc.top_k_unstable(words, 2, null_placements="at_start"), pa.UInt64Array)
+    assert_type(
+        pc.bottom_k_unstable(table, 1, sort_keys=["k"], null_placements="at_end"), pa.UInt64Array
+    )
+    assert_type(
+        pc.search_sorted(pa.array([1, 2, 3]), pa.array([2, 4]), side="right"), pa.UInt64Array
+    )
+    assert_type(pc.search_sorted(pa.array([1, 2, 3]), pa.scalar(2)), pa.UInt64Scalar)
+    assert_type(
+        pc.inverse_permutation(pa.array([2, 0, 1]), max_index=2, output_type=pa.int32()),
+        pa.Array,
+    )
+    assert_type(pc.scatter(pa.array(["a", "b"]), pa.array([1, 0]), max_index=2), pa.StringArray)
     assert_type(pc.is_in(words, value_set=pa.array(["a", "b"]), skip_nulls=True), pa.BooleanArray)
     assert_type(pc.is_in(words[0], value_set=chunks), pa.BooleanScalar)
     assert_type(pc.is_in(col, value_set=words), pc.Expression)
     assert_type(pc.index_in(words, value_set=pa.array(["a", "b"])), pa.Int32Array)
     assert_type(pc.index_in(words[0], value_set=chunks), pa.Int32Scalar)
     assert_type(pc.index_in(col, value_set=words), pc.Expression)
-    assert_type(pc.sort_indices(table, [("k", "descending")]), pa.UInt64Array)
+    assert_type(pc.sort_indices(table, [("k", "descending")], null_placement=None), pa.UInt64Array)
     assert_type(pc.sort_indices(col, [("k", "ascending")]), pc.Expression)
     pc.rank(words, tiebreaker="average")  # E: invalid-argument-type
     pc.top_k_unstable(words, "2")  # E: invalid-argument-type

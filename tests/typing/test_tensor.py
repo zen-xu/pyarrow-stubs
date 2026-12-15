@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pyarrow as pa
@@ -25,6 +25,9 @@ def test_dense_tensor():
     assert_type(tensor.size, int)
     assert_type(tensor.shape, tuple[int, ...])
     assert_type(tensor.strides, tuple[int, ...])
+    assert_type(pa.Tensor.from_dlpack(tensor, copy=False), pa.Tensor)
+    assert_type(tensor.__dlpack__(max_version=(1, 0), copy=False), Any)
+    assert_type(tensor.__dlpack_device__(), tuple[int, int])
     tensor.equals(arr)  # E: invalid-argument-type
     tensor.dim_name("rows")  # E: invalid-argument-type
 

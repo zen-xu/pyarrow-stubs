@@ -15,7 +15,6 @@ if TYPE_CHECKING:
 
 
 def test_io_configuration():
-    assert_type(pa.have_libhdfs(), bool)
     count = pa.io_thread_count()
     assert_type(count, int)
     assert_type(pa.set_io_thread_count(count + 1), None)

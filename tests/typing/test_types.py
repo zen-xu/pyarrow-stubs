@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Literal
 
 import pyarrow as pa
 import pyarrow.lib as lib
@@ -370,3 +370,12 @@ def test_narrow_union_both_branches():
         as_string(dtype)  # E: invalid-argument-type
     else:
         assert_type(as_string(dtype).type, lib.StringType)
+
+
+def test_types_enum():
+    assert_type(types.TypesEnum(1), types.TypesEnum)
+    assert_type(types.TypesEnum.INT64, Literal[types.TypesEnum.INT64])
+    assert_type(types.TypesEnum.STRING_VIEW, Literal[types.TypesEnum.STRING_VIEW])
+    assert_type(types.TypesEnum.DECIMAL32, Literal[types.TypesEnum.DECIMAL32])
+    assert_type(types.TypesEnum.INTERVAL_MONTHS, Literal[types.TypesEnum.INTERVAL_MONTHS])
+    assert_type(int(types.TypesEnum.BOOL), int)

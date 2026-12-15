@@ -13,6 +13,10 @@ if TYPE_CHECKING:
 def test_declaration_pipeline():
     table = pa.table({"key": [1, 2], "value": [5, 9]})
     source = ac.Declaration("table_source", ac.TableSourceNodeOptions(table))
+    reader_source = ac.Declaration(
+        "record_batch_reader_source", ac.RecordBatchReaderSourceNodeOptions(table.to_reader())
+    )
+    assert_type(reader_source, ac.Declaration)
     value = pc.field("value")
     filtered = ac.Declaration("filter", ac.FilterNodeOptions(value > 0), inputs=[source])
     projected = ac.ProjectNodeOptions([pc.field("key"), value * 2], names=["key", "double"])
@@ -23,7 +27,7 @@ def test_declaration_pipeline():
         ],
         keys=[pc.field("key")],
     )
-    order = ac.OrderByNodeOptions([(pc.field("total"), "descending")], null_placement="at_start")
+    order = ac.OrderByNodeOptions([(pc.field("total"), "descending")], null_placement=None)
     pipeline = ac.Declaration.from_sequence(
         [
             filtered,
@@ -59,6 +63,7 @@ def test_join_nodes():
         right_output=[pc.field("b")],
         output_suffix_for_left="_l",
         output_suffix_for_right="_r",
+        filter_expression=pc.field("a") > 0,
     )
     asof = ac.AsofJoinNodeOptions("t", [pc.field("id")], pc.field("t"), "id", tolerance=-1)
     assert_type(join("hashjoin", hash_join), pa.Table)

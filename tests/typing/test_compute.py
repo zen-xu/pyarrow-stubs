@@ -55,6 +55,10 @@ def test_arithmetic_and_broadcasting():
     assert_type(pc.multiply_checked(x, x), pa.Int64Scalar)
     assert_type(pc.divide(ys, y), pa.DoubleArray)
     assert_type(pc.divide_checked(y, ys), pa.DoubleArray)
+    assert_type(pc.modulo(xs, x), pa.Int64Array)
+    assert_type(pc.modulo_checked(x, xs), pa.Int64Array)
+    assert_type(pc.remainder(ys, y), pa.DoubleArray)
+    assert_type(pc.remainder_checked(col, 2), pc.Expression)
     assert_type(pc.exp(xs), pa.DoubleArray)
     assert_type(pc.exp(x), pa.DoubleScalar)
     assert_type(pc.exp(ys), pa.DoubleArray)
@@ -117,6 +121,11 @@ def test_logarithms_and_trigonometry():
     assert_type(pc.asin_checked(x), pa.FloatScalar | pa.DoubleScalar)
     assert_type(pc.atan(col), pc.Expression)
     assert_type(pc.atan2(x, x), pa.FloatScalar | pa.DoubleScalar)
+    assert_type(pc.hypot(x, x), pa.FloatScalar | pa.DoubleScalar)
+    assert_type(
+        pc.hypot(xs, xs), pa.NumericArray[pa.FloatScalar] | pa.NumericArray[pa.DoubleScalar]
+    )
+    assert_type(pc.hypot(col, 1.0), pc.Expression)
     assert_type(pc.cos(x), pa.FloatScalar | pa.DoubleScalar)
     assert_type(pc.cos_checked(col), pc.Expression)
     assert_type(pc.sin(col), pc.Expression)

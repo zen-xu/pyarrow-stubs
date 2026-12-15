@@ -68,8 +68,11 @@ class AzureFileSystem(FileSystem):
         *,
         account_key: str | None = None,
         blob_storage_authority: str | None = None,
-        dfs_storage_authority: str | None = None,
         blob_storage_scheme: Literal["http", "https"] | None = None,
+        client_id: str | None = None,
+        client_secret: str | None = None,
+        dfs_storage_authority: str | None = None,
         dfs_storage_scheme: Literal["http", "https"] | None = None,
         sas_token: str | None = None,
+        tenant_id: str | None = None,
     ) -> None: ...

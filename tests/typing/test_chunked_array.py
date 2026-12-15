@@ -35,7 +35,7 @@ def test_chunked_array():
     assert_type(arr.get_total_buffer_size(), int)
     assert_type(arr.is_cpu, bool)
     assert_type(arr.validate(full=True), None)
-    assert_type(arr.to_string(indent=2, window=1, container_window=1), str)
+    assert_type(arr.to_string(indent=2, window=1, container_window=1, element_size_limit=50), str)
     assert_type(arr.format(skip_new_lines=True), str)
     arr["row"]  # E: invalid-argument-type
     arr.chunk("first")  # E: invalid-argument-type
