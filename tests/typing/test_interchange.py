@@ -1,5 +1,5 @@
 from collections.abc import Iterable
-from typing import Any
+from typing import Any, Literal
 
 import pyarrow as pa
 
@@ -9,10 +9,13 @@ from pyarrow.interchange.column import (
     ColumnBuffers,
     ColumnNullType,
     DtypeKind,
+    Endianness,
+    NoBufferPresent,
     _PyArrowColumn,
 )
 from pyarrow.interchange.dataframe import _PyArrowDataFrame
 from pyarrow.interchange.from_dataframe import (
+    DataFrameObject,
     bool_column_to_array,
     buffers_to_array,
     categorical_column_to_dictionary,
@@ -86,5 +89,10 @@ def test_interchange_from_dataframe():
     raw = pa.py_buffer(b"\x03")
     assert_type(validity_buffer_from_mask(raw, dtype, ColumnNullType.USE_BITMASK, 2), pa.Buffer)
     assert_type(validity_buffer_nan_sentinel(raw, dtype, ColumnNullType.USE_NAN, 2), pa.Buffer)
+    df_proto: DataFrameObject = src
+    assert_type(from_dataframe(df_proto), pa.Table)
+    assert_type(Endianness.LITTLE.value, Literal["<"])
+    err = NoBufferPresent("missing")
+    assert_type(err, NoBufferPresent)
     from_dataframe([1, 2])  # E: invalid-argument-type
     parse_datetime_format_str(123)  # E: invalid-argument-type

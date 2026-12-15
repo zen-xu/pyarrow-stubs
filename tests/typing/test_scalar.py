@@ -13,6 +13,8 @@ from typing_extensions import assert_type
 if TYPE_CHECKING:
     import numpy as np
 
+    from pyarrow.__lib_pxi.scalar import NullableCollection
+
 
 def test_scalar_values_and_cast():
     assert_type(pa.NA, pa.NullScalar)
@@ -274,3 +276,5 @@ def test_extension_and_generic_scalars():
     assert_type(tensor.to_tensor(), pa.Tensor)
     inferred = pa.infer_type([1, 2])
     assert_type(pa.scalar(1, inferred), pa.Scalar[pa.DataType])
+    items: NullableCollection[str] = ["a", None]
+    assert_type(pa.scalar(items), pa.ListScalar[lib.StringType])

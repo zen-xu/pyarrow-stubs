@@ -169,3 +169,12 @@ def test_extension_array_subclasses():
     assert_type(pa.Bool8Array.from_numpy(np.array([True, False])), pa.Bool8Array)
     assert_type(b8.to_numpy(), np.ndarray)
     pa.Bool8Array.from_storage(pa.array([0, 1], pa.int32()))  # E: invalid-argument-type
+
+    int_arr: pa.IntegerArray[pa.Int64Scalar] = pa.array([1, 2])
+    float_arr: pa.FloatingPointArray[pa.DoubleScalar] = pa.array([1.0, 2.0])
+    list_arr: lib.BaseListArray[pa.ListScalar[lib.Int32Type]] = pa.ListArray.from_arrays(
+        [0, 1], pa.array([1], pa.int32())
+    )
+    assert_type(int_arr[0], pa.Int64Scalar)
+    assert_type(float_arr[0], pa.DoubleScalar)
+    assert_type(list_arr.value_lengths(), pa.Int32Array)

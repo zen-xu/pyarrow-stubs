@@ -91,6 +91,12 @@ def test_union_modes():
     assert_type(next(iter(dense)), pa.Field)
     assert_type(pa.union(children, mode="sparse"), pa.SparseUnionType)
     assert_type(pa.union(children, mode="dense"), pa.DenseUnionType)
+
+    def accepts_union(u: pa.UnionType) -> Literal["sparse", "dense"]:
+        return u.mode
+
+    assert_type(accepts_union(sparse), Literal["sparse", "dense"])
+    assert_type(accepts_union(dense), Literal["sparse", "dense"])
     pa.union(children, mode="other")  # E: no-matching-overload
 
 
@@ -133,3 +139,8 @@ def test_extension_storage():
     assert_type(Identifier.__arrow_ext_deserialize__(pa.int64(), b"id"), Identifier)
     assert_type(dtype.wrap_array(pa.array([1])), pa.ExtensionArray[pa.Int64Array])
     assert_type(dtype.wrap_array(pa.chunked_array([[1]])), pa.ChunkedArray[pa.ExtensionScalar])
+    base_ext: pa.BaseExtensionType = dtype
+    assert_type(base_ext.storage_type, pa.DataType)
+    unknown = pa.UnknownExtensionType(pa.binary(), b"raw")
+    assert_type(unknown, pa.UnknownExtensionType)
+    pa.PyExtensionType(pa.int64())  # E: deprecated

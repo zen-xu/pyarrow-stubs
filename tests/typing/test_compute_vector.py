@@ -89,9 +89,18 @@ def test_associative_selections_and_sorting():
     assert_type(pc.partition_nth_indices(words, 2), pa.UInt64Array)
     assert_type(pc.rank(words, "ascending", tiebreaker="dense"), pa.UInt64Array)
     assert_type(pc.select_k_unstable(words, 2, [("k", "ascending")]), pa.UInt64Array)
+    assert_type(pc.top_k_unstable(words, 2), pa.UInt64Array)
+    assert_type(pc.bottom_k_unstable(table, 1, sort_keys=["k"]), pa.UInt64Array)
+    assert_type(pc.is_in(words, value_set=pa.array(["a", "b"]), skip_nulls=True), pa.BooleanArray)
+    assert_type(pc.is_in(words[0], value_set=chunks), pa.BooleanScalar)
+    assert_type(pc.is_in(col, value_set=words), pc.Expression)
+    assert_type(pc.index_in(words, value_set=pa.array(["a", "b"])), pa.Int32Array)
+    assert_type(pc.index_in(words[0], value_set=chunks), pa.Int32Scalar)
+    assert_type(pc.index_in(col, value_set=words), pc.Expression)
     assert_type(pc.sort_indices(table, [("k", "descending")]), pa.UInt64Array)
     assert_type(pc.sort_indices(col, [("k", "ascending")]), pc.Expression)
     pc.rank(words, tiebreaker="average")  # E: invalid-argument-type
+    pc.top_k_unstable(words, "2")  # E: invalid-argument-type
     pc.array_filter(words, mask, null_selection_behavior="keep")  # E: no-matching-overload
 
 

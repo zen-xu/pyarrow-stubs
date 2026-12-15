@@ -224,6 +224,8 @@ def test_partition_schemes():
     assert_type(directory.schema, pa.Schema)
     assert_type(directory.dictionaries, list[pa.Array | None])
     assert_type(directory.parse("2024/"), ds.Expression)
+    kv: core.KeyValuePartitioning = directory
+    assert_type(kv.dictionaries, list[pa.Array | None])
     hive = ds.HivePartitioning(schema, null_fallback="NA")
     expr = hive.parse("year=2024/")
     assert_type(ds.get_partition_keys(expr), dict[str, Any])
@@ -268,6 +270,8 @@ def test_dataset_factories():
     explicit.root_partition = ds.field("year") == 2024
     assert_type(union.inspect_schemas(), list[pa.Schema])
     assert_type(union.inspect(), pa.Schema)
+    base_factory: ds.DatasetFactory = discovered
+    assert_type(base_factory.finish(), ds.Dataset)
     assert_type(union.finish(schema=union.inspect()), ds.Dataset)
     ds.FileSystemDatasetFactory(storage, "extra.csv", fmt)  # E: invalid-argument-type
     ds.UnionDatasetFactory([union.finish()])  # E: invalid-argument-type

@@ -116,3 +116,8 @@ def test_utilities():
     assert_type(util.find_free_port(), int)
     assert_type(util.guid(), str)
     assert_type(util.download_tzdata_on_windows(), None)
+    assert_type(lib.encode_file_path("path/to/file"), bytes)
+    assert_type(lib.tobytes("abc"), bytes)
+    lib.frombytes(b"abc", safe=True)
+    lib.encode_file_path(123)  # E: invalid-argument-type
+    lib.frombytes("abc")  # E: invalid-argument-type

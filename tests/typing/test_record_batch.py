@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING, Any
 
 import pyarrow as pa
+import pyarrow.lib as lib
 
 from typing_extensions import CapsuleType, assert_type
 
@@ -84,6 +85,10 @@ def test_record_batch_selection_and_conversions():
     assert_type(batch.__arrow_c_array__(), tuple[CapsuleType, CapsuleType])
     assert_type(batch.__arrow_c_stream__(), CapsuleType)
     assert_type(batch.__arrow_c_device_array__(), tuple[CapsuleType, CapsuleType])
+    assert_type(
+        lib.concat_batches([batch, batch], memory_pool=pa.default_memory_pool()), pa.RecordBatch
+    )
+    lib.concat_batches([pa.table({"id": [1]})])  # E: invalid-argument-type
     batch.cast(pa.int32())  # E: invalid-argument-type
     batch.take(["id"])  # E: invalid-argument-type
     batch.filter([True], "keep")  # E: invalid-argument-type
