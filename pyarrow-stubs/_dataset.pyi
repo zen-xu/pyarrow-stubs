@@ -702,7 +702,10 @@ class InMemoryDataset(Dataset):
     """
     def __init__(
         self,
-        source: lib.RecordBatch | lib.Table | Sequence[lib.RecordBatch | lib.Table],
+        source: lib.RecordBatch
+        | lib.Table
+        | lib.RecordBatchReader
+        | Sequence[lib.RecordBatch | lib.Table],
         schema: lib.Schema | None = None,
     ) -> None: ...
 

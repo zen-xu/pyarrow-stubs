@@ -27,8 +27,10 @@ def test_dataset_sources():
     batch = table.to_batches()[0]
     assert_type(ds.dataset(table), ds.InMemoryDataset)
     assert_type(ds.dataset(batch, schema=schema), ds.InMemoryDataset)
+    assert_type(ds.dataset(table.to_reader()), ds.InMemoryDataset)
     assert_type(ds.dataset([batch, table]), ds.InMemoryDataset)
     assert_type(ds.dataset((table,)), ds.InMemoryDataset)
+    assert_type(ds.InMemoryDataset(table.to_reader()), ds.InMemoryDataset)
     memory = ds.InMemoryDataset([batch], schema=schema)
     files = ds.dataset(Path("data"), format="parquet", partitioning="hive")
     assert_type(files, ds.FileSystemDataset)

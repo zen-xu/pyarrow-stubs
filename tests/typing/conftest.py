@@ -9,6 +9,7 @@ import ast
 import io
 import json
 import subprocess
+import sys
 import tokenize
 
 from collections import defaultdict
@@ -20,9 +21,21 @@ import pytest
 _FAILURES = pytest.StashKey[list[str]]()
 
 
+def _ty_executable() -> str:
+    candidate = Path(sys.executable).with_name("ty")
+    return str(candidate) if candidate.is_file() else "ty"
+
+
 def _check(paths: set[Path]) -> dict[Path, list[tuple[int, str, str]]]:
     result = subprocess.run(
-        ["ty", "check", "--output-format", "gitlab", "--error-on-warning", *sorted(paths)],
+        [
+            _ty_executable(),
+            "check",
+            "--output-format",
+            "gitlab",
+            "--error-on-warning",
+            *sorted(paths),
+        ],
         capture_output=True,
         text=True,
     )

@@ -178,7 +178,7 @@ def dataset(
 ) -> UnionDataset: ...
 @overload
 def dataset(
-    source: RecordBatch | Table | Sequence[RecordBatch | Table],
+    source: RecordBatch | Table | RecordBatchReader | Sequence[RecordBatch | Table],
     schema: Schema | None = None,
 ) -> InMemoryDataset: ...
 def write_dataset(

@@ -12,7 +12,7 @@ from typing_extensions import assert_type
 
 def test_pandas_compat_functions():
     df = pd.DataFrame({"a": [1, 2], "b": ["x", "y"]})
-    series = pd.Series([1, 2])
+    series: pd.Series[Any] = pd.Series([1, 2])
     table = pa.table({"a": [1, 2], "b": ["x", "y"]})
     schema = table.schema
 
