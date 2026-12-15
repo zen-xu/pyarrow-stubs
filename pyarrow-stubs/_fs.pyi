@@ -4,20 +4,17 @@ import sys
 
 from abc import ABC, abstractmethod
 
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
 if sys.version_info >= (3, 10):
     from typing import TypeAlias
 else:
     from typing_extensions import TypeAlias
 
-from typing import Union, overload
+from typing import Mapping, Union, overload
 
+from _typeshed import StrPath
 from fsspec import AbstractFileSystem
 
-from .lib import NativeFile, _Weakrefable
+from .lib import KeyValueMetadata, NativeFile, _Weakrefable
 
 SupportedFileSystem: TypeAlias = Union[AbstractFileSystem, FileSystem]
 
@@ -147,7 +144,7 @@ class FileInfo(_Weakrefable):
         'pyarrow-fs-example.dat'
         """
     @property
-    def size(self) -> int:
+    def size(self) -> int | None:
         """
         The size in bytes, if available.
 
@@ -255,8 +252,8 @@ class FileSystem(_Weakrefable):
     Abstract file system API.
     """
 
-    @classmethod
-    def from_uri(cls, uri: str) -> tuple[Self, str]:
+    @staticmethod
+    def from_uri(uri: StrPath) -> tuple[FileSystem, str]:
         """
         Create a new FileSystem from URI or Path.
 
@@ -307,9 +304,11 @@ class FileSystem(_Weakrefable):
         The filesystem's type name.
         """
     @overload
-    def get_file_info(self, paths_or_selector: str) -> FileInfo: ...
+    def get_file_info(self, paths_or_selector: str | bytes) -> FileInfo: ...
     @overload
-    def get_file_info(self, paths_or_selector: FileSelector | list[str]) -> list[FileInfo]: ...
+    def get_file_info(
+        self, paths_or_selector: FileSelector | list[str] | list[bytes] | tuple[str | bytes, ...]
+    ) -> list[FileInfo]: ...
     def get_file_info(self, paths_or_selector):
         """
         Get info for the given files.
@@ -510,7 +509,7 @@ class FileSystem(_Weakrefable):
         path: str,
         compression: str | None = "detect",
         buffer_size: int | None = None,
-        metadata: dict[str, str] | None = None,
+        metadata: Mapping[str, str] | KeyValueMetadata | None = None,
     ) -> NativeFile:
         """
         Open an output stream for sequential writing.
@@ -552,7 +551,7 @@ class FileSystem(_Weakrefable):
         path: str,
         compression: str | None = "detect",
         buffer_size: int | None = None,
-        metadata: dict[str, str] | None = None,
+        metadata: Mapping[str, str] | KeyValueMetadata | None = None,
     ) -> NativeFile:
         """
         Open an output stream for appending.
@@ -850,7 +849,7 @@ class FileSystemHandler(ABC):
         Implement PyFileSystem.type_name.
         """
     @abstractmethod
-    def get_file_info(self, paths: str | list[str]) -> FileInfo | list[FileInfo]:
+    def get_file_info(self, paths: list[str]) -> list[FileInfo]:
         """
         Implement PyFileSystem.get_file_info(paths).
 
@@ -965,7 +964,7 @@ class FileSystemHandler(ABC):
             path of what should be opened.
         """
     @abstractmethod
-    def open_output_stream(self, path: str, metadata: dict[str, str]) -> NativeFile:
+    def open_output_stream(self, path: str, metadata: KeyValueMetadata | None) -> NativeFile:
         """
         Implement PyFileSystem.open_output_stream(...).
 
@@ -980,7 +979,7 @@ class FileSystemHandler(ABC):
         """
 
     @abstractmethod
-    def open_append_stream(self, path: str, metadata: dict[str, str]) -> NativeFile:
+    def open_append_stream(self, path: str, metadata: KeyValueMetadata | None) -> NativeFile:
         """
         Implement PyFileSystem.open_append_stream(...).
 

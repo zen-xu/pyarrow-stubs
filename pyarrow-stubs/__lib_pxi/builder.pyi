@@ -12,7 +12,7 @@ class StringBuilder(_Weakrefable):
     building the null bitmap for a pyarrow.Array (type='string').
     """
     def __init__(self, memory_pool: MemoryPool | None = None) -> None: ...
-    def append(self, value: str | bytes | None):
+    def append(self, value: str | bytes | None) -> None:
         """
         Append a single value to the builder.
 
@@ -24,7 +24,7 @@ class StringBuilder(_Weakrefable):
         value : string/bytes or np.nan/None
             The value to append to the string array builder.
         """
-    def append_values(self, values: Iterable[str | bytes | None]):
+    def append_values(self, values: Iterable[str | bytes | None]) -> None:
         """
         Append all the values from an iterable.
 
@@ -53,7 +53,7 @@ class StringViewBuilder(_Weakrefable):
     building the null bitmap for a pyarrow.Array (type='string_view').
     """
     def __init__(self, memory_pool: MemoryPool | None = None) -> None: ...
-    def append(self, value: str | bytes | None):
+    def append(self, value: str | bytes | None) -> None:
         """
         Append a single value to the builder.
 
@@ -65,7 +65,7 @@ class StringViewBuilder(_Weakrefable):
         value : string/bytes or np.nan/None
             The value to append to the string array builder.
         """
-    def append_values(self, values: Iterable[str | bytes | None]):
+    def append_values(self, values: Iterable[str | bytes | None]) -> None:
         """
         Append all the values from an iterable.
 

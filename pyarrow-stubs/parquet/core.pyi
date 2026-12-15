@@ -6,7 +6,7 @@ if sys.version_info >= (3, 11):
     from typing import Self
 else:
     from typing_extensions import Self
-from typing import IO, Callable, Iterator, Literal, Sequence
+from typing import IO, Callable, Iterator, Literal, Mapping, Sequence
 
 if sys.version_info >= (3, 10):
     from typing import TypeAlias
@@ -30,8 +30,8 @@ from pyarrow._parquet import (
     Statistics,
 )
 from pyarrow._stubs_typing import FilterTuple, SingleOrList
-from pyarrow.dataset import ParquetFileFragment, Partitioning
-from pyarrow.lib import NativeFile, RecordBatch, Schema, Table
+from pyarrow.dataset import ParquetFileFragment, Partitioning, WrittenFile
+from pyarrow.lib import KeyValueMetadata, NativeFile, RecordBatch, Schema, Table
 from typing_extensions import deprecated
 
 __all__ = (
@@ -60,7 +60,9 @@ __all__ = (
     "filters_to_expression",
 )
 
-def filters_to_expression(filters: list[FilterTuple | list[FilterTuple]]) -> Expression:
+_Filters: TypeAlias = Expression | Sequence[FilterTuple] | Sequence[Sequence[FilterTuple]]
+
+def filters_to_expression(filters: _Filters) -> Expression:
     """
     Check if filters are well-formed and convert to an ``Expression``.
 
@@ -85,9 +87,9 @@ def filters_to_expression(filters: list[FilterTuple | list[FilterTuple]]) -> Exp
     """
 
 @deprecated("use filters_to_expression")
-def _filters_to_expression(filters: list[FilterTuple | list[FilterTuple]]) -> Expression: ...
+def _filters_to_expression(filters: _Filters) -> Expression: ...
 
-_Compression: TypeAlias = Literal["gzip", "brotli", "lz4", "zstd", "snappy", "none"]
+_Compression: TypeAlias = _parquet._WriteCompression
 
 class ParquetFile:
     """
@@ -182,7 +184,7 @@ class ParquetFile:
     """
 
     reader: ParquetReader
-    common_metadata: FileMetaData
+    common_metadata: FileMetaData | None
 
     def __init__(
         self,
@@ -267,7 +269,7 @@ class ParquetFile:
     def read_row_group(
         self,
         i: int,
-        columns: list | None = None,
+        columns: list[str] | None = None,
         use_threads: bool = True,
         use_pandas_metadata: bool = False,
     ) -> Table:
@@ -316,8 +318,8 @@ class ParquetFile:
         """
     def read_row_groups(
         self,
-        row_groups: list,
-        columns: list | None = None,
+        row_groups: list[int],
+        columns: list[str] | None = None,
         use_threads: bool = True,
         use_pandas_metadata: bool = False,
     ) -> Table:
@@ -367,8 +369,8 @@ class ParquetFile:
     def iter_batches(
         self,
         batch_size: int = 65536,
-        row_groups: list | None = None,
-        columns: list | None = None,
+        row_groups: list[int] | None = None,
+        columns: list[str] | None = None,
         use_threads: bool = True,
         use_pandas_metadata: bool = False,
     ) -> Iterator[RecordBatch]:
@@ -425,7 +427,7 @@ class ParquetFile:
         """
     def read(
         self,
-        columns: list | None = None,
+        columns: list[str] | None = None,
         use_threads: bool = True,
         use_pandas_metadata: bool = False,
     ) -> Table:
@@ -472,7 +474,7 @@ class ParquetFile:
         ----
         animal: [["Flamingo","Parrot",...,"Brittle stars","Centipede"]]
         """
-    def scan_contents(self, columns: list | None = None, batch_size: int = 65536) -> int:
+    def scan_contents(self, columns: list[str] | None = None, batch_size: int = 65536) -> int:
         """
         Read contents of file for the given columns and batch size.
 
@@ -740,11 +742,11 @@ class ParquetWriter:
     5     100      Centipede
     """
 
-    flavor: str
+    flavor: str | None
     schema_changed: bool
-    schema: ParquetSchema
-    where: str | Path | IO
-    file_handler: NativeFile | None
+    schema: Schema
+    where: str | Path | IO | NativeFile
+    file_handle: NativeFile | None
     writer: _parquet.ParquetWriter
     is_open: bool
 
@@ -757,11 +759,11 @@ class ParquetWriter:
         version: Literal["1.0", "2.4", "2.6"] = ...,
         use_dictionary: bool | list[str] = True,
         compression: _Compression | dict[str, _Compression] = "snappy",
-        write_statistics: bool | list = True,
+        write_statistics: bool | list[str] = True,
         use_deprecated_int96_timestamps: bool | None = None,
-        compression_level: int | dict | None = None,
-        use_byte_stream_split: bool | list = False,
-        column_encoding: str | dict | None = None,
+        compression_level: int | dict[str, int] | None = None,
+        use_byte_stream_split: bool | list[str] = False,
+        column_encoding: str | dict[str, str] | None = None,
         writer_engine_version=None,
         data_page_version: Literal["1.0", "2.0"] = ...,
         use_compliant_nested_type: bool = True,
@@ -822,7 +824,9 @@ class ParquetWriter:
         """
         Close the connection to the Parquet file.
         """
-    def add_key_value_metadata(self, key_value_metadata: dict[str, str]) -> None:
+    def add_key_value_metadata(
+        self, key_value_metadata: KeyValueMetadata | Mapping[str, str] | Mapping[bytes, bytes]
+    ) -> None:
         """
         Add key-value metadata to the file.
         This will overwrite any existing metadata with the same key.
@@ -992,7 +996,7 @@ class ParquetDataset:
         filesystem: SupportedFileSystem | None = None,
         schema: Schema | None = None,
         *,
-        filters: Expression | FilterTuple | list[FilterTuple] | None = None,
+        filters: _Filters | None = None,
         read_dictionary: list[str] | None = None,
         memory_map: bool = False,
         buffer_size: int = 0,
@@ -1189,7 +1193,7 @@ class ParquetDataset:
 def read_table(
     source: SingleOrList[str] | SingleOrList[Path] | SingleOrList[NativeFile] | SingleOrList[IO],
     *,
-    columns: list | None = None,
+    columns: list[str] | dict[str, Expression] | None = None,
     use_threads: bool = True,
     schema: Schema | None = None,
     use_pandas_metadata: bool = False,
@@ -1198,7 +1202,7 @@ def read_table(
     buffer_size: int = 0,
     partitioning: str | list[str] | Partitioning | None = "hive",
     filesystem: SupportedFileSystem | None = None,
-    filters: Expression | FilterTuple | list[FilterTuple] | None = None,
+    filters: _Filters | None = None,
     ignore_prefixes: list[str] | None = None,
     pre_buffer: bool = True,
     coerce_int96_timestamp_unit: str | None = None,
@@ -1415,7 +1419,9 @@ def read_table(
     """
 
 def read_pandas(
-    source: str | Path | NativeFile | IO, columns: list | None = None, **kwargs
+    source: SingleOrList[str] | SingleOrList[Path] | SingleOrList[NativeFile] | SingleOrList[IO],
+    columns: list[str] | None = None,
+    **kwargs,
 ) -> Table:
     """
 
@@ -1555,16 +1561,16 @@ def write_table(
     version: Literal["1.0", "2.4", "2.6"] = "2.6",
     use_dictionary: bool | list[str] = True,
     compression: _Compression | dict[str, _Compression] = "snappy",
-    write_statistics: bool | list = True,
+    write_statistics: bool | list[str] = True,
     use_deprecated_int96_timestamps: bool | None = None,
-    coerce_timestamps: str | None = None,
+    coerce_timestamps: Literal["ms", "us"] | None = None,
     allow_truncated_timestamps: bool = False,
     data_page_size: int | None = None,
     flavor: str | None = None,
     filesystem: SupportedFileSystem | None = None,
-    compression_level: int | dict | None = None,
-    use_byte_stream_split: bool = False,
-    column_encoding: str | dict | None = None,
+    compression_level: int | dict[str, int] | None = None,
+    use_byte_stream_split: bool | list[str] = False,
+    column_encoding: str | dict[str, str] | None = None,
     data_page_version: Literal["1.0", "2.0"] = ...,
     use_compliant_nested_type: bool = True,
     encryption_properties: FileEncryptionProperties | None = None,
@@ -1801,7 +1807,7 @@ def write_to_dataset(
     partitioning: Partitioning | list[str] | None = None,
     basename_template: str | None = None,
     use_threads: bool | None = None,
-    file_visitor: Callable[[str], None] | None = None,
+    file_visitor: Callable[[WrittenFile], None] | None = None,
     existing_data_behavior: Literal["overwrite_or_ignore", "error", "delete_matching"]
     | None = None,
     **kwargs,
@@ -1927,7 +1933,7 @@ def write_to_dataset(
 
 def write_metadata(
     schema: Schema,
-    where: str | NativeFile,
+    where: str | Path | NativeFile | IO,
     metadata_collector: list[FileMetaData] | None = None,
     filesystem: SupportedFileSystem | None = None,
     **kwargs,

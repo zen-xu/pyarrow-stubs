@@ -1,5 +1,4 @@
-from dataclasses import dataclass
-from typing import IO, Any, Callable, Literal
+from typing import IO, Any, Callable, Literal, Mapping, NamedTuple, Sequence
 
 from _typeshed import StrPath
 
@@ -96,10 +95,10 @@ class ReadOptions(lib._Weakrefable):
     """
 
     use_threads: bool
-    block_size: int | None
+    block_size: int
     skip_rows: int
     skip_rows_after_names: int
-    column_names: list[str] | None
+    column_names: list[str]
     autogenerate_column_names: bool
     encoding: str
 
@@ -115,6 +114,7 @@ class ReadOptions(lib._Weakrefable):
         encoding: str = "utf8",
     ) -> None: ...
     def validate(self) -> None: ...
+    def equals(self, other: ReadOptions) -> bool: ...
 
 class ParseOptions(lib._Weakrefable):
     """
@@ -211,6 +211,11 @@ class ParseOptions(lib._Weakrefable):
         invalid_row_handler: Callable[[InvalidRow], Literal["skip", "error"]] | None = None,
     ) -> None: ...
     def validate(self) -> None: ...
+    def equals(self, other: ParseOptions) -> bool: ...
+
+class _ISO8601(lib._Weakrefable): ...
+
+ISO8601: _ISO8601
 
 class ConvertOptions(lib._Weakrefable):
     """
@@ -417,24 +422,29 @@ class ConvertOptions(lib._Weakrefable):
     """
 
     check_utf8: bool
-    column_types: lib.Schema | dict | None
-    null_values: list[str] | None
-    true_values: list[str] | None
-    false_values: list[str] | None
+    @property
+    def column_types(self) -> dict[str, lib.DataType]: ...
+    @column_types.setter
+    def column_types(self, value: lib.Schema | Mapping[str, lib.DataType | str]) -> None: ...
+    null_values: list[str]
+    true_values: list[str]
+    false_values: list[str]
     decimal_point: str
     strings_can_be_null: bool
     quoted_strings_can_be_null: bool
-    include_columns: list[str] | None
+    include_columns: list[str]
     include_missing_columns: bool
     auto_dict_encode: bool
-    auto_dict_max_cardinality: int | None
-    timestamp_parsers: list[str] | None
-
+    auto_dict_max_cardinality: int
+    @property
+    def timestamp_parsers(self) -> list[str | _ISO8601]: ...
+    @timestamp_parsers.setter
+    def timestamp_parsers(self, value: Sequence[str | _ISO8601]) -> None: ...
     def __init__(
         self,
         *,
         check_utf8: bool = True,
-        column_types: lib.Schema | dict | None = None,
+        column_types: lib.Schema | Mapping[str, lib.DataType | str] | None = None,
         null_values: list[str] | None = None,
         true_values: list[str] | None = None,
         false_values: list[str] | None = None,
@@ -445,9 +455,10 @@ class ConvertOptions(lib._Weakrefable):
         include_missing_columns: bool = False,
         auto_dict_encode: bool = False,
         auto_dict_max_cardinality: int | None = None,
-        timestamp_parsers: list[str] | None = None,
+        timestamp_parsers: Sequence[str | _ISO8601] | None = None,
     ) -> None: ...
     def validate(self) -> None: ...
+    def equals(self, other: ConvertOptions) -> bool: ...
 
 class WriteOptions(lib._Weakrefable):
     """
@@ -488,8 +499,7 @@ class WriteOptions(lib._Weakrefable):
     ) -> None: ...
     def validate(self) -> None: ...
 
-@dataclass
-class InvalidRow(lib._Weakrefable):
+class InvalidRow(NamedTuple):
     """
     Description of an invalid row in a CSV file.
 
@@ -528,20 +538,17 @@ class CSVWriter(lib._CRecordBatchWriter):
 
     def __init__(
         self,
-        # TODO: OutputStream
-        sink: StrPath | IO[Any],
+        sink: StrPath | lib.NativeFile | IO[Any],
         schema: lib.Schema,
-        write_options: WriteOptions | None = None,
         *,
+        write_options: WriteOptions | None = None,
         memory_pool: lib.MemoryPool | None = None,
     ) -> None: ...
 
 class CSVStreamingReader(lib.RecordBatchReader): ...
 
-ISO8601: lib._Weakrefable
-
 def open_csv(
-    input_file: StrPath | IO[Any],
+    input_file: StrPath | lib.Buffer | lib.NativeFile | IO[Any],
     read_options: ReadOptions | None = None,
     parse_options: ParseOptions | None = None,
     convert_options: ConvertOptions | None = None,
@@ -576,7 +583,7 @@ def open_csv(
     """
 
 def read_csv(
-    input_file: StrPath | IO[Any],
+    input_file: StrPath | lib.Buffer | lib.NativeFile | IO[Any],
     read_options: ReadOptions | None = None,
     parse_options: ParseOptions | None = None,
     convert_options: ConvertOptions | None = None,

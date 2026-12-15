@@ -4,13 +4,13 @@ if sys.version_info >= (3, 11):
     from typing import Self
 else:
     from typing_extensions import Self
-from typing import IO, Literal
+from typing import IO, Iterable, Literal
 
 from _typeshed import StrPath
 
 from . import _orc
 from ._fs import SupportedFileSystem
-from .lib import KeyValueMetadata, NativeFile, RecordBatch, Schema, Table
+from .lib import Buffer, KeyValueMetadata, NativeFile, RecordBatch, Schema, Table
 
 class ORCFile:
     """
@@ -24,7 +24,7 @@ class ORCFile:
     """
 
     reader: _orc.ORCReader
-    def __init__(self, source: StrPath | NativeFile | IO) -> None: ...
+    def __init__(self, source: StrPath | NativeFile | Buffer | IO) -> None: ...
     @property
     def metadata(self) -> KeyValueMetadata:
         """The file metadata, as an arrow KeyValueMetadata"""
@@ -44,13 +44,13 @@ class ORCFile:
     def software_version(self) -> str:
         """Software instance and version that wrote this file"""
     @property
-    def compression(self) -> Literal["UNCOMPRESSED", "ZLIB", "SNAPPY", "LZ4", "ZSTD"]:
+    def compression(self) -> _orc._Compression:
         """Compression codec of the file"""
     @property
     def compression_size(self) -> int:
         """Number of bytes to buffer for the compression codec in the file"""
     @property
-    def writer(self) -> str:
+    def writer(self) -> str | int:
         """Name of the writer that wrote this file.
         If the writer is unknown then its Writer ID
         (a number) is returned"""
@@ -79,7 +79,7 @@ class ORCFile:
     @property
     def file_length(self) -> int:
         """The number of bytes in the file"""
-    def read_stripe(self, n: int, columns: list[str] | None = None) -> RecordBatch:
+    def read_stripe(self, n: int, columns: list[str] | list[int] | None = None) -> RecordBatch:
         """Read a single stripe from the file.
 
         Parameters
@@ -96,7 +96,7 @@ class ORCFile:
         pyarrow.RecordBatch
             Content of the stripe as a RecordBatch.
         """
-    def read(self, columns: list[str] | None = None) -> Table:
+    def read(self, columns: list[str] | list[int] | None = None) -> Table:
         """Read the whole file.
 
         Parameters
@@ -162,16 +162,16 @@ class ORCWriter:
         self,
         where: StrPath | NativeFile | IO,
         *,
-        file_version: str = "0.12",
+        file_version: Literal["0.11", "0.12"] = "0.12",
         batch_size: int = 1024,
         stripe_size: int = 64 * 1024 * 1024,
-        compression: Literal["UNCOMPRESSED", "ZLIB", "SNAPPY", "LZ4", "ZSTD"] = "UNCOMPRESSED",
+        compression: _orc._WriteCompression = "uncompressed",
         compression_block_size: int = 65536,
-        compression_strategy: Literal["COMPRESSION", "SPEED"] = "SPEED",
+        compression_strategy: _orc._Strategy = "speed",
         row_index_stride: int = 10000,
         padding_tolerance: float = 0.0,
         dictionary_key_size_threshold: float = 0.0,
-        bloom_filter_columns: list[int] | None = None,
+        bloom_filter_columns: Iterable[int] | None = None,
         bloom_filter_fpp: float = 0.05,
     ): ...
     def __enter__(self) -> Self: ...
@@ -192,8 +192,8 @@ class ORCWriter:
         """
 
 def read_table(
-    source: StrPath | NativeFile | IO,
-    columns: list[str] | None = None,
+    source: StrPath | NativeFile | Buffer | IO,
+    columns: list[str] | list[int] | None = None,
     filesystem: SupportedFileSystem | None = None,
 ) -> Table:
     """
@@ -222,16 +222,16 @@ def write_table(
     table: Table,
     where: StrPath | NativeFile | IO,
     *,
-    file_version: str = "0.12",
+    file_version: Literal["0.11", "0.12"] = "0.12",
     batch_size: int = 1024,
     stripe_size: int = 64 * 1024 * 1024,
-    compression: Literal["UNCOMPRESSED", "ZLIB", "SNAPPY", "LZ4", "ZSTD"] = "UNCOMPRESSED",
+    compression: _orc._WriteCompression = "uncompressed",
     compression_block_size: int = 65536,
-    compression_strategy: Literal["COMPRESSION", "SPEED"] = "SPEED",
+    compression_strategy: _orc._Strategy = "speed",
     row_index_stride: int = 10000,
     padding_tolerance: float = 0.0,
     dictionary_key_size_threshold: float = 0.0,
-    bloom_filter_columns: list[int] | None = None,
+    bloom_filter_columns: Iterable[int] | None = None,
     bloom_filter_fpp: float = 0.05,
 ) -> None:
     """

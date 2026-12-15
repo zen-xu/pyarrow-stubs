@@ -1,7 +1,8 @@
 import builtins
 import sys
 
-from collections.abc import Callable
+from codecs import IncrementalDecoder, IncrementalEncoder
+from collections.abc import Callable, Iterable
 from io import IOBase
 
 from _typeshed import StrPath
@@ -21,7 +22,6 @@ from pyarrow._stubs_typing import Compression, SupportPyBuffer
 from pyarrow.lib import MemoryPool, _Weakrefable
 
 from .device import Device, DeviceAllocationType, MemoryManager
-from .types import KeyValueMetadata
 
 def have_libhdfs() -> bool:
     """
@@ -95,6 +95,7 @@ class NativeFile(_Weakrefable):
         * ab: binary append
         """
     def readable(self) -> bool: ...
+    def writable(self) -> bool: ...
     def seekable(self) -> bool: ...
     def isatty(self) -> bool: ...
     def fileno(self) -> int: ...
@@ -105,7 +106,7 @@ class NativeFile(_Weakrefable):
         """
         Return file size
         """
-    def metadata(self) -> KeyValueMetadata:
+    def metadata(self) -> dict[str, bytes]:
         """
         Return file metadata
         """
@@ -169,7 +170,7 @@ class NativeFile(_Weakrefable):
         -------
         data : bytes
         """
-    def get_stream(self, file_offset: int, nbytes: int) -> Self:
+    def get_stream(self, file_offset: int, nbytes: int) -> NativeFile:
         """
         Return an input stream that reads a file segment independent of the
         state of the file.
@@ -186,7 +187,7 @@ class NativeFile(_Weakrefable):
         -------
         stream : NativeFile
         """
-    def read_at(self) -> bytes:
+    def read_at(self, nbytes: int, offset: int) -> bytes:
         """
         Read indicated number of bytes at offset from the file
 
@@ -199,7 +200,7 @@ class NativeFile(_Weakrefable):
         -------
         data : bytes
         """
-    def read1(self) -> bytes:
+    def read1(self, nbytes: int | None = None) -> bytes:
         """Read and return up to n bytes.
 
         Unlike read(), if *nbytes* is None then a chunk is read, not the
@@ -262,7 +263,7 @@ class NativeFile(_Weakrefable):
             maximum number of bytes read
         """
     def truncate(self) -> None: ...
-    def writelines(self, lines: list[bytes]):
+    def writelines(self, lines: Iterable[bytes | SupportPyBuffer]) -> None:
         """
         Write lines to the file.
 
@@ -285,7 +286,7 @@ class NativeFile(_Weakrefable):
         buffer_size : int, optional
             The buffer size to use for data transfers.
         """
-    def upload(self, stream: IOBase, buffer_size: int | None) -> None:
+    def upload(self, stream: IOBase, buffer_size: int | None = None) -> None:
         """
         Write from a source stream to this file.
 
@@ -346,7 +347,9 @@ class PythonFile(NativeFile):
     >>> f
     <pyarrow.PythonFile closed=True own_file=False is_seekable=True is_writable=False is_readable=True>
     """
-    def __init__(self, handle: IOBase, mode: Literal["r", "w"] | None = None) -> None: ...
+    def __init__(
+        self, handle: IOBase, mode: Literal["r", "rb", "w", "wb"] | None = None
+    ) -> None: ...
     def truncate(self, pos: int | None = None) -> None:
         """
         Parameters
@@ -474,7 +477,7 @@ class OSFile(NativeFile):
     def __init__(
         self,
         path: str,
-        mode: Literal["r", "rb", "w", "wb", "a", "ab"],
+        mode: Literal["r", "rb", "w", "wb", "a", "ab"] = "r",
         memory_pool: MemoryPool | None = None,
     ) -> None: ...
 
@@ -579,10 +582,10 @@ class Buffer(_Weakrefable):
     @property
     def parent(self) -> Buffer | None: ...
     @overload
-    def __getitem__(self, key: builtins.slice) -> Self: ...
+    def __getitem__(self, key: builtins.slice) -> Buffer: ...
     @overload
     def __getitem__(self, key: int) -> int: ...
-    def slice(self, offset: int = 0, length: int | None = None) -> Self:
+    def slice(self, offset: int = 0, length: int | None = None) -> Buffer:
         """
         Slice this buffer.  Memory is not copied.
 
@@ -601,7 +604,7 @@ class Buffer(_Weakrefable):
         sliced : Buffer
             A logical view over this buffer.
         """
-    def equals(self, other: Self) -> bool:
+    def equals(self, other: Buffer) -> bool:
         """
         Determine if two buffers contain exactly the same data.
 
@@ -641,15 +644,17 @@ class ResizableBuffer(Buffer):
         """
 
 @overload
-def allocate_buffer(size: int, memory_pool: MemoryPool | None = None) -> Buffer: ...
-@overload
-def allocate_buffer(
-    size: int, memory_pool: MemoryPool | None, resizable: Literal[False]
-) -> Buffer: ...
-@overload
 def allocate_buffer(
     size: int, memory_pool: MemoryPool | None, resizable: Literal[True]
 ) -> ResizableBuffer: ...
+@overload
+def allocate_buffer(
+    size: int, memory_pool: MemoryPool | None = None, *, resizable: Literal[True]
+) -> ResizableBuffer: ...
+@overload
+def allocate_buffer(
+    size: int, memory_pool: MemoryPool | None = None, resizable: bool = False
+) -> Buffer: ...
 def allocate_buffer(*args, **kwargs):
     """
     Allocate a mutable buffer.
@@ -730,7 +735,7 @@ class BufferReader(NativeFile):
     7
     b'data'
     """
-    def __init__(self, obj) -> None: ...
+    def __init__(self, obj: SupportPyBuffer) -> None: ...
 
 class CompressedInputStream(NativeFile):
     """
@@ -874,15 +879,17 @@ class TransformInputStream(NativeFile):
     transform_func : callable
         The transformation to apply.
     """
-    def __init__(self, stream: NativeFile, transform_func: Callable[[Buffer], Any]) -> None: ...
+    def __init__(
+        self, stream: NativeFile, transform_func: Callable[[Buffer], SupportPyBuffer]
+    ) -> None: ...
 
 class Transcoder:
-    def __init__(self, decoder, encoder) -> None: ...
-    def __call__(self, buf: Buffer): ...
+    def __init__(self, decoder: IncrementalDecoder, encoder: IncrementalEncoder) -> None: ...
+    def __call__(self, buf: Buffer) -> bytes: ...
 
 def transcoding_input_stream(
     stream: NativeFile, src_encoding: str, dest_encoding: str
-) -> TransformInputStream:
+) -> NativeFile:
     """
     Add a transcoding transformation to the stream.
     Incoming data will be decoded according to ``src_encoding`` and
@@ -1103,7 +1110,7 @@ class Codec(_Weakrefable):
         bool
         """
     @staticmethod
-    def supports_compression_level(compression: Compression) -> int:
+    def supports_compression_level(compression: Compression) -> bool:
         """
         Returns true if the compression level parameter is supported
         for the given codec.
@@ -1152,31 +1159,29 @@ class Codec(_Weakrefable):
     def name(self) -> Compression:
         """Returns the name of the codec"""
     @property
-    def compression_level(self) -> int:
+    def compression_level(self) -> int | None:
         """Returns the compression level parameter of the codec"""
     @overload
     def compress(
         self,
-        buf: Buffer | bytes | SupportPyBuffer,
-        *,
+        buf: SupportPyBuffer,
+        asbytes: Literal[False] = False,
         memory_pool: MemoryPool | None = None,
     ) -> Buffer: ...
     @overload
     def compress(
         self,
-        buf: Buffer | bytes | SupportPyBuffer,
-        *,
-        asbytes: Literal[False],
-        memory_pool: MemoryPool | None = None,
-    ) -> Buffer: ...
-    @overload
-    def compress(
-        self,
-        buf: Buffer | bytes | SupportPyBuffer,
-        *,
+        buf: SupportPyBuffer,
         asbytes: Literal[True],
         memory_pool: MemoryPool | None = None,
     ) -> bytes: ...
+    @overload
+    def compress(
+        self,
+        buf: SupportPyBuffer,
+        asbytes: bool,
+        memory_pool: MemoryPool | None = None,
+    ) -> Buffer | bytes: ...
     def compress(self, *args, **kwargs):
         """
         Compress data from buffer-like object.
@@ -1196,29 +1201,27 @@ class Codec(_Weakrefable):
     @overload
     def decompress(
         self,
-        buf: Buffer | bytes | SupportPyBuffer,
-        decompressed_size: int | None = None,
-        *,
+        buf: SupportPyBuffer,
+        decompressed_size: int,
+        asbytes: Literal[False] = False,
         memory_pool: MemoryPool | None = None,
     ) -> Buffer: ...
     @overload
     def decompress(
         self,
-        buf: Buffer | bytes | SupportPyBuffer,
-        decompressed_size: int | None = None,
-        *,
-        asbytes: Literal[False],
-        memory_pool: MemoryPool | None = None,
-    ) -> Buffer: ...
-    @overload
-    def decompress(
-        self,
-        buf: Buffer | bytes | SupportPyBuffer,
-        decompressed_size: int | None = None,
-        *,
+        buf: SupportPyBuffer,
+        decompressed_size: int,
         asbytes: Literal[True],
         memory_pool: MemoryPool | None = None,
     ) -> bytes: ...
+    @overload
+    def decompress(
+        self,
+        buf: SupportPyBuffer,
+        decompressed_size: int,
+        asbytes: bool,
+        memory_pool: MemoryPool | None = None,
+    ) -> Buffer | bytes: ...
     def decompress(self, *args, **kwargs):
         """
         Decompress data from buffer-like object.
@@ -1226,7 +1229,7 @@ class Codec(_Weakrefable):
         Parameters
         ----------
         buf : pyarrow.Buffer, bytes, or memoryview-compatible object
-        decompressed_size : int, default None
+        decompressed_size : int
             Size of the decompressed result
         asbytes : boolean, default False
             Return result as Python bytes object, otherwise Buffer
@@ -1240,27 +1243,33 @@ class Codec(_Weakrefable):
 
 @overload
 def compress(
-    buf: Buffer | bytes | SupportPyBuffer,
+    buf: SupportPyBuffer,
     codec: Compression = "lz4",
-    *,
+    asbytes: Literal[False] = False,
     memory_pool: MemoryPool | None = None,
 ) -> Buffer: ...
 @overload
 def compress(
-    buf: Buffer | bytes | SupportPyBuffer,
-    codec: Compression = "lz4",
-    *,
-    asbytes: Literal[False],
+    buf: SupportPyBuffer,
+    codec: Compression,
+    asbytes: Literal[True],
     memory_pool: MemoryPool | None = None,
-) -> Buffer: ...
+) -> bytes: ...
 @overload
 def compress(
-    buf: Buffer | bytes | SupportPyBuffer,
+    buf: SupportPyBuffer,
     codec: Compression = "lz4",
     *,
     asbytes: Literal[True],
     memory_pool: MemoryPool | None = None,
 ) -> bytes: ...
+@overload
+def compress(
+    buf: SupportPyBuffer,
+    codec: Compression = "lz4",
+    asbytes: bool = False,
+    memory_pool: MemoryPool | None = None,
+) -> Buffer | bytes: ...
 def compress(*args, **kwargs):
     """
     Compress data from buffer-like object.
@@ -1283,30 +1292,37 @@ def compress(*args, **kwargs):
 
 @overload
 def decompress(
-    buf: Buffer | bytes | SupportPyBuffer,
-    decompressed_size: int | None = None,
+    buf: SupportPyBuffer,
+    decompressed_size: int,
     codec: Compression = "lz4",
-    *,
+    asbytes: Literal[False] = False,
     memory_pool: MemoryPool | None = None,
 ) -> Buffer: ...
 @overload
 def decompress(
-    buf: Buffer | bytes | SupportPyBuffer,
-    decompressed_size: int | None = None,
-    codec: Compression = "lz4",
-    *,
-    asbytes: Literal[False],
+    buf: SupportPyBuffer,
+    decompressed_size: int,
+    codec: Compression,
+    asbytes: Literal[True],
     memory_pool: MemoryPool | None = None,
-) -> Buffer: ...
+) -> bytes: ...
 @overload
 def decompress(
-    buf: Buffer | bytes | SupportPyBuffer,
-    decompressed_size: int | None = None,
+    buf: SupportPyBuffer,
+    decompressed_size: int,
     codec: Compression = "lz4",
     *,
     asbytes: Literal[True],
     memory_pool: MemoryPool | None = None,
 ) -> bytes: ...
+@overload
+def decompress(
+    buf: SupportPyBuffer,
+    decompressed_size: int,
+    codec: Compression = "lz4",
+    asbytes: bool = False,
+    memory_pool: MemoryPool | None = None,
+) -> Buffer | bytes: ...
 def decompress(*args, **kwargs):
     """
     Decompress data from buffer-like object.
@@ -1315,7 +1331,7 @@ def decompress(*args, **kwargs):
     ----------
     buf : pyarrow.Buffer, bytes, or memoryview-compatible object
         Input object to decompress data from.
-    decompressed_size : int, default None
+    decompressed_size : int
         Size of the decompressed result
     codec : str, default 'lz4'
         Compression codec.
@@ -1331,10 +1347,10 @@ def decompress(*args, **kwargs):
     """
 
 def input_stream(
-    source: StrPath | Buffer | IOBase,
-    compression: Literal["detect", "bz2", "brotli", "gzip", "lz4", "zstd"] = "detect",
+    source: StrPath | Buffer | memoryview | NativeFile | IOBase,
+    compression: Literal["detect", "bz2", "brotli", "gzip", "lz4", "zstd"] | None = "detect",
     buffer_size: int | None = None,
-) -> BufferReader:
+) -> NativeFile:
     """
     Create an Arrow input stream.
 
@@ -1383,8 +1399,8 @@ def input_stream(
     """
 
 def output_stream(
-    source: StrPath | Buffer | IOBase,
-    compression: Literal["detect", "bz2", "brotli", "gzip", "lz4", "zstd"] = "detect",
+    source: StrPath | Buffer | memoryview | NativeFile | IOBase,
+    compression: Literal["detect", "bz2", "brotli", "gzip", "lz4", "zstd"] | None = "detect",
     buffer_size: int | None = None,
 ) -> NativeFile:
     """
