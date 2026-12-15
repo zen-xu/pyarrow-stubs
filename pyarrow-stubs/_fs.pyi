@@ -1,15 +1,8 @@
 import datetime as dt
 import enum
-import sys
 
 from abc import ABC, abstractmethod
-
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
-
-from typing import Mapping, Union, overload
+from typing import Mapping, TypeAlias, Union, overload
 
 from _typeshed import StrPath
 from fsspec import AbstractFileSystem

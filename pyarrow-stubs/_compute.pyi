@@ -1,9 +1,4 @@
-import sys
-
-if sys.version_info >= (3, 10):
-    from types import EllipsisType
-else:
-    from builtins import ellipsis as EllipsisType  # noqa: N812
+from types import EllipsisType
 from typing import (
     Any,
     Callable,
@@ -661,7 +656,7 @@ class RankOptions(FunctionOptions):
         self,
         sort_keys: _Order | Sequence[tuple[str, _Order]] = "ascending",
         *,
-        null_placement: _Placement = "at_end",
+        null_placement: _Placement | None = None,
         tiebreaker: Literal["min", "max", "first", "dense"] = "first",
     ) -> None: ...
 
@@ -687,7 +682,7 @@ class RankQuantileOptions(FunctionOptions):
         self,
         sort_keys: _Order | Sequence[tuple[str, _Order]] = "ascending",
         *,
-        null_placement: _Placement = "at_end",
+        null_placement: _Placement | None = None,
     ) -> None: ...
 
 class PivotWiderOptions(FunctionOptions):
@@ -967,7 +962,7 @@ class SortOptions(FunctionOptions):
         self,
         sort_keys: Sequence[tuple[str, _Order]] = (),
         *,
-        null_placement: _Placement = "at_end",
+        null_placement: _Placement | None = None,
     ) -> None: ...
 
 class SplitOptions(FunctionOptions):
@@ -1180,6 +1175,18 @@ class WeekOptions(FunctionOptions):
         count_from_zero: bool = False,
         first_week_is_fully_in_year: bool = False,
     ) -> None: ...
+
+class ZeroFillOptions(FunctionOptions):
+    def __init__(self, width: int, padding: str = "0") -> None: ...
+
+class InversePermutationOptions(FunctionOptions):
+    def __init__(self, max_index: int = -1, output_type: lib.DataType | None = None) -> None: ...
+
+class ScatterOptions(FunctionOptions):
+    def __init__(self, max_index: int = -1) -> None: ...
+
+class SearchSortedOptions(FunctionOptions):
+    def __init__(self, side: Literal["left", "right"] = "left") -> None: ...
 
 # ==================== _compute.pyx Functions ====================
 

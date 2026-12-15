@@ -1,12 +1,7 @@
 import asyncio
 import enum
-import sys
 
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-from typing import Generator, Generic, Iterable, Iterator, NamedTuple, TypeVar
+from typing import Generator, Generic, Iterable, Iterator, NamedTuple, Self, TypeVar
 
 from typing_extensions import deprecated
 
@@ -18,6 +13,7 @@ from .lib import (
     Buffer,
     IpcReadOptions,
     IpcWriteOptions,
+    ReadStats,
     RecordBatch,
     RecordBatchReader,
     Schema,
@@ -54,6 +50,14 @@ class FlightCallOptions(_Weakrefable):
         read_options : pyarrow.ipc.IpcReadOptions, optional
             Serialization options for reading IPC format.
         """
+    @property
+    def timeout(self) -> float | None: ...
+    @property
+    def headers(self) -> list[tuple[bytes, bytes]]: ...
+    @property
+    def read_options(self) -> IpcReadOptions: ...
+    @property
+    def write_options(self) -> IpcWriteOptions: ...
 
 class CertKeyPair(NamedTuple):
     """A TLS certificate and key for use in Flight."""
@@ -444,6 +448,8 @@ class _MetadataRecordBatchReader(_Weakrefable, _ReadPandasMixin):
     @property
     def schema(self) -> Schema:
         """Get the schema for this reader."""
+    @property
+    def stats(self) -> ReadStats: ...
     def read_all(self) -> Table:
         """Read the entire contents of the stream as a Table."""
     def read_chunk(self) -> FlightStreamChunk:

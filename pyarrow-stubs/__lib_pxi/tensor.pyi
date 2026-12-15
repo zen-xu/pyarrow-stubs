@@ -1,9 +1,4 @@
-import sys
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
+from typing import Any, Self
 
 import numpy as np
 
@@ -204,6 +199,19 @@ class Tensor(_Weakrefable):
         >>> tensor.strides
         (12, 4)
         """
+    @staticmethod
+    def from_dlpack(
+        x: Any, /, *, device: tuple[Any, int] | None = None, copy: bool | None = None
+    ) -> Tensor: ...
+    def __dlpack__(
+        self,
+        *,
+        stream: int | None = None,
+        max_version: tuple[int, int] | None = None,
+        dl_device: tuple[Any, int] | None = None,
+        copy: bool | None = None,
+    ) -> Any: ...
+    def __dlpack_device__(self) -> tuple[int, int]: ...
 
 class SparseCOOTensor(_Weakrefable):
     @classmethod

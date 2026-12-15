@@ -1,32 +1,15 @@
 import builtins
-import sys
 
 from codecs import IncrementalDecoder, IncrementalEncoder
 from collections.abc import Callable, Iterable
 from io import IOBase
+from typing import Any, Literal, Self, SupportsIndex, TypeAlias, overload
 
 from _typeshed import StrPath
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
-
-from typing import Any, Literal, SupportsIndex, overload
-
 from pyarrow._stubs_typing import Compression, SupportPyBuffer
 from pyarrow.lib import MemoryPool, _Weakrefable
 
 from .device import Device, DeviceAllocationType, MemoryManager
-
-def have_libhdfs() -> bool:
-    """
-    Return true if HDFS (HadoopFileSystem) library is set up correctly.
-    """
 
 def io_thread_count() -> int:
     """
@@ -1456,7 +1439,6 @@ def output_stream(
     """
 
 __all__ = [
-    "have_libhdfs",
     "io_thread_count",
     "set_io_thread_count",
     "NativeFile",

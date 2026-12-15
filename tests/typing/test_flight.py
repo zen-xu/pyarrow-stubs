@@ -113,6 +113,10 @@ def test_client_discovery():
         read_options=ipc.IpcReadOptions(),
         write_options=ipc.IpcWriteOptions(),
     )
+    assert_type(options.timeout, float | None)
+    assert_type(options.headers, list[tuple[bytes, bytes]])
+    assert_type(options.read_options, ipc.IpcReadOptions)
+    assert_type(options.write_options, ipc.IpcWriteOptions)
     assert_type(client.list_actions(options), list[fl.ActionType])
     assert_type(client.do_action("refresh"), Iterator[fl.Result])
     assert_type(next(client.do_action(("check", b"key"))), fl.Result)
@@ -171,6 +175,7 @@ def test_client_streams():
         reader = client.do_get(fl.Ticket(b"values"))
         assert_type(reader, fl.FlightStreamReader)
         assert_type(reader.schema, pa.Schema)
+        assert_type(reader.stats, ipc.ReadStats)
         assert_type(next(reader), fl.FlightStreamChunk)
         chunk = reader.read_chunk()
         assert_type(chunk, fl.FlightStreamChunk)

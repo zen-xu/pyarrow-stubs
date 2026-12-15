@@ -23,14 +23,6 @@ class S3LogLevel(enum.IntEnum):
     Debug = enum.auto()
     Trace = enum.auto()
 
-Off = S3LogLevel.Off
-Fatal = S3LogLevel.Fatal
-Error = S3LogLevel.Error
-Warn = S3LogLevel.Warn
-Info = S3LogLevel.Info
-Debug = S3LogLevel.Debug
-Trace = S3LogLevel.Trace
-
 def initialize_s3(
     log_level: S3LogLevel = S3LogLevel.Fatal, num_event_loop_threads: int = 1
 ) -> None: ...
@@ -66,11 +58,13 @@ class S3FileSystem(FileSystem):
         external_id: str | None = None,
         load_frequency: int = 900,
         proxy_options: _ProxyOptions | str | None = None,
+        allow_delayed_open: bool = False,
         allow_bucket_creation: bool = False,
         allow_bucket_deletion: bool = False,
         check_directory_existence_before_creation: bool = False,
         retry_strategy: S3RetryStrategy = AwsStandardS3RetryStrategy(max_attempts=3),
         force_virtual_addressing: bool = False,
+        tls_ca_file_path: str | None = None,
     ): ...
     @property
     def region(self) -> str: ...

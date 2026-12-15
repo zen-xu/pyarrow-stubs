@@ -199,6 +199,7 @@ def write_dataset(
     filesystem: SupportedFileSystem | str | None = None,
     file_options: FileWriteOptions | None = None,
     use_threads: bool = True,
+    preserve_order: bool = False,
     max_partitions: int = 1024,
     max_open_files: int = 1024,
     max_rows_per_file: int = 0,

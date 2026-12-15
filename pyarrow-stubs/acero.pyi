@@ -1,14 +1,4 @@
-import sys
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
-from typing import Literal, Sequence
+from typing import Literal, Self, Sequence, TypeAlias
 
 from . import lib
 from .compute import Expression, FunctionOptions
@@ -32,6 +22,9 @@ class ExecNodeOptions(lib._Weakrefable): ...
 class TableSourceNodeOptions(ExecNodeOptions):
     def __init__(self, table: lib.Table) -> None: ...
 
+class RecordBatchReaderSourceNodeOptions(ExecNodeOptions):
+    def __init__(self, reader: lib.RecordBatchReader) -> None: ...
+
 class FilterNodeOptions(ExecNodeOptions):
     def __init__(self, filter_expression: Expression) -> None: ...
 
@@ -50,7 +43,7 @@ class OrderByNodeOptions(ExecNodeOptions):
         self,
         sort_keys: Sequence[tuple[_StrOrExpr, Literal["ascending", "descending"]]] = (),
         *,
-        null_placement: Literal["at_start", "at_end"] = "at_end",
+        null_placement: Literal["at_start", "at_end"] | None = None,
     ) -> None: ...
 
 class HashJoinNodeOptions(ExecNodeOptions):
@@ -72,6 +65,7 @@ class HashJoinNodeOptions(ExecNodeOptions):
         right_output: list[_StrOrExpr] | None = None,
         output_suffix_for_left: str = "",
         output_suffix_for_right: str = "",
+        filter_expression: Expression | None = None,
     ) -> None: ...
 
 class AsofJoinNodeOptions(ExecNodeOptions):

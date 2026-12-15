@@ -1,17 +1,5 @@
-import sys
-
 from pathlib import Path
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-from typing import IO, Callable, Iterator, Literal, Mapping, Sequence
-
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
+from typing import IO, Any, Callable, Iterator, Literal, Mapping, Self, Sequence, TypeAlias
 
 from pyarrow import _parquet
 from pyarrow._compute import Expression
@@ -31,7 +19,7 @@ from pyarrow._parquet import (
 )
 from pyarrow._stubs_typing import FilterTuple, SingleOrList
 from pyarrow.dataset import ParquetFileFragment, Partitioning, WrittenFile
-from pyarrow.lib import KeyValueMetadata, NativeFile, RecordBatch, Schema, Table
+from pyarrow.lib import DataType, KeyValueMetadata, NativeFile, RecordBatch, Schema, Table
 from typing_extensions import deprecated
 
 __all__ = (
@@ -193,15 +181,19 @@ class ParquetFile:
         metadata: FileMetaData | None = None,
         common_metadata: FileMetaData | None = None,
         read_dictionary: list[str] | None = None,
+        binary_type: DataType | None = None,
+        list_type: type[DataType] | None = None,
         memory_map: bool = False,
         buffer_size: int = 0,
-        pre_buffer: bool = False,
+        pre_buffer: bool = True,
         coerce_int96_timestamp_unit: str | None = None,
         decryption_properties: FileDecryptionProperties | None = None,
         thrift_string_size_limit: int | None = None,
         thrift_container_size_limit: int | None = None,
+        schema_depth_limit: int | None = None,
         filesystem: SupportedFileSystem | None = None,
         page_checksum_verification: bool = False,
+        arrow_extensions_enabled: bool = True,
     ): ...
     def __enter__(self) -> Self: ...
     def __exit__(self, *args, **kwargs) -> None: ...
@@ -775,6 +767,10 @@ class ParquetWriter:
         write_page_checksum: bool = False,
         sorting_columns: Sequence[SortingColumn] | None = None,
         store_decimal_as_integer: bool = False,
+        write_time_adjusted_to_utc: bool = False,
+        max_rows_per_page: int | None = None,
+        bloom_filter_options: dict[str, dict[str, Any]] | None = None,
+        use_content_defined_chunking: bool | dict[str, Any] = False,
         **options,
     ) -> None: ...
     def __enter__(self) -> Self: ...
@@ -998,6 +994,8 @@ class ParquetDataset:
         *,
         filters: _Filters | None = None,
         read_dictionary: list[str] | None = None,
+        binary_type: DataType | None = None,
+        list_type: type[DataType] | None = None,
         memory_map: bool = False,
         buffer_size: int = 0,
         partitioning: str | list[str] | Partitioning | None = "hive",
@@ -1007,7 +1005,9 @@ class ParquetDataset:
         decryption_properties: FileDecryptionProperties | None = None,
         thrift_string_size_limit: int | None = None,
         thrift_container_size_limit: int | None = None,
+        schema_depth_limit: int | None = None,
         page_checksum_verification: bool = False,
+        arrow_extensions_enabled: bool = True,
     ): ...
     def equals(self, other: ParquetDataset) -> bool: ...
     @property
@@ -1198,6 +1198,8 @@ def read_table(
     schema: Schema | None = None,
     use_pandas_metadata: bool = False,
     read_dictionary: list[str] | None = None,
+    binary_type: DataType | None = None,
+    list_type: type[DataType] | None = None,
     memory_map: bool = False,
     buffer_size: int = 0,
     partitioning: str | list[str] | Partitioning | None = "hive",
@@ -1209,7 +1211,9 @@ def read_table(
     decryption_properties: FileDecryptionProperties | None = None,
     thrift_string_size_limit: int | None = None,
     thrift_container_size_limit: int | None = None,
+    schema_depth_limit: int | None = None,
     page_checksum_verification: bool = False,
+    arrow_extensions_enabled: bool = True,
 ) -> Table:
     """
     Read a Table from Parquet format
@@ -1581,6 +1585,10 @@ def write_table(
     write_page_checksum: bool = False,
     sorting_columns: Sequence[SortingColumn] | None = None,
     store_decimal_as_integer: bool = False,
+    write_time_adjusted_to_utc: bool = False,
+    max_rows_per_page: int | None = None,
+    bloom_filter_options: dict[str, dict[str, Any]] | None = None,
+    use_content_defined_chunking: bool | dict[str, Any] = False,
     **kwargs,
 ) -> None:
     """
@@ -1990,6 +1998,7 @@ def read_metadata(
     memory_map: bool = False,
     decryption_properties: FileDecryptionProperties | None = None,
     filesystem: SupportedFileSystem | None = None,
+    arrow_extensions_enabled: bool = True,
 ) -> FileMetaData:
     """
     Read FileMetaData from footer of a single Parquet file.
@@ -2033,6 +2042,7 @@ def read_schema(
     memory_map: bool = False,
     decryption_properties: FileDecryptionProperties | None = None,
     filesystem: SupportedFileSystem | None = None,
+    arrow_extensions_enabled: bool = True,
 ) -> Schema:
     """
     Read effective Arrow schema from Parquet file metadata.

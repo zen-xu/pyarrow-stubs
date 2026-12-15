@@ -4,6 +4,8 @@ from pyarrow._parquet_encryption import (
     EncryptionConfiguration,
     KmsClient,
     KmsConnectionConfig,
+    create_decryption_properties,
+    create_encryption_properties,
 )
 
 __all__ = [
@@ -12,4 +14,6 @@ __all__ = [
     "EncryptionConfiguration",
     "KmsClient",
     "KmsConnectionConfig",
+    "create_decryption_properties",
+    "create_encryption_properties",
 ]

@@ -1,4 +1,5 @@
 from io import IOBase
+from typing import Mapping
 
 import pandas as pd
 import pyarrow.lib as lib
@@ -6,8 +7,10 @@ import pyarrow.lib as lib
 from _typeshed import StrPath
 from pyarrow._stubs_typing import SupportPyBuffer
 from pyarrow.lib import (
+    Alignment,
     IpcReadOptions,
     IpcWriteOptions,
+    KeyValueMetadata,
     Message,
     MessageReader,
     MetadataVersion,
@@ -39,7 +42,6 @@ class RecordBatchStreamWriter(lib._RecordBatchStreamWriter):
         sink: StrPath | lib.NativeFile | IOBase,
         schema: lib.Schema,
         *,
-        use_legacy_format: bool | None = None,
         options: IpcWriteOptions | None = None,
     ) -> None: ...
 
@@ -59,15 +61,14 @@ class RecordBatchFileWriter(lib._RecordBatchFileWriter):
         sink: StrPath | lib.NativeFile | IOBase,
         schema: lib.Schema,
         *,
-        use_legacy_format: bool | None = None,
         options: IpcWriteOptions | None = None,
+        metadata: KeyValueMetadata | Mapping[str, str] | Mapping[bytes, bytes] | None = None,
     ) -> None: ...
 
 def new_stream(
     sink: StrPath | lib.NativeFile | IOBase,
     schema: lib.Schema,
     *,
-    use_legacy_format: bool | None = None,
     options: IpcWriteOptions | None = None,
 ) -> RecordBatchStreamWriter: ...
 def open_stream(
@@ -80,8 +81,8 @@ def new_file(
     sink: StrPath | lib.NativeFile | IOBase,
     schema: lib.Schema,
     *,
-    use_legacy_format: bool | None = None,
     options: IpcWriteOptions | None = None,
+    metadata: KeyValueMetadata | Mapping[str, str] | Mapping[bytes, bytes] | None = None,
 ) -> RecordBatchFileWriter: ...
 def open_file(
     source: StrPath | SupportPyBuffer | lib.NativeFile | IOBase,
@@ -96,6 +97,7 @@ def serialize_pandas(
 def deserialize_pandas(buf: SupportPyBuffer, *, use_threads: bool = True) -> pd.DataFrame: ...
 
 __all__ = [
+    "Alignment",
     "IpcReadOptions",
     "IpcWriteOptions",
     "Message",

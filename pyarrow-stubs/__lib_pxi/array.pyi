@@ -1,20 +1,16 @@
 import builtins
 import datetime as dt
-import sys
 
 from collections.abc import Callable
 from decimal import Decimal
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
 from typing import (
     Any,
     Generic,
     Iterable,
     Iterator,
     Literal,
+    Self,
+    Sequence,
     overload,
 )
 
@@ -34,6 +30,7 @@ from pyarrow._stubs_typing import (
 )
 from pyarrow.lib import (
     Buffer,
+    ChunkedArray,
     Device,
     MemoryManager,
     MemoryPool,
@@ -1511,6 +1508,13 @@ def infer_type(
     type : DataType
     """
 
+def arange(
+    start: int, stop: int, step: int = 1, *, memory_pool: MemoryPool | None = None
+) -> Int64Array:
+    """
+    Create an array of evenly spaced values within a given interval.
+    """
+
 class ArrayStatistics(_Weakrefable):
     """
     The class for statistics of an array.
@@ -1521,10 +1525,14 @@ class ArrayStatistics(_Weakrefable):
         The number of nulls.
         """
     @property
+    def is_null_count_exact(self) -> bool: ...
+    @property
     def distinct_count(self) -> int:
         """
         The number of distinct values.
         """
+    @property
+    def is_distinct_count_exact(self) -> bool: ...
     @property
     def min(self) -> Any:
         """
@@ -1992,6 +2000,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         window: int = 10,
         container_window: int = 2,
         skip_new_lines: bool = False,
+        element_size_limit: int = 100,
     ) -> str:
         """
         Render a "pretty-printed" string representation of the Array.
@@ -2182,7 +2191,12 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         index : Int64Scalar
             The index of the value in the array (-1 if not found).
         """
-    def sort(self, order: Order = "ascending", **kwargs) -> Self:
+    def sort(
+        self,
+        order: Order = "ascending",
+        null_placement: Literal["at_start", "at_end"] = "at_end",
+        **kwargs,
+    ) -> Self:
         """
         Sort the Array
 
@@ -2419,7 +2433,19 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         """
     @classmethod
     def _import_from_c_device_capsule(cls, schema_capsule, array_capsule) -> Self: ...
-    def __dlpack__(self, stream: int | None = None) -> Any:
+    def to_tensor(self, *, allow_nulls: bool = False) -> Tensor: ...
+    @staticmethod
+    def from_dlpack(
+        x: Any, /, *, device: tuple[Any, int] | None = None, copy: bool | None = None
+    ) -> Array: ...
+    def __dlpack__(
+        self,
+        *,
+        stream: int | None = None,
+        max_version: tuple[int, int] | None = None,
+        dl_device: tuple[Any, int] | None = None,
+        copy: bool | None = None,
+    ) -> Any:
         """Export a primitive array as a DLPack capsule.
 
         Parameters
@@ -2434,6 +2460,48 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         capsule : PyCapsule
             A DLPack capsule for the array, pointing to a DLManagedTensor.
         """
+    def __abs__(self) -> Self: ...
+    def __neg__(self) -> Self: ...
+    @overload
+    def __add__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __add__(self, other: Any) -> Array: ...
+    @overload
+    def __sub__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __sub__(self, other: Any) -> Array: ...
+    @overload
+    def __mul__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __mul__(self, other: Any) -> Array: ...
+    @overload
+    def __truediv__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __truediv__(self, other: Any) -> Array: ...
+    @overload
+    def __pow__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __pow__(self, other: Any) -> Array: ...
+    @overload
+    def __and__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __and__(self, other: Any) -> Array: ...
+    @overload
+    def __or__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __or__(self, other: Any) -> Array: ...
+    @overload
+    def __xor__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __xor__(self, other: Any) -> Array: ...
+    @overload
+    def __lshift__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __lshift__(self, other: Any) -> Array: ...
+    @overload
+    def __rshift__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __rshift__(self, other: Any) -> Array: ...
     def __dlpack_device__(self) -> tuple[int, int]:
         """
         Return the DLPack device tuple this arrays resides on.
@@ -3860,7 +3928,13 @@ class StructArray(Array[scalar.StructScalar]):
         -------
         result : StructArray
         """
-    def sort(self, order: Order = "ascending", by: str | None = None, **kwargs) -> StructArray:
+    def sort(
+        self,
+        order: Order = "ascending",
+        null_placement: Literal["at_start", "at_end"] = "at_end",
+        by: str | None = None,
+        **kwargs,
+    ) -> StructArray:
         """
         Sort the StructArray
 
@@ -4112,26 +4186,23 @@ class FixedShapeTensorArray(ExtensionArray[_ArrayT, scalar.FixedShapeTensorScala
             Ndarray representing tensors in the fixed shape tensor array concatenated
             along the first dimension.
         """
-    def to_tensor(self) -> Tensor:
-        """
-        Convert fixed shape tensor extension array to a pyarrow.Tensor.
 
-        The resulting Tensor will have (ndim + 1) dimensions.
-        The size of the first dimension will be the length of the fixed shape tensor array
-        and the rest of the dimensions will match the permuted shape of the fixed
-        shape tensor.
-
-        The conversion is zero-copy.
-
-        Returns
-        -------
-        pyarrow.Tensor
-            Tensor representing tensors in the fixed shape tensor array concatenated
-            along the first dimension.
-        """
-
+    @staticmethod
+    def from_tensor(tensor: Tensor) -> FixedShapeTensorArray: ...
+    @staticmethod
+    def from_dlpack(
+        x: Any, /, *, device: tuple[Any, int] | None = None, copy: bool | None = None
+    ) -> FixedShapeTensorArray: ...
+    def __dlpack__(
+        self,
+        *,
+        stream: int | None = None,
+        max_version: tuple[int, int] | None = None,
+        dl_device: tuple[Any, int] | None = None,
+        copy: bool | None = None,
+    ) -> Any: ...
     @classmethod
-    def from_numpy_ndarray(cls, obj: np.ndarray) -> Self:
+    def from_numpy_ndarray(cls, obj: np.ndarray, dim_names: Sequence[str] | None = None) -> Self:
         """
         Convert numpy tensors (ndarrays) to a fixed shape tensor extension array.
         The first dimension of ndarray will become the length of the fixed
@@ -4329,6 +4400,7 @@ def _empty_array(type: _DataTypeT) -> Array[scalar.Scalar[_DataTypeT]]:
     """
 
 __all__ = [
+    "arange",
     "array",
     "asarray",
     "ArrayStatistics",

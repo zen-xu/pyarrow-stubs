@@ -1,13 +1,7 @@
 import enum
-import sys
 
 from io import IOBase
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-from typing import Iterable, Iterator, Literal, Mapping, NamedTuple
+from typing import Iterable, Iterator, Literal, Mapping, NamedTuple, Self
 
 import pandas as pd
 
@@ -24,6 +18,11 @@ class MetadataVersion(enum.IntEnum):
     V3 = enum.auto()
     V4 = enum.auto()
     V5 = enum.auto()
+
+class Alignment(enum.IntEnum):
+    Any = 0
+    DataTypeSpecific = -3
+    At64Byte = 64
 
 class WriteStats(NamedTuple):
     """IPC write statistics
@@ -89,12 +88,14 @@ class IpcReadOptions(_Weakrefable):
     """
 
     ensure_native_endian: bool
+    ensure_alignment: Alignment
     use_threads: bool
     included_fields: list[int]
     def __init__(
         self,
         *,
         ensure_native_endian: bool = True,
+        ensure_alignment: Alignment = Alignment.Any,
         use_threads: bool = True,
         included_fields: list[int] | None = None,
     ) -> None: ...
@@ -583,6 +584,9 @@ class _RecordBatchFileReader(_Weakrefable, _ReadPandasMixin):
     def schema(self) -> Schema: ...
     @property
     def stats(self) -> ReadStats: ...
+    @property
+    def metadata(self) -> dict[bytes, bytes] | None: ...
+    def count_rows(self) -> int: ...
 
 def get_tensor_size(tensor: Tensor) -> int:
     """
@@ -690,6 +694,7 @@ def read_record_batch(
     """
 
 __all__ = [
+    "Alignment",
     "MetadataVersion",
     "WriteStats",
     "ReadStats",

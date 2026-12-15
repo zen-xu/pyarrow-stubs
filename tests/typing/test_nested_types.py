@@ -143,4 +143,3 @@ def test_extension_storage():
     assert_type(base_ext.storage_type, pa.DataType)
     unknown = pa.UnknownExtensionType(pa.binary(), b"raw")
     assert_type(unknown, pa.UnknownExtensionType)
-    pa.PyExtensionType(pa.int64())  # E: deprecated

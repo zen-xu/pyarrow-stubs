@@ -59,7 +59,7 @@ def test_schema_transformations():
     assert_type(schema.remove(0), pa.Schema)
     assert_type(schema.empty_table(), pa.Table)
     assert_type(schema.serialize(memory_pool=pa.default_memory_pool()), pa.Buffer)
-    assert_type(schema.to_string(show_schema_metadata=False), str)
+    assert_type(schema.to_string(show_schema_metadata=False, element_size_limit=50), str)
     assert_type(schema.equals(schema, check_metadata=True), bool)
     assert_type(
         pa.unify_schemas([schema, schema.append(field)], promote_options="permissive"), pa.Schema

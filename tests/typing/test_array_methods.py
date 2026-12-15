@@ -25,7 +25,7 @@ def test_array_core_methods_and_properties():
     assert_type(arr.buffers(), list[pa.Buffer | None])
     assert_type(arr.diff(pa.array([1, 2, 3])), str)
     assert_type(arr.equals(pa.array([1, None, 3])), bool)
-    assert_type(arr.to_string(indent=2, window=5, skip_new_lines=True), str)
+    assert_type(arr.to_string(indent=2, window=5, skip_new_lines=True, element_size_limit=50), str)
     assert_type(arr.validate(full=True), None)
     assert_type(arr[0], pa.Int64Scalar)
     assert_type(arr[1:], pa.Int64Array)
@@ -48,14 +48,31 @@ def test_array_core_methods_and_properties():
     )
     assert_type(arr.index(3, start=0, end=3), pa.Int64Scalar)
     assert_type(arr.index(pa.scalar(3)), pa.Int64Scalar)
-    assert_type(arr.sort("descending"), pa.Int64Array)
+    assert_type(arr.sort("descending", null_placement="at_start"), pa.Int64Array)
     assert_type(arr.cast(pa.int32(), safe=False), pa.Array[pa.Scalar[lib.Int32Type]])
     assert_type(arr.view(pa.uint64()), pa.Array[pa.Scalar[lib.UInt64Type]])
     assert_type(arr.to_pylist(), list[int | None])
     assert_type(arr.to_numpy(zero_copy_only=False), np.ndarray)
     assert_type(arr.__array__(dtype=np.dtype("float64"), copy=True), np.ndarray)
     assert_type(arr.to_pandas(integer_object_nulls=True), pd.Series)
+    assert_type(arr.to_tensor(allow_nulls=True), pa.Tensor)
+    assert_type(pa.Array.from_dlpack(arr, copy=False), pa.Array)
+    assert_type(arr.__dlpack__(max_version=(1, 0), copy=False), Any)
     assert_type(arr.__dlpack_device__(), tuple[int, int])
+    assert_type(abs(arr), pa.Int64Array)
+    assert_type(-arr, pa.Int64Array)
+    assert_type(arr + 1, pa.Array)
+    assert_type(arr + arr, pa.Array)
+    assert_type(arr + pa.chunked_array([[1, 2, 3]]), pa.ChunkedArray)
+    assert_type(arr - 1, pa.Array)
+    assert_type(arr * 2, pa.Array)
+    assert_type(arr / 2, pa.Array)
+    assert_type(arr**2, pa.Array)
+    assert_type(arr & 1, pa.Array)
+    assert_type(arr | 1, pa.Array)
+    assert_type(arr ^ 1, pa.Array)
+    assert_type(arr << 1, pa.Array)
+    assert_type(arr >> 1, pa.Array)
     assert_type(arr.copy_to(pa.default_cpu_memory_manager()), pa.Int64Array)
     stats = arr.statistics
     assert_type(stats, lib.ArrayStatistics | None)
@@ -64,7 +81,11 @@ def test_array_core_methods_and_properties():
         assert_type(stats.distinct_count, int)
         assert_type(stats.is_min_exact, bool)
         assert_type(stats.is_max_exact, bool)
+        assert_type(stats.is_null_count_exact, bool)
+        assert_type(stats.is_distinct_count_exact, bool)
     assert_type(pa.concat_arrays([arr, arr]), pa.Int64Array)
+    assert_type(pa.arange(0, 10, 2), pa.Int64Array)
+    assert_type(pa.arange(0, 5, memory_pool=pa.default_memory_pool()), pa.Int64Array)
     arr.equals(pa.array(["a"]))  # E: invalid-argument-type
     arr.filter([True], null_selection_behavior="keep")  # E: invalid-argument-type
     arr.sort("reverse")  # E: invalid-argument-type
@@ -128,7 +149,7 @@ def test_nested_and_encoded_array_subclasses():
     assert_type(structs.field("k"), pa.Array)
     assert_type(structs.field(1), pa.Array)
     assert_type(structs.flatten(), list[pa.Array])
-    assert_type(structs.sort("descending", by="k"), pa.StructArray)
+    assert_type(structs.sort("descending", by="k", null_placement="at_start"), pa.StructArray)
 
     type_codes = pa.array([0, 1], pa.int8())
     union_sparse = pa.UnionArray.from_sparse(type_codes, [pa.array([1, 2]), pa.array(["a", "b"])])
@@ -159,10 +180,18 @@ def test_extension_array_subclasses():
     assert_type(ext, pa.ExtensionArray[pa.Int32Array])
     assert_type(ext.storage, pa.Int32Array)
 
-    tensor_arr = pa.FixedShapeTensorArray.from_numpy_ndarray(np.zeros((2, 3), dtype=np.float32))
+    tensor_arr = pa.FixedShapeTensorArray.from_numpy_ndarray(
+        np.zeros((2, 3), dtype=np.float32), dim_names=["rows", "cols"]
+    )
     assert_type(tensor_arr, pa.FixedShapeTensorArray)
     assert_type(tensor_arr.to_numpy_ndarray(), np.ndarray)
-    assert_type(tensor_arr.to_tensor(), pa.Tensor)
+    tensor_val = tensor_arr.to_tensor()
+    assert_type(tensor_val, pa.Tensor)
+    assert_type(pa.FixedShapeTensorArray.from_tensor(tensor_val), pa.FixedShapeTensorArray)
+    assert_type(
+        pa.FixedShapeTensorArray.from_dlpack(tensor_arr, copy=False), pa.FixedShapeTensorArray
+    )
+    assert_type(tensor_arr.__dlpack__(max_version=(1, 0), copy=False), Any)
 
     b8 = pa.Bool8Array.from_storage(pa.array([0, 1], pa.int8()))
     assert_type(b8, pa.Bool8Array)

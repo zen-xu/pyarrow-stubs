@@ -12,7 +12,7 @@ import pyarrow.fs as fs
 import pyarrow.parquet as pq
 import pyarrow.parquet.encryption as pe
 
-from pyarrow import _parquet
+from pyarrow import _parquet, _parquet_encryption
 from typing_extensions import assert_type
 
 
@@ -45,6 +45,10 @@ def test_read_and_write_table():
         data_page_version="2.0",
         sorting_columns=sorting,
         store_decimal_as_integer=True,
+        write_time_adjusted_to_utc=True,
+        max_rows_per_page=10000,
+        bloom_filter_options={"id": {"ndv": 1000, "fpp": 0.01}},
+        use_content_defined_chunking=True,
     )
     assert_type(
         pq.read_table(
@@ -54,6 +58,10 @@ def test_read_and_write_table():
             filesystem=fs.LocalFileSystem(),
             memory_map=True,
             page_checksum_verification=True,
+            binary_type=pa.large_binary(),
+            list_type=pa.LargeListType,
+            schema_depth_limit=100,
+            arrow_extensions_enabled=True,
         ),
         pa.Table,
     )
@@ -83,6 +91,10 @@ def test_parquet_file_and_writer():
         compression="zstd",
         write_page_index=True,
         write_page_checksum=True,
+        write_time_adjusted_to_utc=True,
+        max_rows_per_page=10000,
+        bloom_filter_options={"id": {"ndv": 100}},
+        use_content_defined_chunking={"min_chunk_size": 1024, "max_chunk_size": 4096},
     ) as writer:
         assert_type(writer, pq.ParquetWriter)
         assert_type(writer.is_open, bool)
@@ -96,7 +108,14 @@ def test_parquet_file_and_writer():
         writer.write_batch(table)  # E: invalid-argument-type
         writer.write_table(batch)  # E: invalid-argument-type
     with pq.ParquetFile(
-        "out.parquet", memory_map=True, pre_buffer=True, filesystem=fs.LocalFileSystem()
+        "out.parquet",
+        memory_map=True,
+        pre_buffer=True,
+        filesystem=fs.LocalFileSystem(),
+        binary_type=pa.large_binary(),
+        list_type=pa.LargeListType,
+        schema_depth_limit=100,
+        arrow_extensions_enabled=True,
     ) as reader:
         assert_type(reader, pq.ParquetFile)
         assert_type(reader.metadata, pq.FileMetaData)
@@ -137,9 +156,9 @@ def test_parquet_dataset_and_metadata_io():
         existing_data_behavior="append",  # E: invalid-argument-type
     )
 
-    meta = pq.read_metadata("data.parquet", memory_map=True)
+    meta = pq.read_metadata("data.parquet", memory_map=True, arrow_extensions_enabled=True)
     assert_type(meta, pq.FileMetaData)
-    assert_type(pq.read_schema(Path("data.parquet")), pa.Schema)
+    assert_type(pq.read_schema(Path("data.parquet"), arrow_extensions_enabled=True), pa.Schema)
     assert_type(
         pq.write_metadata(table.schema, "dataset/_metadata", metadata_collector=[meta]), None
     )
@@ -150,6 +169,10 @@ def test_parquet_dataset_and_metadata_io():
         filters=[("year", ">=", 2024)],
         partitioning="hive",
         ignore_prefixes=[".", "_"],
+        binary_type=pa.large_binary(),
+        list_type=pa.LargeListType,
+        schema_depth_limit=100,
+        arrow_extensions_enabled=True,
     )
     assert_type(dataset.schema, pa.Schema)
     assert_type(dataset.read(columns=["value"]), pa.Table)
@@ -164,7 +187,15 @@ def test_parquet_dataset_and_metadata_io():
 
 def test_parquet_metadata_and_low_level_reader():
     reader = pq.ParquetReader(pa.default_memory_pool())
-    reader.open(Path("data.parquet"), use_memory_map=True, pre_buffer=True)
+    reader.open(
+        Path("data.parquet"),
+        use_memory_map=True,
+        pre_buffer=True,
+        binary_type=pa.large_binary(),
+        list_type=pa.LargeListType,
+        schema_depth_limit=100,
+        arrow_extensions_enabled=True,
+    )
     assert_type(reader.column_paths, list[list[str]])
     assert_type(reader.schema_arrow, pa.Schema)
     assert_type(reader.num_row_groups, int)
@@ -224,6 +255,22 @@ def test_parquet_metadata_and_low_level_reader():
     assert_type(chunk.num_values, int)
     assert_type(chunk.path_in_schema, str)
     assert_type(chunk.is_stats_set, bool)
+    assert_type(chunk.is_geo_stats_set, bool)
+    assert_type(chunk.bloom_filter_offset, int | None)
+    assert_type(chunk.bloom_filter_length, int | None)
+    geo_stats = chunk.geo_statistics
+    assert_type(geo_stats, _parquet.GeoStatistics | None)
+    if geo_stats is not None:
+        assert_type(geo_stats.geospatial_types, list[int] | None)
+        assert_type(geo_stats.xmin, float | None)
+        assert_type(geo_stats.xmax, float | None)
+        assert_type(geo_stats.ymin, float | None)
+        assert_type(geo_stats.ymax, float | None)
+        assert_type(geo_stats.zmin, float | None)
+        assert_type(geo_stats.zmax, float | None)
+        assert_type(geo_stats.mmin, float | None)
+        assert_type(geo_stats.mmax, float | None)
+        assert_type(geo_stats.to_dict(), _parquet._GeoStatistics)
     assert_type(chunk.has_dictionary_page, bool)
     assert_type(chunk.dictionary_page_offset, int | None)
     assert_type(chunk.data_page_offset, int)
@@ -277,21 +324,65 @@ def test_parquet_encryption():
         cache_lifetime=dt.timedelta(minutes=5),
         internal_key_material=True,
         data_key_length_bits=128,
+        uniform_encryption=True,
     )
     assert_type(enc_conf.footer_key, str)
     assert_type(enc_conf.column_keys, dict[str, list[str]])
     assert_type(enc_conf.cache_lifetime, dt.timedelta)
+    assert_type(enc_conf.uniform_encryption, bool)
 
-    dec_conf = pe.DecryptionConfiguration(cache_lifetime=dt.timedelta(minutes=10))
+    dec_conf = pe.DecryptionConfiguration(
+        cache_lifetime=dt.timedelta(minutes=10), read_kms_url=True
+    )
     assert_type(dec_conf.cache_lifetime, dt.timedelta)
+    assert_type(dec_conf.read_kms_url, bool)
 
     factory = pe.CryptoFactory(lambda cfg: InMemoryKmsClient())
-    enc_props = factory.file_encryption_properties(kms_conf, enc_conf)
-    dec_props = factory.file_decryption_properties(kms_conf, dec_conf)
+    local_fs = fs.LocalFileSystem()
+    enc_props = factory.file_encryption_properties(
+        kms_conf, enc_conf, parquet_file_path="enc.parquet", filesystem=local_fs
+    )
+    dec_props = factory.file_decryption_properties(
+        kms_conf, dec_conf, parquet_file_path="enc.parquet", filesystem=local_fs
+    )
     assert_type(enc_props, pq.FileEncryptionProperties)
     assert_type(dec_props, pq.FileDecryptionProperties)
+    assert_type(factory.rotate_master_keys(kms_conf, "enc.parquet", local_fs), None)
     factory.remove_cache_entries_for_token("token")
     factory.remove_cache_entries_for_all_tokens()
+
+    km = _parquet_encryption.KeyMaterial.parse(b"{}")
+    assert_type(km, _parquet_encryption.KeyMaterial)
+    assert_type(km.is_footer_key, bool)
+    assert_type(km.is_double_wrapped, bool)
+    assert_type(km.master_key_id, str)
+    assert_type(km.wrapped_dek, str)
+    assert_type(km.kek_id, str)
+    assert_type(km.wrapped_kek, str)
+    assert_type(km.kms_instance_id, str)
+    assert_type(km.kms_instance_url, str)
+    store = _parquet_encryption.FileSystemKeyMaterialStore.for_file("enc.parquet", local_fs)
+    assert_type(store, _parquet_encryption.FileSystemKeyMaterialStore)
+    assert_type(store.get_key_id_set(), list[bytes])
+    assert_type(store.get_key_material("footer"), _parquet_encryption.KeyMaterial)
+    assert_type(
+        pe.create_encryption_properties(
+            footer_key=b"0123456789abcdef",
+            aad_prefix=b"prefix",
+            encryption_algorithm="AES_GCM_V1",
+            plaintext_footer=False,
+        ),
+        pq.FileEncryptionProperties,
+    )
+    assert_type(
+        pe.create_decryption_properties(
+            footer_key=b"0123456789abcdef",
+            aad_prefix=b"prefix",
+            check_footer_integrity=True,
+            allow_plaintext_files=False,
+        ),
+        pq.FileDecryptionProperties,
+    )
 
     table = pa.table({"id": [1, 2]})
     pq.write_table(table, "enc.parquet", encryption_properties=enc_props)

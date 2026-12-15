@@ -1,17 +1,7 @@
 import builtins
 import datetime as dt
-import sys
 
 from decimal import Decimal
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
-if sys.version_info >= (3, 10):
-    from typing import TypeAlias
-else:
-    from typing_extensions import TypeAlias
 from typing import (
     Any,
     Collection,
@@ -21,7 +11,9 @@ from typing import (
     Iterator,
     Literal,
     Mapping,
+    Self,
     Sequence,
+    TypeAlias,
     TypeVar,
     overload,
 )
@@ -196,6 +188,7 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         window: int = 5,
         container_window: int = 2,
         skip_new_lines: bool = False,
+        element_size_limit: int = 100,
     ) -> str:
         """
         Render a "pretty-printed" string representation of the ChunkedArray
@@ -1023,7 +1016,12 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
           ]
         ]
         """
-    def sort(self, order: Order = "ascending", **kwargs) -> Self:
+    def sort(
+        self,
+        order: Order = "ascending",
+        null_placement: Literal["at_start", "at_end"] = "at_end",
+        **kwargs,
+    ) -> Self:
         """
         Sort the ChunkedArray
 
@@ -4992,6 +4990,12 @@ class Table(_Tabular[ChunkedArray[Any]]):
         year: [[2020,2022,2021,2019]]
         n_legs_sum: [[2,6,104,5]]
         """
+    def to_tensor(
+        self,
+        null_to_nan: bool = False,
+        row_major: bool = True,
+        memory_pool: MemoryPool | None = None,
+    ) -> Tensor: ...
     def join(
         self,
         right_table: Self,
@@ -5002,6 +5006,7 @@ class Table(_Tabular[ChunkedArray[Any]]):
         right_suffix: str | None = None,
         coalesce_keys: bool = True,
         use_threads: bool = True,
+        filter_expression: Expression | None = None,
     ) -> Self:
         """
         Perform a join between this table and another one.

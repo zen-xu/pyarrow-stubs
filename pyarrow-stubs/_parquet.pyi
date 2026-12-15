@@ -1,5 +1,6 @@
 from typing import (
     IO,
+    Any,
     Iterable,
     Iterator,
     Literal,
@@ -16,6 +17,7 @@ from ._stubs_typing import Order, PyScalar
 from .lib import (
     Buffer,
     ChunkedArray,
+    DataType,
     KeyValueMetadata,
     MemoryPool,
     NativeFile,
@@ -159,6 +161,38 @@ class Statistics(_Weakrefable):
     @property
     def converted_type(self) -> _ConvertedType | None: ...
 
+class _GeoStatistics(TypedDict):
+    geospatial_types: list[int] | None
+    xmin: float | None
+    xmax: float | None
+    ymin: float | None
+    ymax: float | None
+    zmin: float | None
+    zmax: float | None
+    mmin: float | None
+    mmax: float | None
+
+class GeoStatistics(_Weakrefable):
+    def to_dict(self) -> _GeoStatistics: ...
+    @property
+    def geospatial_types(self) -> list[int] | None: ...
+    @property
+    def xmin(self) -> float | None: ...
+    @property
+    def xmax(self) -> float | None: ...
+    @property
+    def ymin(self) -> float | None: ...
+    @property
+    def ymax(self) -> float | None: ...
+    @property
+    def zmin(self) -> float | None: ...
+    @property
+    def zmax(self) -> float | None: ...
+    @property
+    def mmin(self) -> float | None: ...
+    @property
+    def mmax(self) -> float | None: ...
+
 class ParquetLogicalType(_Weakrefable):
     def to_json(self) -> str: ...
     @property
@@ -197,6 +231,14 @@ class ColumnChunkMetaData(_Weakrefable):
     def is_stats_set(self) -> bool: ...
     @property
     def statistics(self) -> Statistics | None: ...
+    @property
+    def is_geo_stats_set(self) -> bool: ...
+    @property
+    def geo_statistics(self) -> GeoStatistics | None: ...
+    @property
+    def bloom_filter_offset(self) -> int | None: ...
+    @property
+    def bloom_filter_length(self) -> int | None: ...
     @property
     def compression(self) -> _Compression: ...
     @property
@@ -348,14 +390,18 @@ class ParquetReader(_Weakrefable):
         *,
         use_memory_map: bool = False,
         read_dictionary: Iterable[int] | Iterable[str] | None = None,
+        binary_type: DataType | None = None,
+        list_type: type[DataType] | None = None,
         metadata: FileMetaData | None = None,
         buffer_size: int = 0,
-        pre_buffer: bool = False,
+        pre_buffer: bool = True,
         coerce_int96_timestamp_unit: str | None = None,
         decryption_properties: FileDecryptionProperties | None = None,
         thrift_string_size_limit: int | None = None,
         thrift_container_size_limit: int | None = None,
+        schema_depth_limit: int | None = None,
         page_checksum_verification: bool = False,
+        arrow_extensions_enabled: bool = False,
     ) -> None: ...
     @property
     def column_paths(self) -> list[list[str]]: ...
@@ -423,6 +469,9 @@ class ParquetWriter(_Weakrefable):
         write_page_checksum: bool = False,
         sorting_columns: Sequence[SortingColumn] | None = None,
         store_decimal_as_integer: bool = False,
+        use_content_defined_chunking: bool | dict[str, Any] = False,
+        write_time_adjusted_to_utc: bool = False,
+        bloom_filter_options: dict[str, dict[str, Any]] | None = None,
     ): ...
     def close(self) -> None: ...
     def write_table(self, table: Table, row_group_size: int | None = None) -> None: ...

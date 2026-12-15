@@ -14,7 +14,7 @@ from ._dataset import (
 from ._dataset_parquet_encryption import ParquetDecryptionConfig
 from ._fs import FileSystem
 from ._parquet import FileDecryptionProperties, FileMetaData, RowGroupMetaData
-from .lib import CacheOptions, Schema, _Weakrefable
+from .lib import CacheOptions, DataType, Schema, _Weakrefable
 
 parquet_encryption_enabled: bool
 
@@ -206,7 +206,17 @@ class ParquetReadOptions(_Weakrefable):
         self,
         dictionary_columns: Iterable[str] | None = None,
         coerce_int96_timestamp_unit: str | None = None,
+        binary_type: DataType | None = None,
+        list_type: type[DataType] | None = None,
     ) -> None: ...
+    @property
+    def binary_type(self) -> DataType: ...
+    @binary_type.setter
+    def binary_type(self, value: DataType | None) -> None: ...
+    @property
+    def list_type(self) -> type[DataType]: ...
+    @list_type.setter
+    def list_type(self, value: type[DataType] | None) -> None: ...
     @property
     def coerce_int96_timestamp_unit(self) -> str: ...
     @coerce_int96_timestamp_unit.setter
@@ -266,9 +276,11 @@ class ParquetFragmentScanOptions(FragmentScanOptions):
     cache_options: CacheOptions
     thrift_string_size_limit: int
     thrift_container_size_limit: int
+    schema_depth_limit: int
     parquet_decryption_config: ParquetDecryptionConfig | None
     decryption_properties: FileDecryptionProperties | None
     page_checksum_verification: bool
+    arrow_extensions_enabled: bool
 
     def __init__(
         self,
@@ -279,9 +291,11 @@ class ParquetFragmentScanOptions(FragmentScanOptions):
         cache_options: CacheOptions | None = None,
         thrift_string_size_limit: int | None = None,
         thrift_container_size_limit: int | None = None,
+        schema_depth_limit: int | None = None,
         decryption_config: ParquetDecryptionConfig | None = None,
         decryption_properties: FileDecryptionProperties | None = None,
         page_checksum_verification: bool = False,
+        arrow_extensions_enabled: bool = False,
     ) -> None: ...
     def equals(self, other: ParquetFragmentScanOptions) -> bool: ...
 

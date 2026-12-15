@@ -1,15 +1,10 @@
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import pyarrow as pa
 import pyarrow.fs as fs
 
 from typing_extensions import assert_type
-
-
-if TYPE_CHECKING:
-    from pyarrow import _s3fs
 
 
 def test_s3_runtime():
@@ -18,7 +13,7 @@ def test_s3_runtime():
     assert_type(fs.resolve_s3_region("bucket"), str)
     assert_type(fs.finalize_s3(), None)
     assert_type(fs.ensure_s3_finalized(), None)
-    fs.initialize_s3(_s3fs.Info)
+    fs.initialize_s3(fs.S3LogLevel.Info)
     fs.initialize_s3(log_level="Debug")  # E: invalid-argument-type
     fs.resolve_s3_region(None)  # E: invalid-argument-type
 
@@ -38,10 +33,12 @@ def test_s3_filesystem():
         retry_strategy=retry,
         default_metadata=pa.KeyValueMetadata({"Content-Type": "text/csv"}),
         background_writes=False,
+        allow_delayed_open=True,
         allow_bucket_creation=True,
         allow_bucket_deletion=False,
         check_directory_existence_before_creation=True,
         force_virtual_addressing=True,
+        tls_ca_file_path="/etc/ssl/certs.pem",
     )
     assert_type(storage.region, str)
     assert_type(storage.get_file_info("bucket/file"), fs.FileInfo)
@@ -65,6 +62,9 @@ def test_s3_filesystem():
 def test_azure_filesystem():
     azure = fs.AzureFileSystem(
         "account",
+        client_id="client-id",
+        client_secret="client-secret",
+        tenant_id="tenant-id",
         blob_storage_authority="localhost:10000",
         dfs_storage_authority="localhost:10001",
         blob_storage_scheme="http",
