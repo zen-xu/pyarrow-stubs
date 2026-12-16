@@ -176,6 +176,8 @@ def test_filesystem_dataset():
     assert_type(fmt.make_fragment(pa.py_buffer(b"data")), ds.FileFragment)
     assert_type(fmt.inspect(BytesIO()), pa.Schema)
     ds.FileSystemDataset.from_paths(["part.arrow"], schema, fmt)  # E: missing-argument
+    ds.FileSystemDataset.from_paths([], format=fmt, filesystem=storage)  # E: missing-argument
+    ds.FileSystemDataset.from_paths([], schema, filesystem=storage)  # E: missing-argument
     fmt.make_fragment("part.arrow", storage, file_size="large")  # E: invalid-argument-type
 
 

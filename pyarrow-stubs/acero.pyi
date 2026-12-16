@@ -1,6 +1,7 @@
 from typing import Literal, Self, Sequence, TypeAlias
 
 from . import lib
+from ._dataset import ScanNodeOptions as ScanNodeOptions
 from .compute import Expression, FunctionOptions
 
 _StrOrExpr: TypeAlias = str | Expression

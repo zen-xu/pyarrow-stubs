@@ -93,7 +93,7 @@ from pyarrow._compute import register_vector_function as register_vector_functio
 
 from pyarrow._compute import _Order, _Placement
 from pyarrow._stubs_typing import ScalarLike
-from .__lib_pxi.types import _BasicValueT, _IndexT
+from .__lib_pxi.types import _BasicValueT, _IndexT, _RunEndType
 from . import lib
 
 _F = TypeVar("_F", bound=Callable[..., Any])
@@ -829,6 +829,71 @@ def quantile(
         If not passed, will allocate memory from the default memory pool.
     """
 
+@overload
+def skew(
+    array: NumericArray | Sequence[float],
+    /,
+    *,
+    skip_nulls: bool = True,
+    biased: bool = True,
+    min_count: int = 0,
+    options: SkewOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.DoubleScalar: ...
+@overload
+def skew(
+    array: Expression,
+    /,
+    *,
+    skip_nulls: bool = True,
+    biased: bool = True,
+    min_count: int = 0,
+    options: SkewOptions | None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+
+kurtosis = _clone_signature(skew)
+
+@overload
+def pivot_wider(
+    pivot_keys: StringOrBinaryArray | Sequence[str],
+    pivot_values: lib.Array | lib.ChunkedArray | Sequence[object],
+    /,
+    key_names: Sequence[str],
+    *,
+    unexpected_key_behavior: Literal["ignore", "raise"] = "ignore",
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.StructScalar: ...
+@overload
+def pivot_wider(
+    pivot_keys: StringOrBinaryArray | Sequence[str],
+    pivot_values: lib.Array | lib.ChunkedArray | Sequence[object],
+    /,
+    *,
+    options: PivotWiderOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.StructScalar: ...
+@overload
+def pivot_wider(
+    pivot_keys: Expression,
+    pivot_values: Expression,
+    /,
+    key_names: Sequence[str],
+    *,
+    unexpected_key_behavior: Literal["ignore", "raise"] = "ignore",
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+@overload
+def pivot_wider(
+    pivot_keys: Expression,
+    pivot_values: Expression,
+    /,
+    *,
+    options: PivotWiderOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
 def stddev(
     array: NumericScalar | NumericArray,
     /,
@@ -1289,7 +1354,14 @@ def exp(
 ) -> _FloatArrayT: ...
 @overload
 def exp(
-    exponent: ArrayOrChunkedArray[NonFloatNumericScalar],
+    exponent: lib.ChunkedArray[NonFloatNumericScalar],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.DoubleScalar]: ...
+@overload
+def exp(
+    exponent: lib.Array[NonFloatNumericScalar] | Sequence[float],
     /,
     *,
     memory_pool: lib.MemoryPool | None = None,
@@ -1300,7 +1372,7 @@ def exp(
 ) -> _FloatScalarT: ...
 @overload
 def exp(
-    exponent: NonFloatNumericScalar, /, *, memory_pool: lib.MemoryPool | None = None
+    exponent: NonFloatNumericScalar | float, /, *, memory_pool: lib.MemoryPool | None = None
 ) -> lib.DoubleScalar: ...
 @overload
 def exp(exponent: Expression, /, *, memory_pool: lib.MemoryPool | None = None) -> Expression: ...
@@ -2327,6 +2399,16 @@ memory_pool : pyarrow.MemoryPool, optional
 """
 
 # ========================= 2.4 Trigonometric functions =========================
+acosh = _clone_signature(exp)
+acosh_checked = _clone_signature(exp)
+asinh = _clone_signature(exp)
+atanh = _clone_signature(exp)
+atanh_checked = _clone_signature(exp)
+cosh = _clone_signature(exp)
+sinh = _clone_signature(exp)
+tanh = _clone_signature(exp)
+expm1 = _clone_signature(exp)
+
 acos = _clone_signature(ln)
 """
 Compute the inverse cosine.
@@ -4217,7 +4299,6 @@ def ascii_ltrim_whitespace(
     strings: _StringScalarT,
     /,
     *,
-    options: TrimOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> _StringScalarT: ...
 @overload
@@ -4225,7 +4306,6 @@ def ascii_ltrim_whitespace(
     strings: _StringArrayT,
     /,
     *,
-    options: TrimOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> _StringArrayT: ...
 @overload
@@ -4233,7 +4313,6 @@ def ascii_ltrim_whitespace(
     strings: Expression,
     /,
     *,
-    options: TrimOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> Expression: ...
 def ascii_ltrim_whitespace(*args, **kwargs):
@@ -4500,6 +4579,124 @@ memory_pool : pyarrow.MemoryPool, optional
 """
 
 # ========================= 2.15 String component extraction =========================
+@overload
+def extract_regex_span(
+    strings: StringOrBinaryScalar | str | bytes,
+    /,
+    pattern: str,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.StructScalar: ...
+@overload
+def extract_regex_span(
+    strings: StringOrBinaryScalar | str | bytes,
+    /,
+    *,
+    options: ExtractRegexSpanOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.StructScalar: ...
+@overload
+def extract_regex_span(
+    strings: lib.Array[StringOrBinaryScalar] | Sequence[str | bytes],
+    /,
+    pattern: str,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.StructArray: ...
+@overload
+def extract_regex_span(
+    strings: lib.Array[StringOrBinaryScalar] | Sequence[str | bytes],
+    /,
+    *,
+    options: ExtractRegexSpanOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.StructArray: ...
+@overload
+def extract_regex_span(
+    strings: lib.ChunkedArray[StringOrBinaryScalar],
+    /,
+    pattern: str,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.StructScalar]: ...
+@overload
+def extract_regex_span(
+    strings: lib.ChunkedArray[StringOrBinaryScalar],
+    /,
+    *,
+    options: ExtractRegexSpanOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.StructScalar]: ...
+@overload
+def extract_regex_span(
+    strings: Expression,
+    /,
+    pattern: str,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+@overload
+def extract_regex_span(
+    strings: Expression,
+    /,
+    *,
+    options: ExtractRegexSpanOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+
+_NormalizableT = TypeVar("_NormalizableT", bound=StringScalar | StringArray | Expression)
+
+@overload
+def utf8_normalize(
+    strings: _NormalizableT,
+    /,
+    form: Literal["NFC", "NFKC", "NFD", "NFKD"],
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _NormalizableT: ...
+@overload
+def utf8_normalize(
+    strings: _NormalizableT,
+    /,
+    *,
+    options: Utf8NormalizeOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _NormalizableT: ...
+@overload
+def utf8_normalize(
+    strings: str,
+    /,
+    form: Literal["NFC", "NFKC", "NFD", "NFKD"],
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.StringScalar: ...
+@overload
+def utf8_normalize(
+    strings: str, /, *, options: Utf8NormalizeOptions, memory_pool: lib.MemoryPool | None = None
+) -> lib.StringScalar: ...
+@overload
+def utf8_normalize(
+    strings: Sequence[str],
+    /,
+    form: Literal["NFC", "NFKC", "NFD", "NFKD"],
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.StringArray: ...
+@overload
+def utf8_normalize(
+    strings: Sequence[str],
+    /,
+    *,
+    options: Utf8NormalizeOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.StringArray: ...
 @overload
 def extract_regex(
     strings: StringOrBinaryScalar,
@@ -4943,6 +5140,62 @@ memory_pool : pyarrow.MemoryPool, optional
     If not passed, will allocate memory from the default memory pool.
 """
 
+@overload
+def index_in_meta_binary(
+    values: lib.Scalar | str | bytes | float,
+    value_set: lib.Array | lib.ChunkedArray | Sequence[object],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int32Scalar: ...
+@overload
+def index_in_meta_binary(
+    values: lib.Array | Sequence[object],
+    value_set: lib.Array | lib.ChunkedArray | Sequence[object],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int32Array: ...
+@overload
+def index_in_meta_binary(
+    values: lib.ChunkedArray,
+    value_set: lib.Array | lib.ChunkedArray | Sequence[object],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.Int32Scalar]: ...
+@overload
+def index_in_meta_binary(
+    values: Expression, value_set: Expression, /, *, memory_pool: lib.MemoryPool | None = None
+) -> Expression: ...
+@overload
+def is_in_meta_binary(
+    values: lib.Scalar | str | bytes | float,
+    value_set: lib.Array | lib.ChunkedArray | Sequence[object],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.BooleanScalar: ...
+@overload
+def is_in_meta_binary(
+    values: lib.Array | Sequence[object],
+    value_set: lib.Array | lib.ChunkedArray | Sequence[object],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.BooleanArray: ...
+@overload
+def is_in_meta_binary(
+    values: lib.ChunkedArray,
+    value_set: lib.Array | lib.ChunkedArray | Sequence[object],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.BooleanScalar]: ...
+@overload
+def is_in_meta_binary(
+    values: Expression, value_set: Expression, /, *, memory_pool: lib.MemoryPool | None = None
+) -> Expression: ...
 @overload
 def index_in(
     values: lib.Scalar,
@@ -6564,13 +6817,19 @@ def week(*args, **kwargs):
         If not passed, will allocate memory from the default memory pool.
     """
 
+_CalendarScalar: TypeAlias = lib.Date32Scalar | lib.Date64Scalar | lib.TimestampScalar[Any, Any]
+
 @overload
 def year_month_day(
-    values: TemporalScalar, /, *, memory_pool: lib.MemoryPool | None = None
+    values: _CalendarScalar, /, *, memory_pool: lib.MemoryPool | None = None
 ) -> lib.StructScalar: ...
 @overload
 def year_month_day(
-    values: TemporalArray, /, *, memory_pool: lib.MemoryPool | None = None
+    values: lib.ChunkedArray[_CalendarScalar], /, *, memory_pool: lib.MemoryPool | None = None
+) -> lib.ChunkedArray[lib.StructScalar]: ...
+@overload
+def year_month_day(
+    values: lib.Array[_CalendarScalar], /, *, memory_pool: lib.MemoryPool | None = None
 ) -> lib.StructArray: ...
 @overload
 def year_month_day(
@@ -6615,6 +6874,8 @@ def day_time_interval_between(
     memory_pool : pyarrow.MemoryPool, optional
         If not passed, will allocate memory from the default memory pool.
     """
+
+iso_calendar = _clone_signature(year_month_day)
 
 @overload
 def days_between(
@@ -7229,6 +7490,170 @@ def cumulative_mean(
 # ========================= 3.2 Associative transforms =========================
 
 @overload
+def dictionary_decode(
+    dictionary_array: lib.DictionaryArray[_IndexT, _BasicValueT],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[lib.Scalar[_BasicValueT]]: ...
+@overload
+def dictionary_decode(
+    dictionary_array: lib.ChunkedArray[lib.DictionaryScalar[_IndexT, _BasicValueT]],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.Scalar[_BasicValueT]]: ...
+@overload
+def dictionary_decode(
+    dictionary_array: _ArrayT, /, *, memory_pool: lib.MemoryPool | None = None
+) -> _ArrayT: ...
+@overload
+def dictionary_decode(
+    dictionary_array: Expression, /, *, memory_pool: lib.MemoryPool | None = None
+) -> Expression: ...
+@overload
+def run_end_decode(
+    array: lib.RunEndEncodedArray[_RunEndType, _BasicValueT],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[lib.Scalar[_BasicValueT]]: ...
+@overload
+def run_end_decode(
+    array: lib.ChunkedArray[lib.RunEndEncodedScalar[_RunEndType, _BasicValueT]],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.Scalar[_BasicValueT]]: ...
+@overload
+def run_end_decode(
+    array: Expression, /, *, memory_pool: lib.MemoryPool | None = None
+) -> Expression: ...
+@overload
+def run_end_encode(
+    array: lib.Array[lib.Scalar[_BasicValueT]],
+    /,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.RunEndEncodedArray[lib.Int32Type, _BasicValueT]: ...
+@overload
+def run_end_encode(
+    array: lib.Array[lib.Scalar[_BasicValueT]],
+    /,
+    run_end_type: _RunEndType,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.RunEndEncodedArray[_RunEndType, _BasicValueT]: ...
+@overload
+def run_end_encode(
+    array: lib.Array[lib.Scalar[_BasicValueT]],
+    /,
+    *,
+    options: RunEndEncodeOptions[_RunEndType],
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.RunEndEncodedArray[_RunEndType, _BasicValueT]: ...
+@overload
+def run_end_encode(
+    array: lib.ChunkedArray[lib.Scalar[_BasicValueT]],
+    /,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.RunEndEncodedScalar[lib.Int32Type, _BasicValueT]]: ...
+@overload
+def run_end_encode(
+    array: lib.ChunkedArray[lib.Scalar[_BasicValueT]],
+    /,
+    run_end_type: _RunEndType,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.RunEndEncodedScalar[_RunEndType, _BasicValueT]]: ...
+@overload
+def run_end_encode(
+    array: lib.ChunkedArray[lib.Scalar[_BasicValueT]],
+    /,
+    *,
+    options: RunEndEncodeOptions[_RunEndType],
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.RunEndEncodedScalar[_RunEndType, _BasicValueT]]: ...
+@overload
+def run_end_encode(
+    array: Expression, /, *, options: None = None, memory_pool: lib.MemoryPool | None = None
+) -> Expression: ...
+@overload
+def run_end_encode(
+    array: Expression,
+    /,
+    run_end_type: _RunEndType,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+@overload
+def run_end_encode(
+    array: Expression,
+    /,
+    *,
+    options: RunEndEncodeOptions[Any],
+    memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+
+_WinsorInput = TypeVar("_WinsorInput", bound=NumericArray | Expression)
+
+@overload
+def winsorize(
+    array: _WinsorInput,
+    /,
+    lower_limit: float,
+    upper_limit: float,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _WinsorInput: ...
+@overload
+def winsorize(
+    array: _WinsorInput, /, *, options: WinsorizeOptions, memory_pool: lib.MemoryPool | None = None
+) -> _WinsorInput: ...
+@overload
+def winsorize(
+    array: Sequence[int],
+    /,
+    lower_limit: float,
+    upper_limit: float,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int64Array: ...
+@overload
+def winsorize(
+    array: Sequence[int],
+    /,
+    *,
+    options: WinsorizeOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int64Array: ...
+@overload
+def winsorize(
+    array: Sequence[float],
+    /,
+    lower_limit: float,
+    upper_limit: float,
+    *,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.DoubleArray: ...
+@overload
+def winsorize(
+    array: Sequence[float],
+    /,
+    *,
+    options: WinsorizeOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.DoubleArray: ...
+@overload
 def dictionary_encode(
     array: lib.DictionaryArray[_IndexT, _BasicValueT],
     /,
@@ -7365,30 +7790,24 @@ filter = array_filter
 def take(
     data: _ArrayT,
     indices: _TakeIndices,
-    /,
     *,
     boundscheck: bool = True,
-    options: TakeOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> _ArrayT: ...
 @overload
 def take(
     data: _TabularT,
     indices: _TakeIndices,
-    /,
     *,
     boundscheck: bool = True,
-    options: TakeOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> _TabularT: ...
 @overload
 def take(
     data: Expression,
     indices: _TakeIndices,
-    /,
     *,
     boundscheck: bool = True,
-    options: TakeOptions | None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> Expression: ...
 def take(*args, **kwargs):

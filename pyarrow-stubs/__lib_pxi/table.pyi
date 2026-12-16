@@ -2275,8 +2275,6 @@ class _Tabular(_PandasConvertible[pd.DataFrame], Generic[_ColumnT]):
         """
     @property
     def schema(self) -> Schema: ...
-    @property
-    def nbytes(self) -> int: ...
     def sort_by(self, sorting: str | list[tuple[str, Order]], **kwargs) -> Self:
         """
         Sort the Table or RecordBatch by one or multiple columns.

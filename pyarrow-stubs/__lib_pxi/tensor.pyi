@@ -2,7 +2,7 @@ from typing import Any, Self
 
 import numpy as np
 
-from pyarrow.lib import _Weakrefable
+from pyarrow.lib import DataType, _Weakrefable
 from scipy.sparse import coo_matrix, csc_matrix, csr_matrix
 from sparse import COO
 
@@ -172,6 +172,8 @@ class Tensor(_Weakrefable):
         6
         """
     @property
+    def type(self) -> DataType: ...
+    @property
     def shape(self) -> tuple[int, ...]:
         """
         The shape of this tensor.
@@ -319,6 +321,8 @@ class SparseCOOTensor(_Weakrefable):
     @property
     def size(self) -> int: ...
     @property
+    def type(self) -> DataType: ...
+    @property
     def shape(self) -> tuple[int, ...]: ...
     def dim_name(self, i: int) -> str:
         """
@@ -437,6 +441,8 @@ class SparseCSRMatrix(_Weakrefable):
     @property
     def size(self) -> int: ...
     @property
+    def type(self) -> DataType: ...
+    @property
     def shape(self) -> tuple[int, ...]: ...
     def dim_name(self, i: int) -> str:
         """
@@ -553,6 +559,8 @@ class SparseCSCMatrix(_Weakrefable):
     @property
     def size(self) -> int: ...
     @property
+    def type(self) -> DataType: ...
+    @property
     def shape(self) -> tuple[int, ...]: ...
     def dim_name(self, i: int) -> str:
         """
@@ -607,6 +615,7 @@ class SparseCSFTensor(_Weakrefable):
         indptr: np.ndarray,
         indices: np.ndarray,
         shape: tuple[int, ...],
+        axis_order: list[int] | None = None,
         dim_names: list[str] | None = None,
     ) -> Self:
         """
@@ -667,6 +676,8 @@ class SparseCSFTensor(_Weakrefable):
     def ndim(self) -> int: ...
     @property
     def size(self) -> int: ...
+    @property
+    def type(self) -> DataType: ...
     @property
     def shape(self) -> tuple[int, ...]: ...
     def dim_name(self, i: int) -> str:
