@@ -7,13 +7,14 @@ on:
 
 permissions:
   contents: read
+  id-token: write # PyPI Trusted Publishing
 
 jobs:
   release:
     name: "release ${{github.ref_name}}"
     runs-on: ubuntu-24.04
     environment:
-      name: Release
+      name: release
     steps:
       - uses: actions/checkout@v7
         with:
@@ -25,6 +26,4 @@ jobs:
           # Build release artifacts from a clean environment, never from a restored cache.
           enable-cache: false
       - run: uv build
-      - run: uv publish
-        env:
-          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
+      - run: uv publish --trusted-publishing always
