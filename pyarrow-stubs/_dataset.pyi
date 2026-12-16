@@ -2273,6 +2273,7 @@ def _filesystemdataset_write(
     basename_template: str,
     filesystem: FileSystem,
     partitioning: Partitioning,
+    preserve_order: bool,
     file_options: FileWriteOptions,
     max_partitions: int,
     file_visitor: Callable[[WrittenFile], None] | None,
@@ -2282,7 +2283,7 @@ def _filesystemdataset_write(
     min_rows_per_group: int,
     max_rows_per_group: int,
     create_dir: bool,
-): ...
+) -> None: ...
 
 class _ScanNodeOptions(ExecNodeOptions):
     def _set_options(self, dataset: Dataset, scan_options: dict) -> None: ...

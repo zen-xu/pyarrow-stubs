@@ -1766,13 +1766,39 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         +null
         +"two-and-a-half"
         """
+    @overload
     def cast(
         self,
         target_type: _CastAs,
-        safe: bool = True,
-        options: CastOptions | None = None,
+        safe: bool | None = None,
+        options: None = None,
         memory_pool: MemoryPool | None = None,
-    ) -> Array[Scalar[_CastAs]]:
+    ) -> Array[Scalar[_CastAs]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: str,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array: ...
+    @overload
+    def cast(
+        self,
+        target_type: None,
+        safe: None,
+        options: CastOptions,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array: ...
+    @overload
+    def cast(
+        self,
+        target_type: None = None,
+        safe: None = None,
+        *,
+        options: CastOptions,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array:
         """
         Cast array values to another data type
 
@@ -1876,8 +1902,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @staticmethod
     def from_pandas(
         obj: pd.Series | np.ndarray | ArrayLike,
-        *,
-        mask: Mask | None = None,
+        mask: Mask | None,
         type: _DataTypeT,
         safe: bool = True,
         memory_pool: MemoryPool | None = None,
@@ -1886,8 +1911,18 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @staticmethod
     def from_pandas(
         obj: pd.Series | np.ndarray | ArrayLike,
-        *,
         mask: Mask | None = None,
+        *,
+        type: _DataTypeT,
+        safe: bool = True,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[Scalar[_DataTypeT]]: ...
+    @overload
+    @staticmethod
+    def from_pandas(
+        obj: pd.Series | np.ndarray | ArrayLike,
+        mask: Mask | None = None,
+        type: None = None,
         safe: bool = True,
         memory_pool: MemoryPool | None = None,
     ) -> Array[Scalar]: ...
@@ -2587,7 +2622,6 @@ class ListArray(BaseListArray[_ScalarT]):
         cls,
         offsets: Int32Array | list[int],
         values: Array[Scalar[_DataTypeT]],
-        *,
         type: None = None,
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -2598,7 +2632,6 @@ class ListArray(BaseListArray[_ScalarT]):
         cls,
         offsets: Int32Array | list[int],
         values: list[int],
-        *,
         type: None = None,
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -2609,7 +2642,6 @@ class ListArray(BaseListArray[_ScalarT]):
         cls,
         offsets: Int32Array | list[int],
         values: list[float],
-        *,
         type: None = None,
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -2620,7 +2652,6 @@ class ListArray(BaseListArray[_ScalarT]):
         cls,
         offsets: Int32Array | list[int],
         values: list[str],
-        *,
         type: None = None,
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -2631,7 +2662,6 @@ class ListArray(BaseListArray[_ScalarT]):
         cls,
         offsets: Int32Array | list[int],
         values: list[bytes],
-        *,
         type: None = None,
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -2653,7 +2683,6 @@ class ListArray(BaseListArray[_ScalarT]):
         cls,
         offsets: Int32Array | list[int],
         values: Array | list,
-        *,
         type: types.ListType[_DataTypeT],
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -2816,7 +2845,6 @@ class LargeListArray(BaseListArray[scalar.LargeListScalar[_DataTypeT]]):
         cls,
         offsets: Int64Array,
         values: Array[Scalar[_DataTypeMethodT]],
-        *,
         type: None = None,
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -2827,7 +2855,6 @@ class LargeListArray(BaseListArray[scalar.LargeListScalar[_DataTypeT]]):
         cls,
         offsets: Int64Array,
         values: Array,
-        *,
         type: types.LargeListType[_DataTypeMethodT],
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -2944,7 +2971,6 @@ class ListViewArray(BaseListArray[scalar.ListViewScalar[_DataTypeT]]):
         offsets: Int32Array,
         sizes: Int32Array,
         values: Array[Scalar[_DataTypeMethodT]],
-        *,
         type: None = None,
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -2956,7 +2982,6 @@ class ListViewArray(BaseListArray[scalar.ListViewScalar[_DataTypeT]]):
         offsets: Int32Array,
         sizes: Int32Array,
         values: Array,
-        *,
         type: types.ListViewType[_DataTypeMethodT],
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -3152,7 +3177,6 @@ class LargeListViewArray(BaseListArray[scalar.LargeListViewScalar[_DataTypeT]]):
         offsets: Int64Array,
         sizes: Int64Array,
         values: Array[Scalar[_DataTypeMethodT]],
-        *,
         type: None = None,
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -3164,7 +3188,6 @@ class LargeListViewArray(BaseListArray[scalar.LargeListViewScalar[_DataTypeT]]):
         offsets: Int64Array,
         sizes: Int64Array,
         values: Array,
-        *,
         type: types.LargeListViewType[_DataTypeMethodT],
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -3365,6 +3388,15 @@ class FixedSizeListArray(BaseListArray[scalar.FixedSizeListScalar[_DataTypeT, _S
     def from_arrays(
         cls,
         values: Array[Scalar[_DataTypeMethodT]],
+        list_size: None,
+        type: types.FixedSizeListType[_DataTypeMethodT, _SizeMethod],
+        mask: Mask | None = None,
+    ) -> FixedSizeListArray[_DataTypeMethodT, _SizeMethod]: ...
+    @overload
+    @classmethod
+    def from_arrays(
+        cls,
+        values: Array[Scalar[_DataTypeMethodT]],
         list_size: None = None,
         *,
         type: types.FixedSizeListType[_DataTypeMethodT, _SizeMethod],
@@ -3376,7 +3408,6 @@ class FixedSizeListArray(BaseListArray[scalar.FixedSizeListScalar[_DataTypeT, _S
         cls,
         values: Array[Scalar[_DataTypeMethodT]],
         list_size: _SizeMethod,
-        *,
         type: None = None,
         mask: Mask | None = None,
     ) -> FixedSizeListArray[_DataTypeMethodT, _SizeMethod]: ...
@@ -3488,7 +3519,6 @@ class MapArray(ListArray[scalar.MapScalar[_MapKeyT, _MapItemT]]):
         offsets: Int32Array | list[int],
         keys: Array[Scalar[_MapKeyMethodT]],
         items: Array[Scalar[_MapItemMethodT]],
-        *,
         type: None = None,
         pool: MemoryPool | None = None,
         mask: Mask | None = None,
@@ -3500,7 +3530,6 @@ class MapArray(ListArray[scalar.MapScalar[_MapKeyT, _MapItemT]]):
         offsets: Int32Array | list[int],
         keys: Array,
         items: Array,
-        *,
         type: MapType[_MapKeyMethodT, _MapItemMethodT],
         pool: MemoryPool | None = None,
         mask: Mask | None = None,

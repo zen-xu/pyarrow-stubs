@@ -2,6 +2,7 @@ from types import EllipsisType
 from typing import (
     Any,
     Callable,
+    Generic,
     Iterable,
     Literal,
     Sequence,
@@ -10,7 +11,10 @@ from typing import (
     overload,
 )
 
+from typing_extensions import TypeVar
+
 from . import lib
+from ._substrait import _ProtobufMessage
 
 _Order: TypeAlias = Literal["ascending", "descending"]
 _Placement: TypeAlias = Literal["at_start", "at_end"]
@@ -160,6 +164,7 @@ class ArraySortOptions(FunctionOptions):
     def __init__(
         self,
         order: _Order = "ascending",
+        *,
         null_placement: _Placement = "at_end",
     ) -> None: ...
 
@@ -308,7 +313,9 @@ class DictionaryEncodeOptions(FunctionOptions):
     """
     def __init__(self, null_encoding: Literal["mask", "encode"] = "mask") -> None: ...
 
-class RunEndEncodeOptions(FunctionOptions):
+_RunEndT = TypeVar("_RunEndT", lib.Int16Type, lib.Int32Type, lib.Int64Type, default=lib.Int32Type)
+
+class RunEndEncodeOptions(FunctionOptions, Generic[_RunEndT]):
     """
     Options for run-end encoding.
 
@@ -319,8 +326,7 @@ class RunEndEncodeOptions(FunctionOptions):
 
         Accepted values are pyarrow.{int16(), int32(), int64()}.
     """
-    # TODO: default is DataType(int32)
-    def __init__(self, run_end_type: lib.DataType = ...) -> None: ...
+    def __init__(self, run_end_type: _RunEndT = ...) -> None: ...
 
 class ElementWiseAggregateOptions(FunctionOptions):
     """
@@ -1057,7 +1063,7 @@ class TakeOptions(FunctionOptions):
         index is out of bounds, behavior is undefined (the process
         may crash).
     """
-    def __init__(self, boundscheck: bool = True) -> None: ...
+    def __init__(self, *, boundscheck: bool = True) -> None: ...
 
 class TDigestOptions(FunctionOptions):
     """
@@ -1615,7 +1621,7 @@ class Expression(lib._Weakrefable):
     """
 
     @staticmethod
-    def from_substrait(buffer: bytes | lib.Buffer) -> Expression:
+    def from_substrait(message: bytes | lib.Buffer | _ProtobufMessage) -> Expression:
         """
         Deserialize an expression from Substrait
 
@@ -1709,9 +1715,13 @@ class Expression(lib._Weakrefable):
         is_nan : Expression
         """
     @overload
-    def cast(self, type: lib.DataType, safe: bool | None = None) -> Expression: ...
+    def cast(
+        self, type: lib.DataType | str, safe: bool | None = None, options: None = None
+    ) -> Expression: ...
     @overload
-    def cast(self, *, options: CastOptions) -> Expression:
+    def cast(self, type: None, safe: None, options: CastOptions) -> Expression: ...
+    @overload
+    def cast(self, type: None = None, safe: None = None, *, options: CastOptions) -> Expression:
         """
         Explicitly set or change the expression's data type.
 

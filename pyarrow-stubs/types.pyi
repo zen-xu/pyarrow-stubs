@@ -53,6 +53,9 @@ from pyarrow.lib import (
     UInt16Type,
     Uint32Type,
     UInt64Type,
+    is_boolean_value,
+    is_float_value,
+    is_integer_value,
 )
 
 _SignedInteger: TypeAlias = Int8Type | Int16Type | Int32Type | Int64Type
@@ -182,6 +185,9 @@ class TypesEnum(IntEnum):
     DECIMAL64 = 44
 
 __all__ = [
+    "is_boolean_value",
+    "is_float_value",
+    "is_integer_value",
     "TypesEnum",
     "is_binary",
     "is_binary_view",

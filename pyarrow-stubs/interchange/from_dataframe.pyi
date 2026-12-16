@@ -14,7 +14,7 @@ class DataFrameObject(Protocol):
 
 ColumnObject: TypeAlias = Any
 
-def from_dataframe(df: DataFrameObject, allow_copy=True) -> Table:
+def from_dataframe(df: DataFrameObject, allow_copy: bool = True) -> Table:
     """
     Build a ``pa.Table`` from any DataFrame supporting the interchange protocol.
 

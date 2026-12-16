@@ -3,6 +3,7 @@ from typing import Any, Literal
 
 import pyarrow as pa
 
+from pyarrow.interchange import from_dataframe
 from pyarrow.interchange.buffer import DlpackDeviceType, _PyArrowBuffer
 from pyarrow.interchange.column import (
     CategoricalDescription,
@@ -20,7 +21,6 @@ from pyarrow.interchange.from_dataframe import (
     buffers_to_array,
     categorical_column_to_dictionary,
     column_to_array,
-    from_dataframe,
     map_date_type,
     parse_datetime_format_str,
     protocol_df_chunk_to_pyarrow,

@@ -108,6 +108,7 @@ def test_fsspec_adapter():
     backend = MemoryFileSystem()
     handler = fs.FSSpecHandler(backend)
     assert_type(handler.fs, AbstractFileSystem)
+    handler.delete_dir_contents("dir")  # E: missing-argument
     assert_type(handler.get_type_name(), str)
     assert_type(handler.normalize_path("/data"), str)
     assert_type(handler.create_dir("dir", recursive=True), None)
