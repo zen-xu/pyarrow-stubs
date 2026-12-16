@@ -37,6 +37,7 @@ profile = "black"
 
 [dependency-groups]
 dev = [
+  "cffi",
   "fsspec",
   "ipython",
   "numpy",

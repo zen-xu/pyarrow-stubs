@@ -1727,6 +1727,7 @@ class _PandasConvertible(_Weakrefable, Generic[_ConvertAs]):
         """
 
 _AsPyType = TypeVar("_AsPyType")
+_AsPyKey = TypeVar("_AsPyKey")
 _CastAs = TypeVar("_CastAs", bound=DataType)
 _Scalar_co = TypeVar("_Scalar_co", bound=Scalar, covariant=True)
 _ScalarT = TypeVar("_ScalarT", bound=Scalar)
@@ -2276,11 +2277,57 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         -------
         array : numpy.ndarray
         """
+    @overload
+    def to_pylist(
+        self: Array[scalar.StructScalar],
+        *,
+        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
+    ) -> list[dict[str, object] | None]: ...
+    @overload
     def to_pylist(
         self: Array[Scalar[_BasicDataType[_AsPyType]]],
         *,
         maps_as_pydicts: Literal["lossy", "strict"] | None = None,
-    ) -> list[_AsPyType | None]:
+    ) -> list[_AsPyType | None]: ...
+    @overload
+    def to_pylist(
+        self: Array[
+            Scalar[
+                types.DictionaryType[Any, _BasicDataType[_AsPyType], Any]
+                | types.RunEndEncodedType[Any, _BasicDataType[_AsPyType]]
+            ]
+        ],
+        *,
+        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
+    ) -> list[_AsPyType | None]: ...
+    @overload
+    def to_pylist(
+        self: Array[
+            Scalar[
+                types.ListType[_BasicDataType[_AsPyType]]
+                | types.LargeListType[_BasicDataType[_AsPyType]]
+                | types.ListViewType[_BasicDataType[_AsPyType]]
+                | types.LargeListViewType[_BasicDataType[_AsPyType]]
+                | types.FixedSizeListType[_BasicDataType[_AsPyType], Any]
+            ]
+        ],
+        *,
+        maps_as_pydicts: Literal["lossy", "strict"] | None = None,
+    ) -> list[list[_AsPyType | None] | None]: ...
+    @overload
+    def to_pylist(
+        self: Array[Scalar[MapType[_BasicDataType[_AsPyKey], _BasicDataType[_AsPyType], Any]]],
+        *,
+        maps_as_pydicts: None = None,
+    ) -> list[list[tuple[_AsPyKey, _AsPyType | None]] | None]: ...
+    @overload
+    def to_pylist(
+        self: Array[Scalar[MapType[_BasicDataType[_AsPyKey], _BasicDataType[_AsPyType], Any]]],
+        *,
+        maps_as_pydicts: Literal["lossy", "strict"],
+    ) -> list[dict[_AsPyKey, _AsPyType | None] | None]: ...
+    @overload
+    def to_pylist(self, *, maps_as_pydicts: Literal["lossy", "strict"] | None = None) -> list[Any]:
         """
         Convert to a list of native Python objects.
 

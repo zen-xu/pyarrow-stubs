@@ -58,6 +58,7 @@ from .types import DataType, _BasicDataType, _DataTypeT
 
 Field: TypeAlias = _Field[DataType]
 _AsPyType = TypeVar("_AsPyType")
+_AsPyKey = TypeVar("_AsPyKey")
 _ScalarT = TypeVar("_ScalarT", bound=Scalar)
 _Scalar_co = TypeVar("_Scalar_co", bound=Scalar, covariant=True)
 
@@ -1443,7 +1444,24 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         *,
         maps_as_pydicts: Literal["lossy", "strict"] | None = None,
     ) -> list[list[_AsPyType | None] | None]: ...
-    def to_pylist(self, *, maps_as_pydicts=None):
+    @overload
+    def to_pylist(
+        self: ChunkedArray[
+            Scalar[types.MapType[_BasicDataType[_AsPyKey], _BasicDataType[_AsPyType], Any]]
+        ],
+        *,
+        maps_as_pydicts: None = None,
+    ) -> list[list[tuple[_AsPyKey, _AsPyType | None]] | None]: ...
+    @overload
+    def to_pylist(
+        self: ChunkedArray[
+            Scalar[types.MapType[_BasicDataType[_AsPyKey], _BasicDataType[_AsPyType], Any]]
+        ],
+        *,
+        maps_as_pydicts: Literal["lossy", "strict"],
+    ) -> list[dict[_AsPyKey, _AsPyType | None] | None]: ...
+    @overload
+    def to_pylist(self, *, maps_as_pydicts: Literal["lossy", "strict"] | None = None) -> list[Any]:
         """
         Convert to a list of native Python objects.
 

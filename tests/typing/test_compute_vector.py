@@ -112,6 +112,9 @@ def test_associative_selections_and_sorting():
     assert_type(pc.index_in(words, value_set=pa.array(["a", "b"])), pa.Int32Array)
     assert_type(pc.index_in(words[0], value_set=chunks), pa.Int32Scalar)
     assert_type(pc.index_in(col, value_set=words), pc.Expression)
+    options = pc.SetLookupOptions(words)
+    pc.is_in(words, words, options=options)  # E: no-matching-overload
+    pc.index_in(words, words, options=options)  # E: no-matching-overload
     assert_type(pc.sort_indices(table, [("k", "descending")], null_placement=None), pa.UInt64Array)
     assert_type(pc.sort_indices(col, [("k", "ascending")]), pc.Expression)
     pc.rank(words, tiebreaker="average")  # E: invalid-argument-type
