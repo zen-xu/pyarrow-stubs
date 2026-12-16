@@ -119,6 +119,8 @@ def test_scanner_construction():
     ds.Scanner.from_dataset(data, ["id"])  # E: too-many-positional-arguments
     ds.Scanner.from_fragment(data)  # E: invalid-argument-type
     core.ScanNodeOptions(data, columns=["id"], filter=pred, require_sequenced_output=True)
+    core.ScanNodeOptions(data, implicit_ordering=True)
+    core.ScanNodeOptions(data, True)  # E: too-many-positional-arguments
     core.ScanNodeOptions(fragment)  # E: invalid-argument-type
 
 

@@ -5203,17 +5203,27 @@ def index_in(
     value_set: lib.Array | lib.ChunkedArray,
     *,
     skip_nulls: bool = False,
-    options: SetLookupOptions | None = None,
+    options: None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.Int32Scalar: ...
 @overload
 def index_in(
-    values: lib.Array | lib.ChunkedArray,
+    values: lib.ChunkedArray,
     /,
     value_set: lib.Array | lib.ChunkedArray,
     *,
     skip_nulls: bool = False,
-    options: SetLookupOptions | None = None,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.Int32Scalar]: ...
+@overload
+def index_in(
+    values: lib.Array,
+    /,
+    value_set: lib.Array | lib.ChunkedArray,
+    *,
+    skip_nulls: bool = False,
+    options: None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.Int32Array: ...
 @overload
@@ -5223,8 +5233,28 @@ def index_in(
     value_set: lib.Array | lib.ChunkedArray,
     *,
     skip_nulls: bool = False,
-    options: SetLookupOptions | None = None,
+    options: None = None,
     memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+@overload
+def index_in(
+    values: lib.Scalar, /, *, options: SetLookupOptions, memory_pool: lib.MemoryPool | None = None
+) -> lib.Int32Scalar: ...
+@overload
+def index_in(
+    values: lib.Array, /, *, options: SetLookupOptions, memory_pool: lib.MemoryPool | None = None
+) -> lib.Int32Array: ...
+@overload
+def index_in(
+    values: lib.ChunkedArray,
+    /,
+    *,
+    options: SetLookupOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.Int32Scalar]: ...
+@overload
+def index_in(
+    values: Expression, /, *, options: SetLookupOptions, memory_pool: lib.MemoryPool | None = None
 ) -> Expression: ...
 def index_in(*args, **kwargs):
     """
@@ -5259,17 +5289,27 @@ def is_in(
     value_set: lib.Array | lib.ChunkedArray,
     *,
     skip_nulls: bool = False,
-    options: SetLookupOptions | None = None,
+    options: None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.BooleanScalar: ...
 @overload
 def is_in(
-    values: lib.Array | lib.ChunkedArray,
+    values: lib.ChunkedArray,
     /,
     value_set: lib.Array | lib.ChunkedArray,
     *,
     skip_nulls: bool = False,
-    options: SetLookupOptions | None = None,
+    options: None = None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.BooleanScalar]: ...
+@overload
+def is_in(
+    values: lib.Array,
+    /,
+    value_set: lib.Array | lib.ChunkedArray,
+    *,
+    skip_nulls: bool = False,
+    options: None = None,
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.BooleanArray: ...
 @overload
@@ -5279,8 +5319,28 @@ def is_in(
     value_set: lib.Array | lib.ChunkedArray,
     *,
     skip_nulls: bool = False,
-    options: SetLookupOptions | None = None,
+    options: None = None,
     memory_pool: lib.MemoryPool | None = None,
+) -> Expression: ...
+@overload
+def is_in(
+    values: lib.Scalar, /, *, options: SetLookupOptions, memory_pool: lib.MemoryPool | None = None
+) -> lib.BooleanScalar: ...
+@overload
+def is_in(
+    values: lib.Array, /, *, options: SetLookupOptions, memory_pool: lib.MemoryPool | None = None
+) -> lib.BooleanArray: ...
+@overload
+def is_in(
+    values: lib.ChunkedArray,
+    /,
+    *,
+    options: SetLookupOptions,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.BooleanScalar]: ...
+@overload
+def is_in(
+    values: Expression, /, *, options: SetLookupOptions, memory_pool: lib.MemoryPool | None = None
 ) -> Expression: ...
 def is_in(*args, **kwargs):
     """

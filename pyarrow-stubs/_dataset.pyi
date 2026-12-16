@@ -2318,5 +2318,10 @@ class ScanNodeOptions(_ScanNodeOptions):
     """
 
     def __init__(
-        self, dataset: Dataset, require_sequenced_output: bool = False, **kwargs
+        self,
+        dataset: Dataset,
+        *,
+        require_sequenced_output: bool = False,
+        implicit_ordering: bool = False,
+        **kwargs,
     ) -> None: ...
