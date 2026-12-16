@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from datetime import timedelta
 
 import cffi
@@ -23,6 +24,21 @@ def test_runtime_and_build_info():
     assert isinstance(info, pa.RuntimeInfo)
     assert isinstance(info.simd_level, str)
     assert isinstance(info.detected_simd_level, str)
+
+
+def test_metadata_iterators_preserve_duplicate_keys():
+    metadata = pa.KeyValueMetadata([("a", "first"), (b"a", b"second"), ("b", b"last")])
+    keys = assert_type(metadata.keys(), Iterator[bytes])
+    values = assert_type(metadata.values(), Iterator[bytes])
+    items = assert_type(metadata.items(), Iterator[tuple[bytes, bytes]])
+    assert next(keys) == b"a"
+    assert list(keys) == [b"a", b"b"]
+    assert next(values) == b"first"
+    assert list(values) == [b"second", b"last"]
+    assert next(items) == (b"a", b"first")
+    assert list(items) == [(b"a", b"second"), (b"b", b"last")]
+    assert metadata.get_all("a") == [b"first", b"second"]
+    assert metadata.to_dict() == {b"a": b"first", b"b": b"last"}
 
 
 def test_c_schema_transfer_preserves_metadata():
