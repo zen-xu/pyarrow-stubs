@@ -36,7 +36,7 @@ def test_reductions():
     pc.count(xs, mode="valid")  # E: invalid-argument-type
     pc.all(xs)  # E: invalid-argument-type
     pc.sum(pa.array(["a"]))  # E: no-matching-overload
-    pc.quantile(xs, interpolation="invalid")  # E: invalid-argument-type
+    pc.quantile(xs, interpolation="invalid")  # E: no-matching-overload
 
 
 def test_arithmetic_and_broadcasting():

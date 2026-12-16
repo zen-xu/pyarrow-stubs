@@ -89,6 +89,8 @@ def test_key_value_metadata():
     assert_type(lib.ensure_metadata(None, allow_none=True), None)
     assert_type(lib.ensure_metadata(None, allow_none=bool(labels)), pa.KeyValueMetadata | None)
     metadata[1]  # E: invalid-argument-type
+    pa.KeyValueMetadata([("a", 1)])  # E: invalid-argument-type
+    metadata.items()[0]  # E: not-subscriptable
 
 
 def test_schema_extension_protocol():

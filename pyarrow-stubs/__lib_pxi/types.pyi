@@ -1515,6 +1515,10 @@ class KeyValueMetadata(_Metadata, Mapping[bytes, bytes]):
     def __contains__(self, __key: object) -> bool: ...
     def __getitem__(self, key: str | bytes, /) -> bytes: ...
     def __iter__(self) -> Iterator[bytes]: ...
+    # Arrow preserves duplicate keys and yields entries instead of Mapping views.
+    def keys(self) -> Iterator[bytes]: ...  # ty: ignore[incompatible-method-override]
+    def values(self) -> Iterator[bytes]: ...  # ty: ignore[incompatible-method-override]
+    def items(self) -> Iterator[tuple[bytes, bytes]]: ...  # ty: ignore[incompatible-method-override]
     def key(self, i: int) -> bytes: ...
     def value(self, i: int) -> bytes: ...
     def get_all(self, key: str | bytes) -> list[bytes]: ...
@@ -1525,7 +1529,10 @@ class KeyValueMetadata(_Metadata, Mapping[bytes, bytes]):
         """
 
 _MetadataInput: TypeAlias = (
-    Mapping[str, str | bytes] | Mapping[bytes, str | bytes] | Mapping[str | bytes, str | bytes]
+    Mapping[str, str | bytes]
+    | Mapping[bytes, str | bytes]
+    | Mapping[str | bytes, str | bytes]
+    | Iterable[tuple[str | bytes, str | bytes]]
 )
 
 @overload
