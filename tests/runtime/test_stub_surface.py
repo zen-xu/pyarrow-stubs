@@ -7,6 +7,7 @@ import keyword
 from collections import defaultdict
 from collections.abc import Iterator
 from importlib import import_module
+from importlib.machinery import EXTENSION_SUFFIXES
 from importlib.util import find_spec
 from pathlib import Path
 from pkgutil import iter_modules
@@ -294,6 +295,9 @@ def _public_modules(directory: Path, prefix: str) -> Iterator[str]:
     for info in iter_modules([str(directory)]):
         if info.name.startswith("_") or info.name in {"conftest", "tests", "vendored"}:
             continue
+        # Linux wheels bundle Arrow link libraries alongside Python extensions.
+        if info.name.startswith("libarrow") and (directory / f"{info.name}.so").is_file():
+            continue
         module = f"{prefix}.{info.name}"
         yield module
         if info.ispkg:
@@ -305,6 +309,23 @@ _STUB_PATHS = sorted(
     for p in STUBS.rglob("*.pyi")
     if p.name != "_stubs_typing.pyi" and p.parent.name != "__lib_pxi" and p.stat().st_size
 )
+
+
+def test_module_discovery_excludes_bundled_libraries(tmp_path: Path):
+    for name in (
+        "libarrow_python",
+        "libarrow_python_flight",
+        "libarrow_python_parquet_encryption",
+    ):
+        (tmp_path / f"{name}.so").touch()
+    (tmp_path / f"lib{EXTENSION_SUFFIXES[0]}").touch()
+    (tmp_path / f"gandiva{EXTENSION_SUFFIXES[-1]}").touch()
+    (tmp_path / "libarrow_helpers.py").touch()
+    assert set(_public_modules(tmp_path, "pyarrow")) == {
+        "pyarrow.gandiva",
+        "pyarrow.lib",
+        "pyarrow.libarrow_helpers",
+    }
 
 
 def test_runtime_modules():
