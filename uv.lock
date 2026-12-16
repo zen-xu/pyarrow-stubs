@@ -768,7 +768,6 @@ wheels = [
 
 [[package]]
 name = "pyarrow-stubs"
-version = "26.0.1b0"
 source = { editable = "." }
 dependencies = [
     { name = "pyarrow" },
