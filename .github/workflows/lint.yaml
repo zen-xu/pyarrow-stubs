@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: uncenter/setup-taplo@v1
+      - uses: uncenter/setup-taplo@v2
         with:
           version: "0.9.3"
       - run: taplo fmt --check
