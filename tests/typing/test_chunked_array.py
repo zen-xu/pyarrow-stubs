@@ -231,3 +231,12 @@ def test_chunked_array_conversions():
     arr.cast()  # E: no-matching-overload
     arr.cast(pa.int32(), options=options)  # E: no-matching-overload
     arr.dictionary_encode("drop")  # E: no-matching-overload
+
+
+def test_bare_chunked_array_defaults_to_scalar():
+    def identity(a: pa.ChunkedArray) -> pa.ChunkedArray:
+        return a
+
+    out = identity(pa.chunked_array([[1, 2]]))
+    assert_type(out, pa.ChunkedArray[pa.Scalar[pa.DataType]])
+    assert_type(out[0], pa.Scalar[pa.DataType])

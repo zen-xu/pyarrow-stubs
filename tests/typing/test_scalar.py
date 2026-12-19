@@ -312,3 +312,12 @@ def test_scalar_operators_and_protocols():
     assert_type(bytes(pa.scalar(b"abc")), bytes)
     assert_type(memoryview(pa.scalar(b"abc")), memoryview)
     assert_type(memoryview(pa.scalar("abc")), memoryview)
+
+
+def test_bare_scalar_defaults_to_data_type():
+    def identity(s: pa.Scalar) -> pa.Scalar:
+        return s
+
+    out = identity(pa.scalar(1))
+    assert_type(out, pa.Scalar[pa.DataType])
+    assert_type(out.type, pa.DataType)

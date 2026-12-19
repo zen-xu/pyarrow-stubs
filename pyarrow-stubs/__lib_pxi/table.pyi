@@ -14,7 +14,6 @@ from typing import (
     Self,
     Sequence,
     TypeAlias,
-    TypeVar,
     overload,
 )
 
@@ -45,7 +44,7 @@ from pyarrow.compute import ArrayOrChunkedArray, Expression
 from pyarrow.interchange.dataframe import _PyArrowDataFrame
 from pyarrow.lib import Device, MemoryManager, MemoryPool, MonthDayNano, Schema
 from pyarrow.lib import Field as _Field
-from typing_extensions import CapsuleType
+from typing_extensions import CapsuleType, TypeVar
 
 from . import array, scalar, types
 from .array import Array, StructArray, _CastAs, _PandasConvertible
@@ -60,7 +59,7 @@ Field: TypeAlias = _Field[DataType]
 _AsPyType = TypeVar("_AsPyType")
 _AsPyKey = TypeVar("_AsPyKey")
 _ScalarT = TypeVar("_ScalarT", bound=Scalar)
-_Scalar_co = TypeVar("_Scalar_co", bound=Scalar, covariant=True)
+_Scalar_co = TypeVar("_Scalar_co", bound=Scalar, covariant=True, default=Scalar)
 
 _Aggregation: TypeAlias = Literal[
     "all",

@@ -1729,7 +1729,7 @@ class _PandasConvertible(_Weakrefable, Generic[_ConvertAs]):
 _AsPyType = TypeVar("_AsPyType")
 _AsPyKey = TypeVar("_AsPyKey")
 _CastAs = TypeVar("_CastAs", bound=DataType)
-_Scalar_co = TypeVar("_Scalar_co", bound=Scalar, covariant=True)
+_Scalar_co = TypeVar("_Scalar_co", bound=Scalar, covariant=True, default=Scalar)
 _ScalarT = TypeVar("_ScalarT", bound=Scalar)
 
 class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):

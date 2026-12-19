@@ -197,3 +197,12 @@ def test_asarray_temporal_types():
     assert_type(
         lib.asarray([(1, 2, 3)], pa.month_day_nano_interval()), pa.MonthDayNanoIntervalArray
     )
+
+
+def test_bare_array_defaults_to_scalar():
+    def identity(a: pa.Array) -> pa.Array:
+        return a
+
+    out = identity(pa.array([pa.scalar(1)]))
+    assert_type(out, pa.Array[pa.Scalar[pa.DataType]])
+    assert_type(out[0], pa.Scalar[pa.DataType])
