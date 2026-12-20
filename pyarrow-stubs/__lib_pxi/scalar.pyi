@@ -32,7 +32,9 @@ from .types import (
 _AsPyType = TypeVar("_AsPyType")
 _AsPyTypeK = TypeVar("_AsPyTypeK")
 _AsPyTypeV = TypeVar("_AsPyTypeV")
-_DataType_co = TypeVar("_DataType_co", bound=types.DataType, covariant=True)
+_DataType_co = TypeVar(
+    "_DataType_co", bound=types.DataType, covariant=True, default=types.DataType
+)
 
 class Scalar(_Weakrefable, Generic[_DataType_co]):
     """
