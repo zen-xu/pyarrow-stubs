@@ -1,13 +1,10 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, assert_type
 
 import pyarrow as pa
 
-from typing_extensions import assert_type
-
 
 if TYPE_CHECKING:
-    import pyarrow.cuda as cuda
-    import pyarrow.ipc as ipc
+    from pyarrow import cuda, ipc
 
 
 def test_context():

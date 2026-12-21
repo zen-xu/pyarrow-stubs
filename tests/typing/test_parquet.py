@@ -3,17 +3,15 @@ import datetime as dt
 from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
-from typing import Literal
+from typing import Literal, assert_type
 
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.dataset as ds
-import pyarrow.fs as fs
 import pyarrow.parquet as pq
 import pyarrow.parquet.encryption as pe
 
-from pyarrow import _parquet, _parquet_encryption
-from typing_extensions import assert_type
+from pyarrow import _parquet, _parquet_encryption, fs
 
 
 def test_read_and_write_table():

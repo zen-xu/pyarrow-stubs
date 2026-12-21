@@ -2,17 +2,17 @@ from __future__ import annotations
 
 import asyncio
 
-from typing import TYPE_CHECKING, Iterable, Iterator
+from collections.abc import Iterable, Iterator
+from typing import TYPE_CHECKING, assert_type
 
 import pyarrow as pa
-
-from typing_extensions import assert_type
 
 
 if TYPE_CHECKING:
     import pyarrow._flight as native
     import pyarrow.flight as fl
-    import pyarrow.ipc as ipc
+
+    from pyarrow import ipc
 
 
 def test_action_messages():

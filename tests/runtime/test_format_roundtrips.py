@@ -1,17 +1,14 @@
 from collections.abc import Iterator
 from pathlib import Path
+from typing import assert_type
 
 import pyarrow as pa
-import pyarrow.csv as csv
-import pyarrow.feather as feather
-import pyarrow.ipc as ipc
 import pyarrow.json as paj
-import pyarrow.orc as orc
 import pyarrow.parquet as pq
 import pytest
 
+from pyarrow import csv, feather, ipc, orc
 from pyarrow._json import JSONStreamingReader
-from typing_extensions import assert_type
 
 
 @pytest.fixture

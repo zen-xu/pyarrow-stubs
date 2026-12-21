@@ -1,5 +1,6 @@
 # ruff: noqa: I001
-from typing import Literal, TypeAlias, TypeVar, overload, Any, Iterable, Sequence
+from typing import Literal, TypeAlias, TypeVar, overload, Any
+from collections.abc import Iterable, Sequence
 from collections.abc import Callable
 
 # Option classes

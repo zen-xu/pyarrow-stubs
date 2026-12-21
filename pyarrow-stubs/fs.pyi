@@ -1,7 +1,7 @@
 from _typeshed import StrPath
 from fsspec import AbstractFileSystem
 from pyarrow._azurefs import AzureFileSystem
-from pyarrow._fs import (  # noqa
+from pyarrow._fs import (
     FileInfo,
     FileSelector,
     FileSystem,
@@ -15,7 +15,7 @@ from pyarrow._fs import (  # noqa
 )
 from pyarrow._gcsfs import GcsFileSystem
 from pyarrow._hdfs import HadoopFileSystem
-from pyarrow._s3fs import (  # noqa
+from pyarrow._s3fs import (
     AwsDefaultS3RetryStrategy,
     AwsStandardS3RetryStrategy,
     S3FileSystem,

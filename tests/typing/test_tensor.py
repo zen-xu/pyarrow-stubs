@@ -1,10 +1,9 @@
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, assert_type
 
 import numpy as np
 import pyarrow as pa
 
 from scipy.sparse import coo_matrix, csc_matrix, csr_matrix
-from typing_extensions import assert_type
 
 
 if TYPE_CHECKING:

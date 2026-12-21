@@ -1,20 +1,19 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, assert_type
 
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.dataset as ds
-import pyarrow.fs as fs
 
-from pyarrow import lib
-from typing_extensions import assert_type
+from pyarrow import fs, lib
 
 
 if TYPE_CHECKING:
     import pyarrow._dataset as dataset
     import pyarrow._flight as flight
     import pyarrow.acero as ac
-    import pyarrow.benchmark as benchmark
+
+    from pyarrow import benchmark
 
 
 def test_cast_arguments():

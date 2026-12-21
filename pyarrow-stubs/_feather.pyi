@@ -1,4 +1,5 @@
-from typing import IO, Literal, Sequence
+from collections.abc import Sequence
+from typing import IO, Literal
 
 from _typeshed import StrPath
 

@@ -1,6 +1,6 @@
-import pyarrow as pa
+from typing import assert_type
 
-from typing_extensions import assert_type
+import pyarrow as pa
 
 
 def test_pool_statistics():

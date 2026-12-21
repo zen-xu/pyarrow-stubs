@@ -1,18 +1,19 @@
 import datetime as dt
 
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, assert_type
 
 import pyarrow as pa
 
-from typing_extensions import CapsuleType, assert_type
+from typing_extensions import CapsuleType
 
 
 if TYPE_CHECKING:
     import numpy as np
     import pandas as pd
     import pyarrow.compute as pc
-    import pyarrow.lib as lib
+
+    from pyarrow import lib
 
 
 def test_chunked_array():

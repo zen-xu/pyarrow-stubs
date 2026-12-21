@@ -1,7 +1,8 @@
 import enum
 
+from collections.abc import Iterable, Iterator, Mapping
 from io import IOBase
-from typing import Iterable, Iterator, Literal, Mapping, NamedTuple, Self
+from typing import Literal, NamedTuple, Self
 
 import pandas as pd
 
@@ -694,26 +695,26 @@ def read_record_batch(
 
 __all__ = [
     "Alignment",
-    "MetadataVersion",
-    "WriteStats",
-    "ReadStats",
     "IpcReadOptions",
     "IpcWriteOptions",
     "Message",
     "MessageReader",
-    "_CRecordBatchWriter",
-    "_RecordBatchStreamWriter",
-    "_ReadPandasMixin",
+    "MetadataVersion",
+    "ReadStats",
     "RecordBatchReader",
-    "_RecordBatchStreamReader",
-    "_RecordBatchFileWriter",
     "RecordBatchWithMetadata",
+    "WriteStats",
+    "_CRecordBatchWriter",
+    "_ReadPandasMixin",
     "_RecordBatchFileReader",
-    "get_tensor_size",
+    "_RecordBatchFileWriter",
+    "_RecordBatchStreamReader",
+    "_RecordBatchStreamWriter",
     "get_record_batch_size",
-    "write_tensor",
-    "read_tensor",
+    "get_tensor_size",
     "read_message",
-    "read_schema",
     "read_record_batch",
+    "read_schema",
+    "read_tensor",
+    "write_tensor",
 ]

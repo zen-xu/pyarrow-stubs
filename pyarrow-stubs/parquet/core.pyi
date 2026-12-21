@@ -1,5 +1,6 @@
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import IO, Any, Callable, Iterator, Literal, Mapping, Self, Sequence, TypeAlias
+from typing import IO, Any, Literal, Self, TypeAlias
 
 from pyarrow import _parquet
 from pyarrow._compute import Expression
@@ -37,6 +38,8 @@ __all__ = (
     "RowGroupMetaData",
     "SortingColumn",
     "Statistics",
+    "_filters_to_expression",
+    "filters_to_expression",
     "read_metadata",
     "read_pandas",
     "read_schema",
@@ -44,8 +47,6 @@ __all__ = (
     "write_metadata",
     "write_table",
     "write_to_dataset",
-    "_filters_to_expression",
-    "filters_to_expression",
 )
 
 _Filters: TypeAlias = Expression | Sequence[FilterTuple] | Sequence[Sequence[FilterTuple]]

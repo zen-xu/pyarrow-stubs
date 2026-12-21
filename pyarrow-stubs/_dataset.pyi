@@ -1,14 +1,11 @@
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from typing import (
     IO,
     Any,
-    Callable,
     Generic,
-    Iterable,
-    Iterator,
     Literal,
     NamedTuple,
     Self,
-    Sequence,
     TypeAlias,
     TypeVar,
     overload,

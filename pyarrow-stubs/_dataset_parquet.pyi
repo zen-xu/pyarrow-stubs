@@ -1,4 +1,5 @@
-from typing import Any, Iterable, TypedDict, overload
+from collections.abc import Iterable
+from typing import Any, TypedDict, overload
 
 from ._compute import Expression
 from ._dataset import (

@@ -1,8 +1,6 @@
 import enum
 
-from typing import Literal, TypedDict
-
-from typing_extensions import NotRequired, Required
+from typing import Literal, NotRequired, Required, TypedDict
 
 from ._fs import FileSystem
 from .lib import KeyValueMetadata

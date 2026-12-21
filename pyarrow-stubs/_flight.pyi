@@ -1,7 +1,8 @@
 import asyncio
 import enum
 
-from typing import Generator, Generic, Iterable, Iterator, NamedTuple, Self, TypeVar
+from collections.abc import Generator, Iterable, Iterator
+from typing import Generic, NamedTuple, Self, TypeVar
 
 from typing_extensions import deprecated
 
@@ -714,7 +715,7 @@ class FlightClient(_Weakrefable):
         """
     def list_flights(
         self, criteria: bytes | None = None, options: FlightCallOptions | None = None
-    ) -> Generator[FlightInfo, None, None]:
+    ) -> Generator[FlightInfo]:
         """List the flights available on a service."""
     def get_flight_info(
         self, descriptor: FlightDescriptor, options: FlightCallOptions | None = None

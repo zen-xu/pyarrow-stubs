@@ -1,9 +1,8 @@
-from typing import Literal
+from typing import Literal, assert_type
 
 import pyarrow as pa
-import pyarrow.lib as lib
 
-from typing_extensions import assert_type
+from pyarrow import lib
 
 
 def test_list_types_preserve_child():

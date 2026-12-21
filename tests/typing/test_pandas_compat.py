@@ -1,13 +1,12 @@
-from typing import Any
+from typing import Any, assert_type
 
 import numpy as np
 import pandas as pd
 import pyarrow as pa
-import pyarrow.lib as lib
 import pyarrow.pandas_compat as pc_compat
 
 from pandas.core.dtypes.base import ExtensionDtype
-from typing_extensions import assert_type
+from pyarrow import lib
 
 
 def test_pandas_compat_functions():

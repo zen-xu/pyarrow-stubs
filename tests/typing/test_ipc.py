@@ -1,13 +1,11 @@
 from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, assert_type
 
 import pyarrow as pa
-import pyarrow.ipc as ipc
-import pyarrow.lib as lib
 
-from typing_extensions import assert_type
+from pyarrow import ipc, lib
 
 
 if TYPE_CHECKING:

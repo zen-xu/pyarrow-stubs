@@ -1,9 +1,8 @@
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, assert_type
 
 import pyarrow as pa
 
 from pyarrow import lib
-from typing_extensions import assert_type
 
 
 if TYPE_CHECKING:

@@ -1,7 +1,7 @@
+from typing import assert_type
+
 import pyarrow as pa
 import pyarrow.compute as pc
-
-from typing_extensions import assert_type
 
 
 def test_cast_options():

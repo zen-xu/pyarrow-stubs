@@ -1,4 +1,5 @@
-from typing import Callable, Protocol
+from collections.abc import Callable
+from typing import Protocol
 
 from ._compute import Expression
 from .lib import Buffer, RecordBatchReader, Schema, Table, _Weakrefable

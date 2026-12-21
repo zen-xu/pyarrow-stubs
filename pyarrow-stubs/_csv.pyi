@@ -1,4 +1,5 @@
-from typing import IO, Any, Callable, Literal, Mapping, NamedTuple, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from typing import IO, Any, Literal, NamedTuple
 
 from _typeshed import StrPath
 

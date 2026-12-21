@@ -1,10 +1,9 @@
-from typing import Literal
+from typing import Literal, assert_type
 
 import pandas as pd
 import pyarrow as pa
-import pyarrow.lib as lib
 
-from typing_extensions import assert_type
+from pyarrow import lib
 
 
 def test_field_transformations():

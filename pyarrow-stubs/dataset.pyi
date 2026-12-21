@@ -1,4 +1,5 @@
-from typing import Callable, Iterable, Literal, Sequence, TypeAlias, overload
+from collections.abc import Callable, Iterable, Sequence
+from typing import Literal, TypeAlias, overload
 
 from _typeshed import StrPath
 from pyarrow._dataset import (

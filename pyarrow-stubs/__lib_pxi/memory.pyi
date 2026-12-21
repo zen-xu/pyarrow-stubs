@@ -157,18 +157,18 @@ def supported_memory_backends() -> list[str]:
     """
 
 __all__ = [
-    "MemoryPool",
     "LoggingMemoryPool",
+    "MemoryPool",
     "ProxyMemoryPool",
     "default_memory_pool",
-    "proxy_memory_pool",
-    "logging_memory_pool",
-    "system_memory_pool",
     "jemalloc_memory_pool",
-    "mimalloc_memory_pool",
-    "set_memory_pool",
-    "log_memory_allocations",
-    "total_allocated_bytes",
     "jemalloc_set_decay_ms",
+    "log_memory_allocations",
+    "logging_memory_pool",
+    "mimalloc_memory_pool",
+    "proxy_memory_pool",
+    "set_memory_pool",
     "supported_memory_backends",
+    "system_memory_pool",
+    "total_allocated_bytes",
 ]

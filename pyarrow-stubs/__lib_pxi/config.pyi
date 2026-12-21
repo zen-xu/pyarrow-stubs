@@ -35,10 +35,10 @@ def runtime_info() -> RuntimeInfo: ...
 def set_timezone_db_path(path: str) -> None: ...
 
 __all__ = [
-    "VersionInfo",
-    "CppBuildInfo",
     "BuildInfo",
+    "CppBuildInfo",
     "RuntimeInfo",
+    "VersionInfo",
     "build_info",
     "cpp_build_info",
     "cpp_version",

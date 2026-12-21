@@ -1,10 +1,8 @@
-from typing import Any, Literal
+from typing import Any, Literal, assert_type
 
 import pyarrow as pa
-import pyarrow.lib as lib
-import pyarrow.types as types
 
-from typing_extensions import assert_type
+from pyarrow import lib, types
 
 
 def test_is_null():

@@ -2,14 +2,15 @@ import datetime as dt
 import enum
 
 from abc import ABC, abstractmethod
-from typing import Mapping, TypeAlias, Union, overload
+from collections.abc import Mapping
+from typing import TypeAlias, overload
 
 from _typeshed import StrPath
 from fsspec import AbstractFileSystem
 
 from .lib import KeyValueMetadata, NativeFile, _Weakrefable
 
-SupportedFileSystem: TypeAlias = Union[AbstractFileSystem, FileSystem]
+SupportedFileSystem: TypeAlias = AbstractFileSystem | FileSystem
 
 class FileType(enum.IntFlag):
     NotFound = enum.auto()

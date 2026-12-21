@@ -1,24 +1,23 @@
 from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, assert_type
 
 import pyarrow as pa
 import pyarrow.dataset as ds
-import pyarrow.fs as fs
 
-from typing_extensions import assert_type
+from pyarrow import fs
 
 
 if TYPE_CHECKING:
     import pyarrow._dataset as core
     import pyarrow._dataset_parquet as parquet
     import pyarrow._dataset_parquet_encryption as encryption
-    import pyarrow.csv as csv
-    import pyarrow.ipc as ipc
     import pyarrow.json as paj
     import pyarrow.parquet as pq
     import pyarrow.parquet.encryption as pe
+
+    from pyarrow import csv, ipc
 
 
 def test_dataset_sources():

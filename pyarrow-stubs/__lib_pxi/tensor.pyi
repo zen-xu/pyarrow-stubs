@@ -699,9 +699,9 @@ class SparseCSFTensor(_Weakrefable):
     def non_zero_length(self) -> int: ...
 
 __all__ = [
-    "Tensor",
     "SparseCOOTensor",
-    "SparseCSRMatrix",
     "SparseCSCMatrix",
     "SparseCSFTensor",
+    "SparseCSRMatrix",
+    "Tensor",
 ]

@@ -1,4 +1,5 @@
-from typing import IO, Literal, Sequence
+from collections.abc import Sequence
+from typing import IO, Literal
 
 import pandas as pd
 
@@ -7,12 +8,12 @@ from pyarrow._feather import FeatherError
 from pyarrow.lib import Buffer, ChunkedArray, NativeFile, Schema, Table
 
 __all__ = [
-    "FeatherError",
     "FeatherDataset",
+    "FeatherError",
     "check_chunked_overflow",
-    "write_feather",
     "read_feather",
     "read_table",
+    "write_feather",
 ]
 
 class FeatherDataset:

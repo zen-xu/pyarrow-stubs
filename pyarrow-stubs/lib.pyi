@@ -1,7 +1,5 @@
-# ruff: noqa: F403
-from typing import Iterable
-
-from typing_extensions import Self
+from collections.abc import Iterable
+from typing import Self
 
 from .__lib_pxi.array import *
 from .__lib_pxi.benchmark import *

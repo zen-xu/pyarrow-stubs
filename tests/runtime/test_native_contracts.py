@@ -1,12 +1,12 @@
 from collections.abc import Iterator
 from datetime import timedelta
+from typing import assert_type
 
 import cffi
 import pyarrow as pa
 import pyarrow.parquet.encryption as pe
 
 from pyarrow.cffi import ffi
-from typing_extensions import assert_type
 
 
 def test_runtime_and_build_info():
