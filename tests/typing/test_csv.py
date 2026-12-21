@@ -1,13 +1,13 @@
+from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable, Literal
-
-from typing_extensions import assert_type
+from typing import TYPE_CHECKING, Literal, assert_type
 
 
 if TYPE_CHECKING:
     import pyarrow as pa
-    import pyarrow.csv as csv
+
+    from pyarrow import csv
 
 
 def test_read_options():

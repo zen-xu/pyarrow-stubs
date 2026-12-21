@@ -1,12 +1,11 @@
 import datetime as dt
 
-from typing import Literal
+from typing import Literal, assert_type
 
 import pyarrow as pa
 import pyarrow.compute as pc
 
 from pyarrow import lib
-from typing_extensions import assert_type
 
 
 def test_temporal_rounding_and_conversions():

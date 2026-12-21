@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any
+from typing import Any, assert_type
 
 import pandas as pd
 import pyarrow as pa
@@ -7,14 +7,13 @@ import pyarrow.acero as ac
 import pyarrow.compute as pc
 import pyarrow.dataset as ds
 import pyarrow.flight as fl
-import pyarrow.fs as fs
 import pyarrow.substrait as sub
 import pytest
 
+from pyarrow import fs
 from pyarrow.interchange import from_dataframe
 from pyarrow.interchange.column import ColumnBuffers, _PyArrowColumn
 from pyarrow.interchange.dataframe import _PyArrowDataFrame
-from typing_extensions import assert_type
 
 
 def test_hive_partition_pruning_and_projected_batches(tmp_path: Path):

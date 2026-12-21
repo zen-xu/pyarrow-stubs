@@ -1,10 +1,9 @@
-from typing import Any
+from typing import Any, assert_type
 
 import pyarrow as pa
 import pyarrow.compute as pc
 
 from pyarrow import lib
-from typing_extensions import assert_type
 
 
 def test_categorizations_and_multiplexing():

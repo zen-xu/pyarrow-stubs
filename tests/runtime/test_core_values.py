@@ -1,6 +1,6 @@
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, assert_type
 from uuid import UUID
 
 import numpy as np
@@ -8,7 +8,6 @@ import pyarrow as pa
 import pytest
 
 from pyarrow import lib
-from typing_extensions import assert_type
 
 
 @pytest.mark.parametrize(

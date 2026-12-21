@@ -1,13 +1,12 @@
 import datetime as dt
 
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, assert_type
 from uuid import UUID
 
 import pyarrow as pa
 
 from pyarrow import lib
-from typing_extensions import assert_type
 
 
 if TYPE_CHECKING:

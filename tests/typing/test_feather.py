@@ -1,16 +1,13 @@
 from io import BytesIO
 from pathlib import Path
-from typing import TYPE_CHECKING
-
-from typing_extensions import assert_type
+from typing import TYPE_CHECKING, assert_type
 
 
 if TYPE_CHECKING:
     import pandas as pd
     import pyarrow as pa
-    import pyarrow.feather as feather
 
-    from pyarrow import _feather
+    from pyarrow import _feather, feather
 
 
 def test_feather_dataset():

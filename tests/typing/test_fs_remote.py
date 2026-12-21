@@ -1,10 +1,10 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import assert_type
 
 import pyarrow as pa
-import pyarrow.fs as fs
 
-from typing_extensions import assert_type
+from pyarrow import fs
 
 
 def test_s3_runtime():
@@ -88,7 +88,7 @@ def test_google_cloud_storage():
     )
     assert_type(gcs.default_bucket_location, str)
     assert_type(gcs.project_id, str | None)
-    fs.GcsFileSystem(access_token="token", credential_token_expiration=datetime.now(timezone.utc))
+    fs.GcsFileSystem(access_token="token", credential_token_expiration=datetime.now(UTC))
     fs.GcsFileSystem(retry_time_limit=60)  # E: invalid-argument-type
     fs.GcsFileSystem(credential_token_expiration=60)  # E: invalid-argument-type
 

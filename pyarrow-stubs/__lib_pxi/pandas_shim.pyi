@@ -1,5 +1,6 @@
+from collections.abc import Iterable
 from types import ModuleType
-from typing import Any, Iterable, TypeGuard
+from typing import Any, TypeGuard
 
 import pandas as _pd
 

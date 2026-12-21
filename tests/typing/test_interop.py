@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, assert_type
 
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
-import pyarrow.jvm as jvm
 
-from pyarrow import _compute, pandas_compat
-from typing_extensions import assert_type
+from pyarrow import _compute, jvm, pandas_compat
 
 
 def test_jvm_conversions():

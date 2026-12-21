@@ -1,12 +1,9 @@
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import (
     IO,
     Any,
-    Iterable,
-    Iterator,
     Literal,
-    Mapping,
     NoReturn,
-    Sequence,
     TypeAlias,
     TypedDict,
 )

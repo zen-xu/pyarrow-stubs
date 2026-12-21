@@ -1,4 +1,5 @@
-from typing import Literal, Self, Sequence, TypeAlias
+from collections.abc import Sequence
+from typing import Literal, Self, TypeAlias
 
 from . import lib
 from ._dataset import ScanNodeOptions as ScanNodeOptions

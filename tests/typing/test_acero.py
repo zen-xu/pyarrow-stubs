@@ -1,9 +1,7 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, assert_type
 
 import pyarrow as pa
 import pyarrow.compute as pc
-
-from typing_extensions import assert_type
 
 
 if TYPE_CHECKING:

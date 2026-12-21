@@ -11,11 +11,11 @@ from pyarrow._substrait import (
 
 __all__ = [
     "BoundExpressions",
+    "SubstraitSchema",
+    "deserialize_expressions",
+    "deserialize_schema",
     "get_supported_functions",
     "run_query",
-    "deserialize_expressions",
     "serialize_expressions",
-    "deserialize_schema",
     "serialize_schema",
-    "SubstraitSchema",
 ]

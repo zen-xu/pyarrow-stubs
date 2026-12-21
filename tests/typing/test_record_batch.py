@@ -1,9 +1,9 @@
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, assert_type
 
 import pyarrow as pa
-import pyarrow.lib as lib
 
-from typing_extensions import CapsuleType, assert_type
+from pyarrow import lib
+from typing_extensions import CapsuleType
 
 
 if TYPE_CHECKING:

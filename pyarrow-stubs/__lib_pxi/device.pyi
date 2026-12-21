@@ -85,4 +85,4 @@ def default_cpu_memory_manager() -> MemoryManager:
     The returned singleton instance uses the default MemoryPool.
     """
 
-__all__ = ["DeviceAllocationType", "Device", "MemoryManager", "default_cpu_memory_manager"]
+__all__ = ["Device", "DeviceAllocationType", "MemoryManager", "default_cpu_memory_manager"]

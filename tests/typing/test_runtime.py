@@ -1,20 +1,19 @@
 import datetime as dt
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, assert_type
 
 import numpy as np
 import pandas as pd
 import pyarrow as pa
-import pyarrow.lib as lib
-import pyarrow.util as util
 
-from typing_extensions import assert_type
+from pyarrow import lib, util
 
 
 if TYPE_CHECKING:
     import cffi
-    import pyarrow.benchmark as benchmark
     import pyarrow.cffi as arrow_cffi
+
+    from pyarrow import benchmark
 
 
 def test_build_information():
@@ -59,7 +58,7 @@ def test_datetime_helpers():
     assert_type(pa.set_timezone_db_path("/tzdb"), None)
     assert_type(lib.string_to_tzinfo("UTC"), dt.tzinfo)
     assert_type(lib.string_to_tzinfo("UTC", prefer_zoneinfo=False), dt.tzinfo)
-    assert_type(lib.tzinfo_to_string(dt.timezone.utc), str)
+    assert_type(lib.tzinfo_to_string(dt.UTC), str)
     assert_type(lib.Type_DECIMAL32, int)
     assert_type(lib.Type_DECIMAL64, int)
     assert_type(lib.Type_INTERVAL_MONTHS, int)

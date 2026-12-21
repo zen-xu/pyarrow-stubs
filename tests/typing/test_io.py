@@ -2,12 +2,11 @@ import codecs
 
 from io import BytesIO
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, assert_type
 
 import pyarrow as pa
-import pyarrow.lib as lib
 
-from typing_extensions import assert_type
+from pyarrow import lib
 
 
 if TYPE_CHECKING:

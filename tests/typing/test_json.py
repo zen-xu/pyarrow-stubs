@@ -1,8 +1,6 @@
 from io import BytesIO
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
-
-from typing_extensions import assert_type
+from typing import TYPE_CHECKING, Literal, assert_type
 
 
 if TYPE_CHECKING:

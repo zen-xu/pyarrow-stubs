@@ -1,10 +1,8 @@
 from types import EllipsisType
-from typing import Literal
+from typing import Literal, assert_type
 
 import pyarrow as pa
 import pyarrow.compute as pc
-
-from typing_extensions import assert_type
 
 
 def test_expression_composition():

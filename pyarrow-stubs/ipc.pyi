@@ -1,10 +1,10 @@
+from collections.abc import Mapping
 from io import IOBase
-from typing import Mapping
 
 import pandas as pd
-import pyarrow.lib as lib
 
 from _typeshed import StrPath
+from pyarrow import lib
 from pyarrow._stubs_typing import SupportPyBuffer
 from pyarrow.lib import (
     Alignment,
@@ -104,24 +104,24 @@ __all__ = [
     "MessageReader",
     "MetadataVersion",
     "ReadStats",
+    "RecordBatchFileReader",
+    "RecordBatchFileWriter",
     "RecordBatchReader",
+    "RecordBatchStreamReader",
+    "RecordBatchStreamWriter",
     "WriteStats",
     "_ReadPandasMixin",
+    "deserialize_pandas",
     "get_record_batch_size",
     "get_tensor_size",
+    "new_file",
+    "new_stream",
+    "open_file",
+    "open_stream",
     "read_message",
     "read_record_batch",
     "read_schema",
     "read_tensor",
-    "write_tensor",
-    "RecordBatchStreamReader",
-    "RecordBatchStreamWriter",
-    "RecordBatchFileReader",
-    "RecordBatchFileWriter",
-    "new_stream",
-    "open_stream",
-    "new_file",
-    "open_file",
     "serialize_pandas",
-    "deserialize_pandas",
+    "write_tensor",
 ]

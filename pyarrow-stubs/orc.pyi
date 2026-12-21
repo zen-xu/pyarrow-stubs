@@ -1,4 +1,5 @@
-from typing import IO, Iterable, Literal, Self
+from collections.abc import Iterable
+from typing import IO, Literal, Self
 
 from _typeshed import StrPath
 

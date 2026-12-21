@@ -1,10 +1,10 @@
 from datetime import date
+from typing import assert_type
 
 import pyarrow as pa
 import pyarrow.compute as pc
 
 from pyarrow import lib
-from typing_extensions import assert_type
 
 
 def test_hyperbolic_functions():

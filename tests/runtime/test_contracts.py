@@ -1,14 +1,13 @@
 from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, assert_type
 
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.dataset as ds
-import pyarrow.fs as fs
 import pytest
 
-from typing_extensions import assert_type
+from pyarrow import fs
 
 
 if TYPE_CHECKING:

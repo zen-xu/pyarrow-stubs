@@ -14,9 +14,9 @@ from pyarrow._csv import (
 
 __all__ = [
     "ISO8601",
-    "ConvertOptions",
     "CSVStreamingReader",
     "CSVWriter",
+    "ConvertOptions",
     "InvalidRow",
     "ParseOptions",
     "ReadOptions",

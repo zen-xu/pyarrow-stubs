@@ -1,15 +1,12 @@
 from io import BytesIO
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
-
-from typing_extensions import assert_type
+from typing import TYPE_CHECKING, Literal, assert_type
 
 
 if TYPE_CHECKING:
     import pyarrow as pa
-    import pyarrow.orc as orc
 
-    from pyarrow import _orc, fs
+    from pyarrow import _orc, fs, orc
 
 
 _Codec = Literal["UNCOMPRESSED", "ZLIB", "SNAPPY", "LZ4", "ZSTD"]

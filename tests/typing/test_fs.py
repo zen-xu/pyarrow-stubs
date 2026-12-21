@@ -1,11 +1,10 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, assert_type
 
 import pyarrow as pa
-import pyarrow.fs as fs
 
-from typing_extensions import assert_type
+from pyarrow import fs
 
 
 if TYPE_CHECKING:
@@ -14,7 +13,7 @@ if TYPE_CHECKING:
 
 
 def test_file_info():
-    info = fs.FileInfo("dir/data.csv", fs.FileType.File, mtime=datetime.now(timezone.utc), size=42)
+    info = fs.FileInfo("dir/data.csv", fs.FileType.File, mtime=datetime.now(UTC), size=42)
     assert_type(info.type, fs.FileType)
     assert_type(info.is_file, bool)
     assert_type(info.path, str)

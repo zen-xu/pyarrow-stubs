@@ -1,4 +1,5 @@
-from typing import Any, Iterable, Self, Sequence
+from collections.abc import Iterable, Sequence
+from typing import Any, Self
 
 from pyarrow.interchange.column import _PyArrowColumn
 from pyarrow.lib import RecordBatch, Table

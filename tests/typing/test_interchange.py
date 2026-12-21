@@ -1,5 +1,5 @@
 from collections.abc import Iterable
-from typing import Any, Literal
+from typing import Any, Literal, assert_type
 
 import pyarrow as pa
 
@@ -27,7 +27,6 @@ from pyarrow.interchange.from_dataframe import (
     validity_buffer_from_mask,
     validity_buffer_nan_sentinel,
 )
-from typing_extensions import assert_type
 
 
 def test_interchange_dataframe_and_column():

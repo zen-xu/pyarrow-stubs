@@ -1,13 +1,11 @@
 # ruff: noqa: N802 -- Arrow Java method names
-from typing import Self
+from typing import Self, assert_type
 
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
-import pyarrow.jvm as jvm
 
-from pyarrow import _compute, pandas_compat
-from typing_extensions import assert_type
+from pyarrow import _compute, jvm, pandas_compat
 
 
 # Adapt real in-process memory to the Arrow Java interfaces without starting a JVM.

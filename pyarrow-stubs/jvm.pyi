@@ -4,7 +4,8 @@ Buffers share memory by address, so remote JVM bridges are not supported.
 """
 
 # ruff: noqa: N802 -- Arrow Java method names
-from typing import Iterable, Protocol
+from collections.abc import Iterable
+from typing import Protocol
 
 from .lib import Array, Buffer, Field, RecordBatch, Schema
 
