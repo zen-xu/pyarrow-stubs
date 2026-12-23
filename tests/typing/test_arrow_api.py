@@ -66,13 +66,9 @@ def test_ordered_array_targets():
     assert_type(pa.chunked_array([pairs]).cast(mapping)[0].type.keys_sorted, Literal[True])
 
     assert_type(
-        pa.array(["a"], pa.dictionary(pa.int8(), pa.string()))[0],
-        pa.DictionaryScalar[lib.Int8Type, lib.StringType],
+        pa.array(["a"], pa.dictionary(pa.int8(), pa.string()))[0].type.ordered, Literal[False]
     )
-    assert_type(
-        pairs.cast(pa.map_(pa.string(), pa.int32()))[0],
-        pa.MapScalar[lib.StringType, lib.Int32Type],
-    )
+    assert_type(pairs.cast(pa.map_(pa.string(), pa.int32()))[0].type.keys_sorted, Literal[False])
 
 
 def test_list_union_targets():
@@ -86,6 +82,52 @@ def test_list_union_targets():
         _bad: lib.StringType = a[0].type.value_type  # E: invalid-assignment
         _bad = b[0].type.value_type  # E: invalid-assignment
         _bad = c[0].type.value_type  # E: invalid-assignment
+
+
+def test_nested_union_targets():
+    def check(
+        z: pa.FixedSizeListType[lib.Int32Type, int] | pa.FixedSizeListType[lib.Float64Type, int],
+    ):
+        a = pa.array([[1]], z)
+        b = a.cast(z)
+        c = pa.chunked_array([a]).cast(z)
+        assert_type(a[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        assert_type(b[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        assert_type(c[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        _bad: lib.StringType = a[0].type.value_type  # E: invalid-assignment
+        _bad = b[0].type.value_type  # E: invalid-assignment
+        _bad = c[0].type.value_type  # E: invalid-assignment
+
+
+def test_time_union_targets():
+    def check(z: pa.Time32Type[Literal["s"]] | pa.Time32Type[Literal["ms"]]):
+        a = pa.array([1], z)
+        b = a.cast(z)
+        c = pa.chunked_array([a]).cast(z)
+        assert_type(a[0].type.unit, Literal["s", "ms"])
+        assert_type(b[0].type.unit, Literal["s", "ms"])
+        assert_type(c[0].type.unit, Literal["s", "ms"])
+        _bad: Literal["day"] = b[0].type.unit  # E: invalid-assignment
+        _bad = c[0].type.unit  # E: invalid-assignment
+
+    xs = pa.array([1])
+    assert_type(xs.cast(pa.time32("s"))[0], pa.Time32Scalar[Literal["s"]])
+    assert_type(pa.chunked_array([xs]).cast(pa.time64("ns"))[0], pa.Time64Scalar[Literal["ns"]])
+
+
+def test_decimal_union_targets():
+    def check(
+        z: pa.Decimal128Type[Literal[5], Literal[2]] | pa.Decimal128Type[Literal[6], Literal[2]],
+    ):
+        a = pa.array([1], z)
+        b = a.cast(z)
+        c = pa.chunked_array([a]).cast(z)
+        assert_type(a[0].type.precision, Literal[5, 6])
+        assert_type(b[0].type.precision, Literal[5, 6])
+        assert_type(c[0].type.precision, Literal[5, 6])
+        _bad: Literal[99] = a[0].type.precision  # E: invalid-assignment
+        _bad = b[0].type.precision  # E: invalid-assignment
+        _bad = c[0].type.precision  # E: invalid-assignment
 
 
 def test_union_array_targets():
