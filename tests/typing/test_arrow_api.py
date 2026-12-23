@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 import pyarrow as pa
@@ -110,9 +110,25 @@ def test_time_union_targets():
         _bad: Literal["day"] = b[0].type.unit  # E: invalid-assignment
         _bad = c[0].type.unit  # E: invalid-assignment
 
-    xs = pa.array([1])
-    assert_type(xs.cast(pa.time32("s"))[0], pa.Time32Scalar[Literal["s"]])
-    assert_type(pa.chunked_array([xs]).cast(pa.time64("ns"))[0], pa.Time64Scalar[Literal["ns"]])
+
+def test_unspecified_target_parameters():
+    def check(
+        short: pa.Time32Type,
+        long: pa.Time64Type,
+        duration: pa.DurationType[Any],
+        binary: pa.FixedSizeBinaryType[Any],
+    ):
+        xs = pa.array([1])
+        chunks = pa.chunked_array([xs])
+        _bad: lib.StringType = xs.cast(short)[0].type  # E: invalid-assignment
+        _bad = chunks.cast(short)[0].type  # E: invalid-assignment
+        _bad = xs.cast(long)[0].type  # E: invalid-assignment
+        _bad = chunks.cast(long)[0].type  # E: invalid-assignment
+        _bad = xs.cast(duration)[0].type  # E: invalid-assignment
+        _bad = chunks.cast(duration)[0].type  # E: invalid-assignment
+        _bad = pa.array([], binary)[0].type  # E: invalid-assignment
+        _bad = xs.cast(binary)[0].type  # E: invalid-assignment
+        _bad = chunks.cast(binary)[0].type  # E: invalid-assignment
 
 
 def test_decimal_union_targets():

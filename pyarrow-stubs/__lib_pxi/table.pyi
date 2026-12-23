@@ -566,62 +566,6 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Time32Type[Literal["s"]],
-        safe: bool | None = None,
-        options: None = None,
-    ) -> ChunkedArray[scalar.Time32Scalar[Literal["s"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.Time32Type[Literal["ms"]],
-        safe: bool | None = None,
-        options: None = None,
-    ) -> ChunkedArray[scalar.Time32Scalar[Literal["ms"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.Time64Type[Literal["us"]],
-        safe: bool | None = None,
-        options: None = None,
-    ) -> ChunkedArray[scalar.Time64Scalar[Literal["us"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.Time64Type[Literal["ns"]],
-        safe: bool | None = None,
-        options: None = None,
-    ) -> ChunkedArray[scalar.Time64Scalar[Literal["ns"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.DurationType[Literal["s"]],
-        safe: bool | None = None,
-        options: None = None,
-    ) -> ChunkedArray[scalar.DurationScalar[Literal["s"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.DurationType[Literal["ms"]],
-        safe: bool | None = None,
-        options: None = None,
-    ) -> ChunkedArray[scalar.DurationScalar[Literal["ms"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.DurationType[Literal["us"]],
-        safe: bool | None = None,
-        options: None = None,
-    ) -> ChunkedArray[scalar.DurationScalar[Literal["us"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.DurationType[Literal["ns"]],
-        safe: bool | None = None,
-        options: None = None,
-    ) -> ChunkedArray[scalar.DurationScalar[Literal["ns"]]]: ...
-    @overload
-    def cast(
-        self,
         target_type: types.MonthDayNanoIntervalType,
         safe: bool | None = None,
         options: None = None,
@@ -633,13 +577,6 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         safe: bool | None = None,
         options: None = None,
     ) -> ChunkedArray[scalar.TimestampScalar[types._Unit, types._Tz]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.FixedSizeBinaryType[bytes],
-        safe: bool | None = None,
-        options: None = None,
-    ) -> ChunkedArray[scalar.FixedSizeBinaryScalar]: ...
     @overload
     def cast(
         self, target_type: types.StructType, safe: bool | None = None, options: None = None

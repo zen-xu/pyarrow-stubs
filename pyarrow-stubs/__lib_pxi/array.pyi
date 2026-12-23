@@ -558,16 +558,6 @@ def array(
 @overload
 def array(
     obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
-    type: types.FixedSizeBinaryType[bytes],
-    mask: Mask | None = None,
-    size: int | None = None,
-    from_pandas: bool | None = None,
-    safe: bool = True,
-    memory_pool: MemoryPool | None = None,
-) -> Array[scalar.FixedSizeBinaryScalar]: ...
-@overload
-def array(
-    obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
     type: types.StructType,
     mask: Mask | None = None,
     size: int | None = None,
@@ -1998,70 +1988,6 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Time32Type[Literal["s"]],
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.Time32Scalar[Literal["s"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.Time32Type[Literal["ms"]],
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.Time32Scalar[Literal["ms"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.Time64Type[Literal["us"]],
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.Time64Scalar[Literal["us"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.Time64Type[Literal["ns"]],
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.Time64Scalar[Literal["ns"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.DurationType[Literal["s"]],
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.DurationScalar[Literal["s"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.DurationType[Literal["ms"]],
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.DurationScalar[Literal["ms"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.DurationType[Literal["us"]],
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.DurationScalar[Literal["us"]]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.DurationType[Literal["ns"]],
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.DurationScalar[Literal["ns"]]]: ...
-    @overload
-    def cast(
-        self,
         target_type: types.MonthDayNanoIntervalType,
         safe: bool | None = None,
         options: None = None,
@@ -2075,14 +2001,6 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         options: None = None,
         memory_pool: MemoryPool | None = None,
     ) -> Array[scalar.TimestampScalar[types._Unit, types._Tz]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.FixedSizeBinaryType[bytes],
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.FixedSizeBinaryScalar]: ...
     @overload
     def cast(
         self,
