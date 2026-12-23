@@ -608,16 +608,6 @@ def array(
 @overload
 def array(
     obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
-    type: types.ListType[_DataTypeT],
-    mask: Mask | None = None,
-    size: int | None = None,
-    from_pandas: bool | None = None,
-    safe: bool = True,
-    memory_pool: MemoryPool | None = None,
-) -> Array[scalar.ListScalar[_DataTypeT]]: ...
-@overload
-def array(
-    obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
     type: types.FixedSizeListType[_DataTypeT, types._Size],
     mask: Mask | None = None,
     size: int | None = None,
@@ -668,7 +658,7 @@ def array(
 @overload
 def array(
     obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
-    type: types.MapType[_MapKeyT, _MapItemT, types._Ordered],
+    type: types.MapType[_MapKeyT, _MapItemT],
     mask: Mask | None = None,
     size: int | None = None,
     from_pandas: bool | None = None,
@@ -678,7 +668,7 @@ def array(
 @overload
 def array(
     obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
-    type: types.DictionaryType[types._IndexT, types._BasicValueT, types._Ordered],
+    type: types.DictionaryType[types._IndexT, types._BasicValueT],
     mask: Mask | None = None,
     size: int | None = None,
     from_pandas: bool | None = None,
@@ -695,16 +685,6 @@ def array(
     safe: bool = True,
     memory_pool: MemoryPool | None = None,
 ) -> Array[scalar.RunEndEncodedScalar[types._RunEndType, types._BasicValueT]]: ...
-@overload
-def array(
-    obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
-    type: types.UnionType,
-    mask: Mask | None = None,
-    size: int | None = None,
-    from_pandas: bool | None = None,
-    safe: bool = True,
-    memory_pool: MemoryPool | None = None,
-) -> Array[scalar.UnionScalar]: ...
 @overload
 def array(
     obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
@@ -2208,14 +2188,6 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.ListType[_DataTypeT],
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.ListScalar[_DataTypeT]]: ...
-    @overload
-    def cast(
-        self,
         target_type: types.FixedSizeListType[_DataTypeT, types._Size],
         safe: bool | None = None,
         options: None = None,
@@ -2256,7 +2228,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.MapType[_MapKeyT, _MapItemT, types._Ordered],
+        target_type: types.MapType[_MapKeyT, _MapItemT],
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -2264,7 +2236,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.DictionaryType[types._IndexT, types._BasicValueT, types._Ordered],
+        target_type: types.DictionaryType[types._IndexT, types._BasicValueT],
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -2277,14 +2249,6 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         options: None = None,
         memory_pool: MemoryPool | None = None,
     ) -> Array[scalar.RunEndEncodedScalar[types._RunEndType, types._BasicValueT]]: ...
-    @overload
-    def cast(
-        self,
-        target_type: types.UnionType,
-        safe: bool | None = None,
-        options: None = None,
-        memory_pool: MemoryPool | None = None,
-    ) -> Array[scalar.UnionScalar]: ...
     @overload
     def cast(
         self,

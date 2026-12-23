@@ -636,13 +636,6 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.ListType[_DataTypeT],
-        safe: bool | None = None,
-        options: None = None,
-    ) -> ChunkedArray[scalar.ListScalar[_DataTypeT]]: ...
-    @overload
-    def cast(
-        self,
         target_type: types.FixedSizeListType[_DataTypeT, types._Size],
         safe: bool | None = None,
         options: None = None,
@@ -675,14 +668,14 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.MapType[array._MapKeyT, array._MapItemT, types._Ordered],
+        target_type: types.MapType[array._MapKeyT, array._MapItemT],
         safe: bool | None = None,
         options: None = None,
     ) -> ChunkedArray[scalar.MapScalar[array._MapKeyT, array._MapItemT]]: ...
     @overload
     def cast(
         self,
-        target_type: types.DictionaryType[types._IndexT, types._BasicValueT, types._Ordered],
+        target_type: types.DictionaryType[types._IndexT, types._BasicValueT],
         safe: bool | None = None,
         options: None = None,
     ) -> ChunkedArray[scalar.DictionaryScalar[types._IndexT, types._BasicValueT]]: ...
@@ -693,10 +686,6 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         safe: bool | None = None,
         options: None = None,
     ) -> ChunkedArray[scalar.RunEndEncodedScalar[types._RunEndType, types._BasicValueT]]: ...
-    @overload
-    def cast(
-        self, target_type: types.UnionType, safe: bool | None = None, options: None = None
-    ) -> ChunkedArray[scalar.UnionScalar]: ...
     @overload
     def cast(
         self, target_type: types.Bool8Type, safe: bool | None = None, options: None = None

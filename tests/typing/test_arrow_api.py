@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 import pyarrow as pa
@@ -47,9 +47,56 @@ def test_cast_scalar_types():
     assert_type(doubles, pa.ChunkedArray[pa.DoubleScalar])
     assert_type(doubles.cast(target_type=pa.float64())[0], pa.DoubleScalar)
     lists = pa.array([[1]])
-    assert_type(lists.cast(pa.list_(pa.int32()))[0], pa.ListScalar[lib.Int32Type])
+    assert_type(lists.cast(pa.list_(pa.int32()))[0].type.value_type, lib.Int32Type)
     nested = pa.chunked_array([lists]).cast(pa.list_(pa.int32()))
-    assert_type(next(nested.iterchunks()), pa.ListArray[pa.ListScalar[lib.Int32Type]])
+    assert_type(next(nested.iterchunks())[0].type.value_type, lib.Int32Type)
+
+
+def test_ordered_array_targets():
+    dictionary = pa.dictionary(pa.int8(), pa.string(), ordered=True)
+    labels = pa.array(["a"], dictionary)
+    assert_type(labels[0].type.ordered, Literal[True])
+    assert_type(labels.cast(dictionary)[0].type.ordered, Literal[True])
+    assert_type(pa.chunked_array([labels]).cast(dictionary)[0].type.ordered, Literal[True])
+
+    mapping = pa.map_(pa.string(), pa.int32(), keys_sorted=True)
+    pairs = pa.array([[("a", 1)]], mapping)
+    assert_type(pairs[0].type.keys_sorted, Literal[True])
+    assert_type(pairs.cast(mapping)[0].type.keys_sorted, Literal[True])
+    assert_type(pa.chunked_array([pairs]).cast(mapping)[0].type.keys_sorted, Literal[True])
+
+    assert_type(
+        pa.array(["a"], pa.dictionary(pa.int8(), pa.string()))[0],
+        pa.DictionaryScalar[lib.Int8Type, lib.StringType],
+    )
+    assert_type(
+        pairs.cast(pa.map_(pa.string(), pa.int32()))[0],
+        pa.MapScalar[lib.StringType, lib.Int32Type],
+    )
+
+
+def test_list_union_targets():
+    def check(z: pa.ListType[lib.Int32Type] | pa.ListType[lib.Float64Type]):
+        a = pa.array([[1]], z)
+        b = a.cast(z)
+        c = pa.chunked_array([a]).cast(z)
+        assert_type(a[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        assert_type(b[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        assert_type(c[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        _bad: lib.StringType = a[0].type.value_type  # E: invalid-assignment
+        _bad = b[0].type.value_type  # E: invalid-assignment
+        _bad = c[0].type.value_type  # E: invalid-assignment
+
+
+def test_union_array_targets():
+    def check(x: pa.Array, dense: pa.DenseUnionType, sparse: pa.SparseUnionType):
+        chunks = pa.chunked_array([x])
+        assert_type(pa.array([], dense)[0].type, pa.DenseUnionType)
+        assert_type(x.cast(dense)[0].type, pa.DenseUnionType)
+        assert_type(chunks.cast(dense)[0].type, pa.DenseUnionType)
+        assert_type(pa.array([], sparse)[0].type, pa.SparseUnionType)
+        assert_type(x.cast(sparse)[0].type, pa.SparseUnionType)
+        assert_type(chunks.cast(sparse)[0].type, pa.SparseUnionType)
 
 
 def test_cast_fallbacks():
