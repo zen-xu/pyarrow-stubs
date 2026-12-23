@@ -6548,6 +6548,8 @@ Examples
 ]
 """
 
+_UnchunkedCondition: TypeAlias = lib.BooleanArray | lib.BooleanScalar | bool
+
 @overload
 def if_else(
     cond: Expression,
@@ -6559,13 +6561,76 @@ def if_else(
 ) -> Expression: ...
 @overload
 def if_else(
-    cond: BooleanArray | lib.BooleanScalar | bool,
+    cond: lib.ChunkedArray[lib.BooleanScalar],
+    left: ScalarOrArray[_ScalarT],
+    right: ScalarOrArray[_ScalarT],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[_ScalarT]: ...
+@overload
+def if_else(
+    cond: _UnchunkedCondition,
     left: _ArrayT,
     right: _ArrayT,
     /,
     *,
     memory_pool: lib.MemoryPool | None = None,
 ) -> _ArrayT: ...
+@overload
+def if_else(
+    cond: _UnchunkedCondition,
+    left: lib.Int64Array,
+    right: lib.Int64Scalar,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int64Array: ...
+@overload
+def if_else(
+    cond: _UnchunkedCondition,
+    left: lib.Int64Scalar,
+    right: lib.Int64Array,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int64Array: ...
+@overload
+def if_else(
+    cond: _UnchunkedCondition,
+    left: lib.Array[_ScalarT],
+    right: _ScalarT,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[_ScalarT]: ...
+@overload
+def if_else(
+    cond: _UnchunkedCondition,
+    left: _ScalarT,
+    right: lib.Array[_ScalarT],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[_ScalarT]: ...
+@overload
+def if_else(
+    cond: _UnchunkedCondition,
+    left: lib.ChunkedArray[_ScalarT],
+    right: _ScalarT,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[_ScalarT]: ...
+@overload
+def if_else(
+    cond: _UnchunkedCondition,
+    left: _ScalarT,
+    right: lib.ChunkedArray[_ScalarT],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[_ScalarT]: ...
 @overload
 def if_else(
     cond: BooleanArray | lib.BooleanScalar | bool,
