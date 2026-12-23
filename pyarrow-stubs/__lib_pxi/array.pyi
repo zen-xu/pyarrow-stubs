@@ -558,6 +558,56 @@ def array(
 @overload
 def array(
     obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
+    type: types.StructType,
+    mask: Mask | None = None,
+    size: int | None = None,
+    from_pandas: bool | None = None,
+    safe: bool = True,
+    memory_pool: MemoryPool | None = None,
+) -> Array[scalar.StructScalar]: ...
+@overload
+def array(
+    obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
+    type: types.Bool8Type,
+    mask: Mask | None = None,
+    size: int | None = None,
+    from_pandas: bool | None = None,
+    safe: bool = True,
+    memory_pool: MemoryPool | None = None,
+) -> Array[scalar.Bool8Scalar]: ...
+@overload
+def array(
+    obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
+    type: types.UuidType,
+    mask: Mask | None = None,
+    size: int | None = None,
+    from_pandas: bool | None = None,
+    safe: bool = True,
+    memory_pool: MemoryPool | None = None,
+) -> Array[scalar.UuidScalar]: ...
+@overload
+def array(
+    obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
+    type: types.JsonType,
+    mask: Mask | None = None,
+    size: int | None = None,
+    from_pandas: bool | None = None,
+    safe: bool = True,
+    memory_pool: MemoryPool | None = None,
+) -> Array[scalar.JsonScalar]: ...
+@overload
+def array(
+    obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
+    type: types.OpaqueType,
+    mask: Mask | None = None,
+    size: int | None = None,
+    from_pandas: bool | None = None,
+    safe: bool = True,
+    memory_pool: MemoryPool | None = None,
+) -> Array[scalar.OpaqueScalar]: ...
+@overload
+def array(
+    obj: Iterable[Any] | SupportArrowArray | SupportArrowDeviceArray,
     type: _DataTypeT,
     mask: Mask | None = None,
     size: int | None = None,
@@ -1767,6 +1817,230 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         +null
         +"two-and-a-half"
         """
+    @overload
+    def cast(
+        self,
+        target_type: types.NullType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.NullScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.BoolType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.BooleanScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Int8Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.Int8Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Int16Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.Int16Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Int32Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.Int32Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Int64Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.Int64Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.UInt8Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.UInt8Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.UInt16Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.UInt16Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Uint32Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.UInt32Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.UInt64Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.UInt64Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Float16Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.HalfFloatScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Float32Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.FloatScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Float64Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.DoubleScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.StringType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.StringScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.BinaryType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.BinaryScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.LargeStringType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.LargeStringScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.LargeBinaryType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.LargeBinaryScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.BinaryViewType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.BinaryViewScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.StringViewType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.StringViewScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Date32Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.Date32Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Date64Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.Date64Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.MonthDayNanoIntervalType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.MonthDayNanoIntervalScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.TimestampType[types._Unit, types._Tz],
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.TimestampScalar[types._Unit, types._Tz]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.StructType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.StructScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Bool8Type,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.Bool8Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.UuidType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.UuidScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.JsonType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.JsonScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.OpaqueType,
+        safe: bool | None = None,
+        options: None = None,
+        memory_pool: MemoryPool | None = None,
+    ) -> Array[scalar.OpaqueScalar]: ...
     @overload
     def cast(
         self,

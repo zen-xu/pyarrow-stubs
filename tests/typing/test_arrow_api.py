@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 import pyarrow as pa
@@ -22,11 +22,150 @@ def test_cast_arguments():
     options = pc.CastOptions(pa.int32())
     assert_type(xs.cast(options=options), pa.Array)
     assert_type(xs.cast(None, None, options), pa.Array)
-    assert_type(xs.cast(pa.int32(), None), pa.Array[pa.Scalar[lib.Int32Type]])
+    assert_type(xs.cast(pa.int32(), None), pa.Array[pa.Int32Scalar])
+    assert_type(xs.cast("int32"), pa.Array)
+    assert_type(xs.cast(pa.int32(), False, None, pa.default_memory_pool())[0], pa.Int32Scalar)
+    xs.cast(safe=True, options=options)  # E: invalid-argument-type
     assert_type(pc.field("x").cast(None, None, options), pc.Expression)
     assert_type(pc.field("x").cast(options=options), pc.Expression)
     xs.cast(pa.string(), options=options)  # E: no-matching-overload
     pc.field("x").cast(pa.int32(), options=options)  # E: no-matching-overload
+
+
+def test_cast_scalar_types():
+    storage = pa.array([b"\x00" * 16], pa.binary(16))
+    assert_type(storage.cast(pa.uuid()), pa.Array[pa.UuidScalar])
+    uuids = storage.cast(target_type=pa.uuid(), memory_pool=pa.default_memory_pool())
+    assert_type(uuids[0], pa.UuidScalar)
+    chunks = pa.chunked_array([storage]).cast(pa.uuid())
+    assert_type(chunks, pa.ChunkedArray[pa.UuidScalar])
+    u: pa.ChunkedArray[pa.UuidScalar] = pa.chunked_array([storage]).cast(pa.uuid())
+    assert_type(u[0], pa.UuidScalar)
+    assert_type(next(chunks.iterchunks()), pa.UuidArray)
+    assert_type(pa.array([1.0]).cast(pa.float64()), pa.Array[pa.DoubleScalar])
+    doubles = pa.chunked_array([[1.0]], pa.float64())
+    assert_type(doubles, pa.ChunkedArray[pa.DoubleScalar])
+    assert_type(doubles.cast(target_type=pa.float64())[0], pa.DoubleScalar)
+    lists = pa.array([[1]])
+    assert_type(lists.cast(pa.list_(pa.int32()))[0].type.value_type, lib.Int32Type)
+    nested = pa.chunked_array([lists]).cast(pa.list_(pa.int32()))
+    assert_type(next(nested.iterchunks())[0].type.value_type, lib.Int32Type)
+
+
+def test_ordered_array_targets():
+    dictionary = pa.dictionary(pa.int8(), pa.string(), ordered=True)
+    labels = pa.array(["a"], dictionary)
+    assert_type(labels[0].type.ordered, Literal[True])
+    assert_type(labels.cast(dictionary)[0].type.ordered, Literal[True])
+    assert_type(pa.chunked_array([labels]).cast(dictionary)[0].type.ordered, Literal[True])
+
+    mapping = pa.map_(pa.string(), pa.int32(), keys_sorted=True)
+    pairs = pa.array([[("a", 1)]], mapping)
+    assert_type(pairs[0].type.keys_sorted, Literal[True])
+    assert_type(pairs.cast(mapping)[0].type.keys_sorted, Literal[True])
+    assert_type(pa.chunked_array([pairs]).cast(mapping)[0].type.keys_sorted, Literal[True])
+
+    assert_type(
+        pa.array(["a"], pa.dictionary(pa.int8(), pa.string()))[0].type.ordered, Literal[False]
+    )
+    assert_type(pairs.cast(pa.map_(pa.string(), pa.int32()))[0].type.keys_sorted, Literal[False])
+
+
+def test_list_union_targets():
+    def check(z: pa.ListType[lib.Int32Type] | pa.ListType[lib.Float64Type]):
+        a = pa.array([[1]], z)
+        b = a.cast(z)
+        c = pa.chunked_array([a]).cast(z)
+        assert_type(a[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        assert_type(b[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        assert_type(c[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        _bad: lib.StringType = a[0].type.value_type  # E: invalid-assignment
+        _bad = b[0].type.value_type  # E: invalid-assignment
+        _bad = c[0].type.value_type  # E: invalid-assignment
+
+
+def test_nested_union_targets():
+    def check(
+        z: pa.FixedSizeListType[lib.Int32Type, int] | pa.FixedSizeListType[lib.Float64Type, int],
+    ):
+        a = pa.array([[1]], z)
+        b = a.cast(z)
+        c = pa.chunked_array([a]).cast(z)
+        assert_type(a[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        assert_type(b[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        assert_type(c[0].type.value_type, lib.Int32Type | lib.Float64Type)
+        _bad: lib.StringType = a[0].type.value_type  # E: invalid-assignment
+        _bad = b[0].type.value_type  # E: invalid-assignment
+        _bad = c[0].type.value_type  # E: invalid-assignment
+
+
+def test_time_union_targets():
+    def check(z: pa.Time32Type[Literal["s"]] | pa.Time32Type[Literal["ms"]]):
+        a = pa.array([1], z)
+        b = a.cast(z)
+        c = pa.chunked_array([a]).cast(z)
+        assert_type(a[0].type.unit, Literal["s", "ms"])
+        assert_type(b[0].type.unit, Literal["s", "ms"])
+        assert_type(c[0].type.unit, Literal["s", "ms"])
+        _bad: Literal["day"] = b[0].type.unit  # E: invalid-assignment
+        _bad = c[0].type.unit  # E: invalid-assignment
+
+
+def test_unspecified_target_parameters():
+    def check(
+        short: pa.Time32Type,
+        long: pa.Time64Type,
+        duration: pa.DurationType[Any],
+        binary: pa.FixedSizeBinaryType[Any],
+    ):
+        xs = pa.array([1])
+        chunks = pa.chunked_array([xs])
+        _bad: lib.StringType = xs.cast(short)[0].type  # E: invalid-assignment
+        _bad = chunks.cast(short)[0].type  # E: invalid-assignment
+        _bad = xs.cast(long)[0].type  # E: invalid-assignment
+        _bad = chunks.cast(long)[0].type  # E: invalid-assignment
+        _bad = xs.cast(duration)[0].type  # E: invalid-assignment
+        _bad = chunks.cast(duration)[0].type  # E: invalid-assignment
+        _bad = pa.array([], binary)[0].type  # E: invalid-assignment
+        _bad = xs.cast(binary)[0].type  # E: invalid-assignment
+        _bad = chunks.cast(binary)[0].type  # E: invalid-assignment
+
+
+def test_decimal_union_targets():
+    def check(
+        z: pa.Decimal128Type[Literal[5], Literal[2]] | pa.Decimal128Type[Literal[6], Literal[2]],
+    ):
+        a = pa.array([1], z)
+        b = a.cast(z)
+        c = pa.chunked_array([a]).cast(z)
+        assert_type(a[0].type.precision, Literal[5, 6])
+        assert_type(b[0].type.precision, Literal[5, 6])
+        assert_type(c[0].type.precision, Literal[5, 6])
+        _bad: Literal[99] = a[0].type.precision  # E: invalid-assignment
+        _bad = b[0].type.precision  # E: invalid-assignment
+        _bad = c[0].type.precision  # E: invalid-assignment
+
+
+def test_union_array_targets():
+    def check(x: pa.Array, dense: pa.DenseUnionType, sparse: pa.SparseUnionType):
+        chunks = pa.chunked_array([x])
+        assert_type(pa.array([], dense)[0].type, pa.DenseUnionType)
+        assert_type(x.cast(dense)[0].type, pa.DenseUnionType)
+        assert_type(chunks.cast(dense)[0].type, pa.DenseUnionType)
+        assert_type(pa.array([], sparse)[0].type, pa.SparseUnionType)
+        assert_type(x.cast(sparse)[0].type, pa.SparseUnionType)
+        assert_type(chunks.cast(sparse)[0].type, pa.SparseUnionType)
+
+
+def test_cast_fallbacks():
+    def check(dtype: pa.DataType, extension: pa.ExtensionType):
+        xs = pa.array([1])
+        chunks = pa.chunked_array([xs])
+        assert_type(xs.cast(dtype), pa.Array[pa.Scalar[pa.DataType]])
+        assert_type(chunks.cast(dtype), pa.ChunkedArray[pa.Scalar[pa.DataType]])
+        assert_type(pa.array([], extension)[0], pa.Scalar[pa.ExtensionType])
+        assert_type(xs.cast(extension)[0], pa.Scalar[pa.ExtensionType])
+        assert_type(chunks.cast(extension)[0], pa.Scalar[pa.ExtensionType])
 
 
 def test_from_pandas_positional():

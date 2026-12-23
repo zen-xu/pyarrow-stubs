@@ -64,6 +64,13 @@ def test_array_explicit_type():
     assert_type(
         pa.array([[1]], pa.list_(pa.int8())), pa.Array[pa.Scalar[pa.ListType[lib.Int8Type]]]
     )
+    assert_type(pa.array([b"hi"], pa.binary(2))[0].type, pa.FixedSizeBinaryType)
+    assert_type(
+        pa.array([Decimal("1.20")], pa.decimal128(10, 2))[0].type, pa.Decimal128Type[int, int]
+    )
+    values = [b"\x00" * 16]
+    assert_type(pa.array(values, pa.uuid()), pa.Array[pa.UuidScalar])
+    assert_type(pa.array(values, type=pa.uuid(), safe=True)[0], pa.UuidScalar)
     assert_type(pa.array([1], pa.infer_type([1])), pa.Array[pa.Scalar[pa.DataType]])
 
 

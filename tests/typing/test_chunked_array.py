@@ -214,8 +214,9 @@ def test_chunked_array_nulls_and_selection():
 def test_chunked_array_conversions():
     arr = pa.chunked_array([[1, None], [2]])
     cast = arr.cast(pa.int32(), safe=True)
-    assert_type(cast, pa.ChunkedArray[pa.Scalar[lib.Int32Type]])
-    assert_type(next(cast.iterchunks()), pa.Array[pa.Scalar[lib.Int32Type]])
+    assert_type(cast, pa.ChunkedArray[pa.Int32Scalar])
+    assert_type(next(cast.iterchunks()), pa.Int32Array)
+    assert_type(arr.cast(pa.timestamp("ns", "UTC"))[0], pa.TimestampScalar[Literal["ns"], str])
     options = pc.CastOptions.unsafe(pa.int16())
     assert_type(arr.cast(options=options), pa.ChunkedArray[pa.Scalar[pa.DataType]])
     assert_type(arr.cast(None, None, options), pa.ChunkedArray[pa.Scalar[pa.DataType]])
@@ -230,6 +231,8 @@ def test_chunked_array_conversions():
     assert_type(next(unified.iterchunks()), pa.DictionaryArray[lib.Int32Type, lib.Int64Type])
     arr.cast()  # E: no-matching-overload
     arr.cast(pa.int32(), options=options)  # E: no-matching-overload
+    arr.cast(safe=False, options=options)  # E: invalid-argument-type
+    arr.cast(pa.int32(), memory_pool=pa.default_memory_pool())  # E: no-matching-overload
     arr.dictionary_encode("drop")  # E: no-matching-overload
 
 

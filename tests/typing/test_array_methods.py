@@ -49,7 +49,7 @@ def test_array_core_methods_and_properties():
     assert_type(arr.index(3, start=0, end=3), pa.Int64Scalar)
     assert_type(arr.index(pa.scalar(3)), pa.Int64Scalar)
     assert_type(arr.sort("descending", null_placement="at_start"), pa.Int64Array)
-    assert_type(arr.cast(pa.int32(), safe=False), pa.Array[pa.Scalar[lib.Int32Type]])
+    assert_type(arr.cast(pa.int32(), safe=False), pa.Array[pa.Int32Scalar])
     assert_type(arr.view(pa.uint64()), pa.Array[pa.Scalar[lib.UInt64Type]])
     assert_type(arr.to_pylist(), list[int | None])
     assert_type(arr.to_numpy(zero_copy_only=False), np.ndarray)
