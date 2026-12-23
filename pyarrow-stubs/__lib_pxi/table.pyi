@@ -481,6 +481,240 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     ) -> ChunkedArray[Scalar[DataType]]: ...
     @overload
     def cast(
+        self, target_type: types.NullType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.NullScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.BoolType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.BooleanScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Int8Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.Int8Scalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Int16Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.Int16Scalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Int32Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.Int32Scalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Int64Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.Int64Scalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.UInt8Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.UInt8Scalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.UInt16Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.UInt16Scalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Uint32Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.UInt32Scalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.UInt64Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.UInt64Scalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Float16Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.HalfFloatScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Float32Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.FloatScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Float64Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.DoubleScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.StringType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.StringScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.BinaryType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.BinaryScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.LargeStringType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.LargeStringScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.LargeBinaryType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.LargeBinaryScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.BinaryViewType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.BinaryViewScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.StringViewType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.StringViewScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Date32Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.Date32Scalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Date64Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.Date64Scalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Time32Type[types._Time32Unit],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.Time32Scalar[types._Time32Unit]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Time64Type[types._Time64Unit],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.Time64Scalar[types._Time64Unit]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.DurationType[types._Unit],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.DurationScalar[types._Unit]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.MonthDayNanoIntervalType,
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.MonthDayNanoIntervalScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.TimestampType[types._Unit, types._Tz],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.TimestampScalar[types._Unit, types._Tz]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Decimal32Type[types._Precision, types._Scale],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.Decimal32Scalar[types._Precision, types._Scale]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Decimal64Type[types._Precision, types._Scale],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.Decimal64Scalar[types._Precision, types._Scale]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Decimal128Type[types._Precision, types._Scale],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.Decimal128Scalar[types._Precision, types._Scale]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.Decimal256Type[types._Precision, types._Scale],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.Decimal256Scalar[types._Precision, types._Scale]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.FixedSizeBinaryType,
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.FixedSizeBinaryScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.ListType[_DataTypeT],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.ListScalar[_DataTypeT]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.FixedSizeListType[_DataTypeT, types._Size],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.FixedSizeListScalar[_DataTypeT, types._Size]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.LargeListType[_DataTypeT],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.LargeListScalar[_DataTypeT]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.ListViewType[_DataTypeT],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.ListViewScalar[_DataTypeT]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.LargeListViewType[_DataTypeT],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.LargeListViewScalar[_DataTypeT]]: ...
+    @overload
+    def cast(
+        self, target_type: types.StructType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.StructScalar]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.MapType[array._MapKeyT, array._MapItemT, types._Ordered],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.MapScalar[array._MapKeyT, array._MapItemT]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.DictionaryType[types._IndexT, types._BasicValueT, types._Ordered],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.DictionaryScalar[types._IndexT, types._BasicValueT]]: ...
+    @overload
+    def cast(
+        self,
+        target_type: types.RunEndEncodedType[types._RunEndType, types._BasicValueT],
+        safe: bool | None = None,
+        options: None = None,
+    ) -> ChunkedArray[scalar.RunEndEncodedScalar[types._RunEndType, types._BasicValueT]]: ...
+    @overload
+    def cast(
+        self, target_type: types.UnionType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.UnionScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.Bool8Type, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.Bool8Scalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.UuidType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.UuidScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.JsonType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.JsonScalar]: ...
+    @overload
+    def cast(
+        self, target_type: types.OpaqueType, safe: bool | None = None, options: None = None
+    ) -> ChunkedArray[scalar.OpaqueScalar]: ...
+    @overload
+    def cast(
         self, target_type: _CastAs, safe: bool | None = None, options: None = None
     ) -> ChunkedArray[Scalar[_CastAs]]: ...
     def cast(self, *args, **kwargs):

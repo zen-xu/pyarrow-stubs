@@ -22,11 +22,45 @@ def test_cast_arguments():
     options = pc.CastOptions(pa.int32())
     assert_type(xs.cast(options=options), pa.Array)
     assert_type(xs.cast(None, None, options), pa.Array)
-    assert_type(xs.cast(pa.int32(), None), pa.Array[pa.Scalar[lib.Int32Type]])
+    assert_type(xs.cast(pa.int32(), None), pa.Array[pa.Int32Scalar])
+    assert_type(xs.cast("int32"), pa.Array)
+    assert_type(xs.cast(pa.int32(), False, None, pa.default_memory_pool())[0], pa.Int32Scalar)
+    xs.cast(safe=True, options=options)  # E: invalid-argument-type
     assert_type(pc.field("x").cast(None, None, options), pc.Expression)
     assert_type(pc.field("x").cast(options=options), pc.Expression)
     xs.cast(pa.string(), options=options)  # E: no-matching-overload
     pc.field("x").cast(pa.int32(), options=options)  # E: no-matching-overload
+
+
+def test_cast_scalar_types():
+    storage = pa.array([b"\x00" * 16], pa.binary(16))
+    assert_type(storage.cast(pa.uuid()), pa.Array[pa.UuidScalar])
+    uuids = storage.cast(target_type=pa.uuid(), memory_pool=pa.default_memory_pool())
+    assert_type(uuids[0], pa.UuidScalar)
+    chunks = pa.chunked_array([storage]).cast(pa.uuid())
+    assert_type(chunks, pa.ChunkedArray[pa.UuidScalar])
+    u: pa.ChunkedArray[pa.UuidScalar] = pa.chunked_array([storage]).cast(pa.uuid())
+    assert_type(u[0], pa.UuidScalar)
+    assert_type(next(chunks.iterchunks()), pa.UuidArray)
+    assert_type(pa.array([1.0]).cast(pa.float64()), pa.Array[pa.DoubleScalar])
+    doubles = pa.chunked_array([[1.0]], pa.float64())
+    assert_type(doubles, pa.ChunkedArray[pa.DoubleScalar])
+    assert_type(doubles.cast(target_type=pa.float64())[0], pa.DoubleScalar)
+    lists = pa.array([[1]])
+    assert_type(lists.cast(pa.list_(pa.int32()))[0], pa.ListScalar[lib.Int32Type])
+    nested = pa.chunked_array([lists]).cast(pa.list_(pa.int32()))
+    assert_type(next(nested.iterchunks()), pa.ListArray[pa.ListScalar[lib.Int32Type]])
+
+
+def test_cast_fallbacks():
+    def check(dtype: pa.DataType, extension: pa.ExtensionType):
+        xs = pa.array([1])
+        chunks = pa.chunked_array([xs])
+        assert_type(xs.cast(dtype), pa.Array[pa.Scalar[pa.DataType]])
+        assert_type(chunks.cast(dtype), pa.ChunkedArray[pa.Scalar[pa.DataType]])
+        assert_type(pa.array([], extension)[0], pa.Scalar[pa.ExtensionType])
+        assert_type(xs.cast(extension)[0], pa.Scalar[pa.ExtensionType])
+        assert_type(chunks.cast(extension)[0], pa.Scalar[pa.ExtensionType])
 
 
 def test_from_pandas_positional():
