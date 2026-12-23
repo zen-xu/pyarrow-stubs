@@ -4219,7 +4219,7 @@ class DictionaryArray(Array[scalar.DictionaryScalar[_IndexT, _BasicValueT]]):
         """
 
 class StructArray(Array[scalar.StructScalar]):
-    def field(self, index: int | str) -> Array:
+    def field(self, index: int | str) -> Array[Any]:
         """
         Retrieves the child array belonging to field.
 

@@ -38,6 +38,52 @@ def test_categorizations_and_multiplexing():
     pc.random("ten")  # E: invalid-argument-type
 
 
+def test_if_else_and_struct_field_numeric_inputs():
+    arr = pa.array([1, 2, 3])
+    mask = pc.greater(arr, pa.scalar(1))
+    filled = pc.if_else(mask, arr, pa.scalar(1))
+    assert_type(filled, pa.Int64Array)
+    pc.divide(arr, filled)
+    assert_type(pc.if_else(mask, pa.scalar(1), arr), pa.Int64Array)
+
+    counts = pc.value_counts(arr).field("counts")
+    assert_type(counts, pa.Array[Any])
+    pc.sum(counts)
+
+    chunks = pa.chunked_array([[1, 2], [3]])
+    flags = pa.chunked_array([[True, False], [True]])
+    assert_type(pc.if_else(flags, arr, arr[0]), pa.ChunkedArray[pa.Int64Scalar])
+    assert_type(pc.if_else(mask, chunks, arr[0]), pa.ChunkedArray[pa.Int64Scalar])
+    assert_type(pc.if_else(True, arr[0], chunks), pa.ChunkedArray[pa.Int64Scalar])
+
+    words = pa.array(["a", "b", "c"])
+    selected = pc.if_else(mask, words, words[0])
+    assert_type(selected, pa.Array[pa.StringScalar])
+    assert_type(pc.if_else(False, words[0], words), pa.Array[pa.StringScalar])
+    pc.sum(selected)  # E: no-matching-overload
+
+
+def test_if_else_generic_conditions():
+    arr = pa.array([1, 2, 3])
+    one = pa.scalar(1)
+
+    def unchunked(mask: pa.Array[pa.BooleanScalar]) -> None:
+        assert_type(pc.if_else(mask, arr, arr), pa.Int64Array)
+        assert_type(pc.if_else(mask, arr, one), pa.Int64Array)
+        assert_type(pc.if_else(mask, one, arr), pa.Int64Array)
+        pc.sum(pc.if_else(mask, arr, arr))
+        pc.divide(arr, pc.if_else(mask, arr, one))
+
+    def possibly_chunked(mask: pc.BooleanArray) -> None:
+        assert_type(pc.if_else(mask, arr, arr), pa.Int64Array | pa.ChunkedArray[pa.Int64Scalar])
+        assert_type(pc.if_else(mask, arr, one), pa.Int64Array | pa.ChunkedArray[pa.Int64Scalar])
+        assert_type(pc.if_else(mask, one, arr), pa.Int64Array | pa.ChunkedArray[pa.Int64Scalar])
+        pc.sum(pc.if_else(mask, arr, arr))
+        pc.divide(arr, pc.if_else(mask, one, arr))
+        words = pa.array(["a", "b", "c"])
+        pc.sum(pc.if_else(mask, words, words[0]))  # E: no-matching-overload
+
+
 def test_cumulative_and_pairwise():
     xs = pa.array([1, 2, 3])
     chunks = pa.chunked_array([[1, 2], [3]])

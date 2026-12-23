@@ -146,8 +146,8 @@ def test_nested_and_encoded_array_subclasses():
 
     structs = pa.StructArray.from_arrays([keys, vals], names=["k", "v"])
     assert_type(structs, pa.StructArray)
-    assert_type(structs.field("k"), pa.Array)
-    assert_type(structs.field(1), pa.Array)
+    assert_type(structs.field("k"), pa.Array[Any])
+    assert_type(structs.field(1), pa.Array[Any])
     assert_type(structs.flatten(), list[pa.Array])
     assert_type(structs.sort("descending", by="k", null_placement="at_start"), pa.StructArray)
 

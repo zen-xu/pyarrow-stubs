@@ -1,6 +1,6 @@
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Any, Literal
 from uuid import UUID
 
 import numpy as np
@@ -187,7 +187,10 @@ def test_struct_flatten_propagates_parent_validity():
     assert isinstance(rows, pa.StructArray)
     assert isinstance(assert_type(rows[0], pa.StructScalar), pa.StructScalar)
     assert rows.to_pylist() == [{"id": 1}, None]
-    assert assert_type(rows.field("id"), pa.Array).to_pylist() == [1, 2]
+    ids = rows.field("id")
+    if TYPE_CHECKING:
+        assert_type(ids, pa.Array[Any])
+    assert ids.to_pylist() == [1, 2]
     (child,) = assert_type(rows.flatten(), list[pa.Array])
     assert isinstance(child, pa.Int64Array) and child.to_pylist() == [1, None]
 
