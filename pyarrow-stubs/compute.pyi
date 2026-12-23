@@ -6548,7 +6548,7 @@ Examples
 ]
 """
 
-_UnchunkedCondition: TypeAlias = lib.BooleanArray | lib.BooleanScalar | bool
+_UnchunkedCondition: TypeAlias = lib.Array[lib.BooleanScalar] | lib.BooleanScalar | bool
 
 @overload
 def if_else(
@@ -6633,7 +6633,16 @@ def if_else(
 ) -> lib.ChunkedArray[_ScalarT]: ...
 @overload
 def if_else(
-    cond: BooleanArray | lib.BooleanScalar | bool,
+    cond: lib.ChunkedArray[lib.BooleanScalar],
+    left: _Value,
+    right: _Value,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray: ...
+@overload
+def if_else(
+    cond: _UnchunkedCondition,
     left: _Value,
     right: _Value,
     /,
