@@ -1820,7 +1820,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.NullType,
+        target_type: Literal["null"] | types.NullType,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1828,7 +1828,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.BoolType,
+        target_type: Literal["bool", "boolean"] | types.BoolType,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1836,7 +1836,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Int8Type,
+        target_type: Literal["i1", "int8"] | types.Int8Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1844,7 +1844,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Int16Type,
+        target_type: Literal["i2", "int16"] | types.Int16Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1852,7 +1852,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Int32Type,
+        target_type: Literal["i4", "int32"] | types.Int32Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1860,7 +1860,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Int64Type,
+        target_type: Literal["i8", "int64"] | types.Int64Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1868,7 +1868,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.UInt8Type,
+        target_type: Literal["u1", "uint8"] | types.UInt8Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1876,7 +1876,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.UInt16Type,
+        target_type: Literal["u2", "uint16"] | types.UInt16Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1884,7 +1884,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Uint32Type,
+        target_type: Literal["u4", "uint32"] | types.Uint32Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1892,7 +1892,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.UInt64Type,
+        target_type: Literal["u8", "uint64"] | types.UInt64Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1900,7 +1900,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Float16Type,
+        target_type: Literal["f2", "halffloat", "float16"] | types.Float16Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1908,7 +1908,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Float32Type,
+        target_type: Literal["f4", "float", "float32"] | types.Float32Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1916,7 +1916,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Float64Type,
+        target_type: Literal["f8", "double", "float64"] | types.Float64Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1924,7 +1924,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.StringType,
+        target_type: Literal["string", "str", "utf8"] | types.StringType,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1932,7 +1932,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.BinaryType,
+        target_type: Literal["binary"] | types.BinaryType,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1940,7 +1940,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.LargeStringType,
+        target_type: Literal["large_string", "large_str", "large_utf8"] | types.LargeStringType,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1948,7 +1948,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.LargeBinaryType,
+        target_type: Literal["large_binary"] | types.LargeBinaryType,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1956,7 +1956,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.BinaryViewType,
+        target_type: Literal["binary_view"] | types.BinaryViewType,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1964,7 +1964,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.StringViewType,
+        target_type: Literal["string_view"] | types.StringViewType,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1972,7 +1972,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Date32Type,
+        target_type: Literal["date32", "date32[day]"] | types.Date32Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -1980,7 +1980,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def cast(
         self,
-        target_type: types.Date64Type,
+        target_type: Literal["date64", "date64[ms]"] | types.Date64Type,
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
@@ -2056,7 +2056,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         safe: bool | None = None,
         options: None = None,
         memory_pool: MemoryPool | None = None,
-    ) -> Array: ...
+    ) -> Array[Any]: ...
     @overload
     def cast(
         self,
@@ -2064,7 +2064,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         safe: None,
         options: CastOptions,
         memory_pool: MemoryPool | None = None,
-    ) -> Array: ...
+    ) -> Array[Any]: ...
     @overload
     def cast(
         self,
@@ -2073,7 +2073,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         *,
         options: CastOptions,
         memory_pool: MemoryPool | None = None,
-    ) -> Array:
+    ) -> Array[Any]:
         """
         Cast array values to another data type
 
@@ -2200,7 +2200,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         type: None = None,
         safe: bool = True,
         memory_pool: MemoryPool | None = None,
-    ) -> Array[Scalar]: ...
+    ) -> Array[Any]: ...
     @staticmethod
     def from_pandas(*args, **kwargs):
         """
@@ -2793,7 +2793,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @staticmethod
     def from_dlpack(
         x: Any, /, *, device: tuple[Any, int] | None = None, copy: bool | None = None
-    ) -> Array: ...
+    ) -> Array[Any]: ...
     def __dlpack__(
         self,
         *,
@@ -2819,45 +2819,175 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     def __abs__(self) -> Self: ...
     def __neg__(self) -> Self: ...
     @overload
-    def __add__(self, other: ChunkedArray) -> ChunkedArray: ...
+    def __add__(
+        self: DoubleArray, other: ChunkedArray[scalar._FloatScalar | scalar._IntegerScalar]
+    ) -> ChunkedArray[scalar.DoubleScalar]: ...
     @overload
-    def __add__(self, other: Any) -> Array: ...
+    def __add__(
+        self: Array[scalar._FloatScalar | scalar._IntegerScalar],
+        other: ChunkedArray[scalar.DoubleScalar],
+    ) -> ChunkedArray[scalar.DoubleScalar]: ...
     @overload
-    def __sub__(self, other: ChunkedArray) -> ChunkedArray: ...
+    def __add__(
+        self: Array[scalar._FloatScalar],
+        other: ChunkedArray[scalar._FloatScalar | scalar._IntegerScalar],
+    ) -> ChunkedArray[scalar._FloatScalar]: ...
     @overload
-    def __sub__(self, other: Any) -> Array: ...
+    def __add__(
+        self: Array[scalar._IntegerScalar], other: ChunkedArray[scalar._FloatScalar]
+    ) -> ChunkedArray[scalar._FloatScalar]: ...
     @overload
-    def __mul__(self, other: ChunkedArray) -> ChunkedArray: ...
+    def __add__(
+        self: Array[scalar._SignedIntegerScalar], other: ChunkedArray[scalar._IntegerScalar]
+    ) -> ChunkedArray[scalar._SignedIntegerScalar]: ...
     @overload
-    def __mul__(self, other: Any) -> Array: ...
+    def __add__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: ChunkedArray[scalar._SignedIntegerScalar],
+    ) -> ChunkedArray[scalar._SignedIntegerScalar]: ...
     @overload
-    def __truediv__(self, other: ChunkedArray) -> ChunkedArray: ...
+    def __add__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: ChunkedArray[scalar._UnsignedIntegerScalar],
+    ) -> ChunkedArray[scalar._UnsignedIntegerScalar]: ...
     @overload
-    def __truediv__(self, other: Any) -> Array: ...
+    def __add__(
+        self: Array[scalar._DecimalScalar], other: ChunkedArray[scalar._DecimalScalar]
+    ) -> ChunkedArray[scalar._DecimalScalar]: ...
     @overload
-    def __pow__(self, other: ChunkedArray) -> ChunkedArray: ...
+    def __add__(self, other: ChunkedArray[Any]) -> ChunkedArray[Any]: ...
     @overload
-    def __pow__(self, other: Any) -> Array: ...
+    def __add__(
+        self: DoubleArray,
+        other: Array[scalar._FloatScalar | scalar._IntegerScalar]
+        | scalar._FloatScalar
+        | scalar._IntegerScalar
+        | float,
+    ) -> DoubleArray: ...
     @overload
-    def __and__(self, other: ChunkedArray) -> ChunkedArray: ...
+    def __add__(
+        self: Array[scalar._FloatScalar | scalar._IntegerScalar],
+        other: DoubleArray | scalar.DoubleScalar,
+    ) -> DoubleArray: ...
     @overload
-    def __and__(self, other: Any) -> Array: ...
+    def __add__(
+        self: Array[scalar._FloatScalar],
+        other: Array[scalar._FloatScalar | scalar._IntegerScalar]
+        | scalar._FloatScalar
+        | scalar._IntegerScalar
+        | int,
+    ) -> Array[scalar._FloatScalar]: ...
     @overload
-    def __or__(self, other: ChunkedArray) -> ChunkedArray: ...
+    def __add__(
+        self: Array[scalar._IntegerScalar], other: Array[scalar._FloatScalar] | scalar._FloatScalar
+    ) -> Array[scalar._FloatScalar]: ...
     @overload
-    def __or__(self, other: Any) -> Array: ...
+    def __add__(
+        self: Array[scalar._SignedIntegerScalar],
+        other: Array[scalar._IntegerScalar] | scalar._IntegerScalar | int,
+    ) -> Array[scalar._SignedIntegerScalar]: ...
     @overload
-    def __xor__(self, other: ChunkedArray) -> ChunkedArray: ...
+    def __add__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: Array[scalar._SignedIntegerScalar] | scalar._SignedIntegerScalar | int,
+    ) -> Array[scalar._SignedIntegerScalar]: ...
     @overload
-    def __xor__(self, other: Any) -> Array: ...
+    def __add__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: Array[scalar._UnsignedIntegerScalar] | scalar._UnsignedIntegerScalar,
+    ) -> Array[scalar._UnsignedIntegerScalar]: ...
     @overload
-    def __lshift__(self, other: ChunkedArray) -> ChunkedArray: ...
+    def __add__(
+        self: Array[scalar._FloatScalar | scalar._IntegerScalar], other: float
+    ) -> DoubleArray: ...
     @overload
-    def __lshift__(self, other: Any) -> Array: ...
+    def __add__(
+        self: Array[scalar._DecimalScalar],
+        other: Array[scalar._DecimalScalar] | scalar._DecimalScalar,
+    ) -> Array[scalar._DecimalScalar]: ...
     @overload
-    def __rshift__(self, other: ChunkedArray) -> ChunkedArray: ...
+    def __add__(self, other: Any) -> Array[Any]: ...
+    __sub__ = __add__
+    __mul__ = __add__
+    __truediv__ = __add__
+    __pow__ = __add__
     @overload
-    def __rshift__(self, other: Any) -> Array: ...
+    def __and__(
+        self: Array[scalar._SignedIntegerScalar], other: ChunkedArray[scalar._IntegerScalar]
+    ) -> ChunkedArray[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __and__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: ChunkedArray[scalar._SignedIntegerScalar],
+    ) -> ChunkedArray[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __and__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: ChunkedArray[scalar._UnsignedIntegerScalar],
+    ) -> ChunkedArray[scalar._UnsignedIntegerScalar]: ...
+    @overload
+    def __and__(
+        self: BooleanArray, other: ChunkedArray[scalar.BooleanScalar]
+    ) -> ChunkedArray[scalar.BooleanScalar]: ...
+    @overload
+    def __and__(self, other: ChunkedArray[Any]) -> ChunkedArray[Any]: ...
+    @overload
+    def __and__(
+        self: Array[scalar._SignedIntegerScalar],
+        other: Array[scalar._IntegerScalar] | scalar._IntegerScalar | int,
+    ) -> Array[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __and__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: Array[scalar._SignedIntegerScalar] | scalar._SignedIntegerScalar | int,
+    ) -> Array[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __and__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: Array[scalar._UnsignedIntegerScalar] | scalar._UnsignedIntegerScalar,
+    ) -> Array[scalar._UnsignedIntegerScalar]: ...
+    @overload
+    def __and__(
+        self: BooleanArray, other: BooleanArray | scalar.BooleanScalar | bool
+    ) -> BooleanArray: ...
+    @overload
+    def __and__(self, other: Any) -> Array[Any]: ...
+    __or__ = __and__
+    __xor__ = __and__
+    @overload
+    def __lshift__(
+        self: Array[scalar._SignedIntegerScalar], other: ChunkedArray[scalar._IntegerScalar]
+    ) -> ChunkedArray[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __lshift__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: ChunkedArray[scalar._SignedIntegerScalar],
+    ) -> ChunkedArray[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __lshift__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: ChunkedArray[scalar._UnsignedIntegerScalar],
+    ) -> ChunkedArray[scalar._UnsignedIntegerScalar]: ...
+    @overload
+    def __lshift__(self, other: ChunkedArray[Any]) -> ChunkedArray[Any]: ...
+    @overload
+    def __lshift__(
+        self: Array[scalar._SignedIntegerScalar],
+        other: Array[scalar._IntegerScalar] | scalar._IntegerScalar | int,
+    ) -> Array[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __lshift__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: Array[scalar._SignedIntegerScalar] | scalar._SignedIntegerScalar | int,
+    ) -> Array[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __lshift__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: Array[scalar._UnsignedIntegerScalar] | scalar._UnsignedIntegerScalar,
+    ) -> Array[scalar._UnsignedIntegerScalar]: ...
+    @overload
+    def __lshift__(self, other: Any) -> Array[Any]: ...
+    __rshift__ = __lshift__
     def __dlpack_device__(self) -> tuple[int, int]:
         """
         Return the DLPack device tuple this arrays resides on.
@@ -2929,7 +3059,7 @@ class Decimal128Array(FixedSizeBinaryArray[scalar.Decimal128Scalar]): ...
 class Decimal256Array(FixedSizeBinaryArray[scalar.Decimal256Scalar]): ...
 
 class BaseListArray(Array[_ScalarT]):
-    def flatten(self, recursive: bool = False) -> Array: ...
+    def flatten(self, recursive: bool = False) -> Array[Any]: ...
     def value_parent_indices(self) -> Int64Array: ...
     @overload
     def value_lengths(self: LargeListArray | LargeListViewArray) -> Int64Array: ...
@@ -3061,8 +3191,14 @@ class ListArray(BaseListArray[_ScalarT]):
           ]
         ]
         """
+    @overload
+    def flatten(
+        self: ListArray[scalar.ListScalar[_DataTypeT]], recursive: Literal[False] = False
+    ) -> Array[Scalar[_DataTypeT]]: ...
+    @overload
+    def flatten(self, recursive: bool = False) -> Array[Any]: ...
     @property
-    def values(self) -> Array:
+    def values(self: ListArray[scalar.ListScalar[_DataTypeT]]) -> Array[Scalar[_DataTypeT]]:
         """
         Return the underlying array of values which backs the ListArray
         ignoring the array's offset.
@@ -3200,8 +3336,12 @@ class LargeListArray(BaseListArray[scalar.LargeListScalar[_DataTypeT]]):
         -------
         list_array : LargeListArray
         """
+    @overload
+    def flatten(self, recursive: Literal[False] = False) -> Array[Scalar[_DataTypeT]]: ...
+    @overload
+    def flatten(self, recursive: bool = False) -> Array[Any]: ...
     @property
-    def values(self) -> Array:
+    def values(self) -> Array[Scalar[_DataTypeT]]:
         """
         Return the underlying array of values which backs the LargeListArray
         ignoring the array's offset.
@@ -3382,8 +3522,12 @@ class ListViewArray(BaseListArray[scalar.ListViewScalar[_DataTypeT]]):
           ]
         ]
         """
+    @overload
+    def flatten(self, recursive: Literal[False] = False) -> Array[Scalar[_DataTypeT]]: ...
+    @overload
+    def flatten(self, recursive: bool = False) -> Array[Any]: ...
     @property
-    def values(self) -> Array:
+    def values(self) -> Array[Scalar[_DataTypeT]]:
         """
         Return the underlying array of values which backs the ListViewArray
         ignoring the array's offset and sizes.
@@ -3588,8 +3732,12 @@ class LargeListViewArray(BaseListArray[scalar.LargeListViewScalar[_DataTypeT]]):
           ]
         ]
         """
+    @overload
+    def flatten(self, recursive: Literal[False] = False) -> Array[Scalar[_DataTypeT]]: ...
+    @overload
+    def flatten(self, recursive: bool = False) -> Array[Any]: ...
     @property
-    def values(self) -> Array:
+    def values(self) -> Array[Scalar[_DataTypeT]]:
         """
         Return the underlying array of values which backs the LargeListArray
         ignoring the array's offset.
@@ -3791,6 +3939,10 @@ class FixedSizeListArray(BaseListArray[scalar.FixedSizeListScalar[_DataTypeT, _S
           ]
         ]
         """
+    @overload
+    def flatten(self, recursive: Literal[False] = False) -> Array[Scalar[_DataTypeT]]: ...
+    @overload
+    def flatten(self, recursive: bool = False) -> Array[Any]: ...
     @property
     def values(self) -> Array[Scalar[_DataTypeT]]:
         """
@@ -3956,10 +4108,12 @@ class MapArray(ListArray[scalar.MapScalar[_MapKeyT, _MapItemT]]):
     @property
     def items(self) -> Array[Scalar[_MapItemT]]:
         """Flattened array of items across all maps in array"""
+    @property
+    def values(self) -> StructArray: ...
 
 class UnionArray(Array[scalar.UnionScalar]):
     @deprecated("Use field() instead")
-    def child(self, pos: int) -> Array:
+    def child(self, pos: int) -> Array[Any]:
         """
         DEPRECATED, use field() instead.
 
@@ -3973,7 +4127,7 @@ class UnionArray(Array[scalar.UnionScalar]):
         field : pyarrow.Field
             The given child field.
         """
-    def field(self, pos: int) -> Array:
+    def field(self, pos: int) -> Array[Any]:
         """
         Return the given child field as an individual array.
 
@@ -4232,7 +4386,7 @@ class StructArray(Array[scalar.StructScalar]):
         -------
         result : Array
         """
-    def flatten(self, memory_pool: MemoryPool | None = None) -> list[Array]:
+    def flatten(self, memory_pool: MemoryPool | None = None) -> list[Array[Any]]:
         """
         Return one individual array for each field in the struct.
 
