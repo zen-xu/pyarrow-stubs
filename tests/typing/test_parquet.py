@@ -3,7 +3,7 @@ import datetime as dt
 from collections.abc import Iterator
 from io import BytesIO
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -200,7 +200,7 @@ def test_parquet_metadata_and_low_level_reader():
     assert_type(reader.schema_arrow, pa.Schema)
     assert_type(reader.num_row_groups, int)
     assert_type(reader.column_name_idx("id"), int)
-    assert_type(reader.read_column(0), pa.ChunkedArray)
+    assert_type(reader.read_column(0), pa.ChunkedArray[Any])
     assert_type(reader.read_row_group(0, [0]), pa.Table)
     assert_type(reader.read_row_groups([0], [0]), pa.Table)
     assert_type(reader.read_all([0]), pa.Table)

@@ -51,7 +51,9 @@ def test_kernel_inputs_remain_required():
     lists = pa.array([[1, 2]], pa.list_(pa.int32()))
     assert_type(pc.list_slice(lists, options={"start": 0}), pa.ListArray[Any])
     maps = pa.array([[("a", 1)]], pa.map_(pa.string(), pa.int32()))
-    assert_type(pc.map_lookup(maps, options={"query_key": "a", "occurrence": "first"}), pa.Array)
+    assert_type(
+        pc.map_lookup(maps, options={"query_key": "a", "occurrence": "first"}), pa.Array[Any]
+    )
     assert_type(pc.struct_field(pc.field("row"), options={"indices": 0}), pc.Expression)
     pc.strptime(options=parse)  # E: no-matching-overload
     pc.strptime(words, "%Y", "s", options=parse)  # E: no-matching-overload

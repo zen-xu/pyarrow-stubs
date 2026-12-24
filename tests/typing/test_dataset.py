@@ -228,10 +228,10 @@ def test_partition_schemes():
     schema = pa.schema([("year", pa.int32())])
     directory = ds.DirectoryPartitioning(schema, segment_encoding="none")
     assert_type(directory.schema, pa.Schema)
-    assert_type(directory.dictionaries, list[pa.Array | None])
+    assert_type(directory.dictionaries, list[pa.Array[Any] | None])
     assert_type(directory.parse("2024/"), ds.Expression)
     kv: core.KeyValuePartitioning = directory
-    assert_type(kv.dictionaries, list[pa.Array | None])
+    assert_type(kv.dictionaries, list[pa.Array[Any] | None])
     hive = ds.HivePartitioning(schema, null_fallback="NA")
     expr = hive.parse("year=2024/")
     assert_type(ds.get_partition_keys(expr), dict[str, Any])

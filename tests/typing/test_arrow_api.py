@@ -20,10 +20,10 @@ if TYPE_CHECKING:
 def test_cast_arguments():
     xs = pa.array([1])
     options = pc.CastOptions(pa.int32())
-    assert_type(xs.cast(options=options), pa.Array)
-    assert_type(xs.cast(None, None, options), pa.Array)
+    assert_type(xs.cast(options=options), pa.Array[Any])
+    assert_type(xs.cast(None, None, options), pa.Array[Any])
     assert_type(xs.cast(pa.int32(), None), pa.Array[pa.Int32Scalar])
-    assert_type(xs.cast("int32"), pa.Array)
+    assert_type(xs.cast("int32"), pa.Array[pa.Int32Scalar])
     assert_type(xs.cast(pa.int32(), False, None, pa.default_memory_pool())[0], pa.Int32Scalar)
     xs.cast(safe=True, options=options)  # E: invalid-argument-type
     assert_type(pc.field("x").cast(None, None, options), pc.Expression)
@@ -176,7 +176,7 @@ def test_from_pandas_positional():
         pa.Array[pa.Scalar[lib.Int32Type]],
     )
     assert_type(pa.Array.from_pandas(values, type=pa.int32()), pa.Array[pa.Scalar[lib.Int32Type]])
-    assert_type(pa.Array.from_pandas(values, None, None, False, pool), pa.Array[pa.Scalar])
+    assert_type(pa.Array.from_pandas(values, None, None, False, pool), pa.Array[Any])
 
 
 def test_list_positional_arguments():
@@ -232,7 +232,7 @@ def test_metadata_and_values():
     assert_type(metadata.key(0), bytes)
     assert_type(metadata.value(0), bytes)
     metadata.key("a")  # E: invalid-argument-type
-    assert_type(next(pa.scalar({"a": 1}).items()), tuple[str, pa.Scalar])
+    assert_type(next(pa.scalar({"a": 1}).items()), tuple[str, pa.Scalar[Any]])
     assert_type(pa.types.is_boolean_value(True), bool)
     assert_type(pa.types.is_integer_value(1), bool)
     assert_type(pa.types.is_float_value(1.25), bool)

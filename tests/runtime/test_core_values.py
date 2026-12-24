@@ -133,7 +133,9 @@ def test_list_offsets_distinguish_null_empty_and_null_child():
     assert rows == [[1, None], [], None]
     lengths = assert_type(lists.value_lengths(), pa.Int32Array)
     assert isinstance(lengths, pa.Int32Array) and lengths.to_pylist() == [2, 0, None]
-    flattened = assert_type(lists.flatten(), pa.Array)
+    flattened = lists.flatten()
+    if TYPE_CHECKING:
+        assert_type(flattened, pa.Array[pa.Scalar[lib.Int16Type]])
     assert isinstance(flattened, pa.Int16Array) and flattened.to_pylist() == [1, None]
     assert lists.values.equals(values)
 
@@ -191,7 +193,9 @@ def test_struct_flatten_propagates_parent_validity():
     if TYPE_CHECKING:
         assert_type(ids, pa.Array[Any])
     assert ids.to_pylist() == [1, 2]
-    (child,) = assert_type(rows.flatten(), list[pa.Array])
+    (child,) = rows.flatten()
+    if TYPE_CHECKING:
+        assert_type(child, pa.Array[Any])
     assert isinstance(child, pa.Int64Array) and child.to_pylist() == [1, None]
 
 
@@ -209,7 +213,9 @@ def test_dense_union_uses_custom_codes_and_offsets():
     assert union.to_pylist() == [2, "x", 1]
     item = assert_type(union[1], pa.UnionScalar)
     assert isinstance(item, pa.UnionScalar) and item.type_code == 9
-    assert isinstance(assert_type(item.value, pa.Scalar | None), pa.StringScalar)
+    if TYPE_CHECKING:
+        assert_type(item.value, pa.Scalar[Any] | None)
+    assert isinstance(item.value, pa.StringScalar)
     assert pa.chunked_array([union[:1], union[1:]]).to_pylist() == [2, "x", 1]
 
 
