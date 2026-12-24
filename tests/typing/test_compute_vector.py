@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Literal
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -259,5 +259,5 @@ def test_mixed_numeric_selection_and_floor():
     pc.sum(pc.if_else(m, words, words[0]))  # E: no-matching-overload
     _wrong_scalar: pa.DoubleScalar = pc.max_element_wise(i8[0], i8[1])  # E: invalid-assignment
     d32 = pa.array([pa.scalar(1, pa.date32()).as_py()], pa.date32())
-    assert_type(d32 - d32, pa.DurationArray)
+    assert_type(d32 - d32, pa.DurationArray[Literal["s"]])
     pc.bit_wise_not(d32 - d32)  # E: no-matching-overload

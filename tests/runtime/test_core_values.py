@@ -384,3 +384,45 @@ def test_string_view_builder_resets_after_finish():
     assert len(builder) == builder.null_count == 0
     builder.append("new")
     assert builder.finish().to_pylist() == ["new"]
+
+
+def test_conditional_promotion_and_date32_seconds_runtime():
+    from datetime import date
+    from typing import Literal
+
+    import pyarrow.compute as pc
+
+    i = pa.array([0, 1], pa.int8())
+    u = pa.array([0, 1], pa.uint8())
+    f = pa.array([1.5, 2.5], pa.float32())
+    m = pa.array([True, False])
+    c = pa.chunked_array([m])
+    ku = pa.chunked_array([u])
+    t = pa.array([date(2024, 1, 2), date(2024, 1, 1)], pa.date32())
+
+    bool_arr = assert_type(pc.if_else(m, True, False), pa.BooleanArray)
+    assert isinstance(bool_arr, pa.BooleanArray) and bool_arr.to_pylist() == [True, False]
+
+    int_arr = assert_type(pc.if_else(m, 1, 2), pa.Int64Array)
+    assert isinstance(int_arr, pa.Int64Array) and int_arr.to_pylist() == [1, 2]
+    assert pc.sum(int_arr).as_py() == 3
+    assert pc.divide(int_arr, 2).to_pylist() == [0, 1]
+    assert pc.multiply(int_arr, 2).to_pylist() == [2, 4]
+
+    ku_same = pc.if_else(m, ku, ku)
+    if TYPE_CHECKING:
+        assert_type(ku_same, pa.ChunkedArray[pa.UInt8Scalar])
+    assert ku_same.type == pa.uint8()
+
+    f_double = assert_type(pc.if_else(True, f[0], 1.5), pa.DoubleScalar)
+    assert isinstance(f_double, pa.DoubleScalar) and f_double.as_py() == 1.5
+
+    diff = t - t[1]
+    if TYPE_CHECKING:
+        assert_type(diff, pa.DurationArray[Literal["s"]])
+    assert diff.type == pa.duration("s")
+    diff_scalar = t[0] - t[1]
+    if TYPE_CHECKING:
+        assert_type(diff_scalar, pa.DurationScalar[Literal["s"]])
+    assert diff_scalar.type == pa.duration("s")
+    _ = (c, i)

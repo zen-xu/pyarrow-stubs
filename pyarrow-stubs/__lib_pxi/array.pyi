@@ -2911,11 +2911,11 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def __sub__(
         self: Array[scalar.Date32Scalar], other: ChunkedArray[scalar.Date32Scalar]
-    ) -> ChunkedArray[scalar.DurationScalar]: ...
+    ) -> ChunkedArray[scalar.DurationScalar[Literal["s"]]]: ...
     @overload
     def __sub__(
         self: Array[scalar.Date32Scalar], other: Array[scalar.Date32Scalar] | scalar.Date32Scalar
-    ) -> DurationArray: ...
+    ) -> DurationArray[Literal["s"]]: ...
     @overload
     def __sub__(
         self: Array[scalar.DoubleScalar],
