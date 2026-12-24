@@ -425,4 +425,49 @@ def test_conditional_promotion_and_date32_seconds_runtime():
     if TYPE_CHECKING:
         assert_type(diff_scalar, pa.DurationScalar[Literal["s"]])
     assert diff_scalar.type == pa.duration("s")
-    _ = (c, i)
+
+    # Scalar-condition if_else narrowing, bool+None, and choose with None
+    same_i8 = assert_type(pc.if_else(True, i, i), pa.Int8Array)
+    assert isinstance(same_i8, pa.Int8Array) and same_i8.to_pylist() == [0, 1]
+
+    mixed_iu = pc.if_else(False, i, u)
+    mixed_ui = pc.if_else(False, u, i)
+    if TYPE_CHECKING:
+        assert_type(mixed_iu, pa.Array[pc.SignedIntegerScalar])
+        assert_type(mixed_ui, pa.Array[pc.SignedIntegerScalar])
+    assert isinstance(mixed_iu, pa.Int16Array) and mixed_iu.type == pa.int16()
+    assert isinstance(mixed_ui, pa.Int16Array) and mixed_ui.type == pa.int16()
+
+    none_left = assert_type(pc.if_else(True, None, i), pa.Int8Array)
+    assert isinstance(none_left, pa.Int8Array) and none_left.to_pylist() == [None, None]
+    none_right = assert_type(pc.if_else(True, i, None), pa.Int8Array)
+    assert isinstance(none_right, pa.Int8Array) and none_right.to_pylist() == [0, 1]
+
+    i8_py_int = assert_type(pc.if_else(True, i, 1), pa.Int64Array)
+    assert isinstance(i8_py_int, pa.Int64Array) and i8_py_int.to_pylist() == [0, 1]
+    py_int_i8 = assert_type(pc.if_else(True, 1, i), pa.Int64Array)
+    assert isinstance(py_int_i8, pa.Int64Array) and py_int_i8.to_pylist() == [1, 1]
+
+    bool_none_arr = assert_type(pc.if_else(m, True, None), pa.BooleanArray)
+    assert isinstance(bool_none_arr, pa.BooleanArray) and bool_none_arr.to_pylist() == [True, None]
+    none_bool_arr = assert_type(pc.if_else(m, None, True), pa.BooleanArray)
+    assert isinstance(none_bool_arr, pa.BooleanArray) and none_bool_arr.to_pylist() == [None, True]
+    bool_none_chunk = pc.if_else(c, None, True)
+    if TYPE_CHECKING:
+        assert_type(bool_none_chunk, pa.ChunkedArray[pa.BooleanScalar])
+    assert bool_none_chunk.type == pa.bool_()
+    bool_none_scalar = assert_type(pc.if_else(True, None, True), pa.BooleanScalar)
+    assert isinstance(bool_none_scalar, pa.BooleanScalar) and bool_none_scalar.as_py() is None
+
+    k = pa.chunked_array([i])
+    choose_nulls = pc.choose(i, i, None)
+    if TYPE_CHECKING:
+        assert_type(choose_nulls, pa.Array[pa.Int8Scalar | pa.NullScalar])
+    assert isinstance(choose_nulls, pa.NullArray) and choose_nulls.type == pa.null()
+    assert pc.call_function("bit_wise_not", [choose_nulls]).to_pylist() == [None, None]
+    choose_chunk_nulls = pc.choose(k, i, None)
+    if TYPE_CHECKING:
+        assert_type(choose_chunk_nulls, pa.ChunkedArray[pa.Int8Scalar | pa.NullScalar])
+    assert choose_chunk_nulls.type == pa.null()
+    choose_scalar_null = assert_type(pc.choose(0, i[0], None), pa.Int8Scalar | pa.NullScalar)
+    assert isinstance(choose_scalar_null, pa.NullScalar) and choose_scalar_null.type == pa.null()

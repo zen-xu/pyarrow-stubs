@@ -7175,7 +7175,7 @@ def choose(
 def choose(
     indices: lib.ChunkedArray[IntegerScalar],
     /,
-    *values: ScalarOrArray[_ScalarT] | None,
+    *values: ScalarOrArray[_ScalarT],
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.ChunkedArray[_ScalarT]: ...
 @overload
@@ -7183,7 +7183,7 @@ def choose(
     indices: lib.ChunkedArray[IntegerScalar],
     c0: str | Sequence[str],
     /,
-    *values: ScalarOrArray[StringScalar] | str | Sequence[str] | None,
+    *values: ScalarOrArray[StringScalar] | str | Sequence[str],
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.ChunkedArray[StringScalar]: ...
 @overload
@@ -7192,9 +7192,41 @@ def choose(
     c0: ScalarOrArray[StringScalar],
     c1: str | Sequence[str],
     /,
-    *values: ScalarOrArray[StringScalar] | str | Sequence[str] | None,
+    *values: ScalarOrArray[StringScalar] | str | Sequence[str],
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.ChunkedArray[StringScalar]: ...
+@overload
+def choose(
+    indices: lib.ChunkedArray[IntegerScalar],
+    c0: None,
+    /,
+    *values: None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.NullScalar]: ...
+@overload
+def choose(
+    indices: lib.ChunkedArray[IntegerScalar],
+    /,
+    *values: ScalarOrArray[_ScalarT] | None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[_ScalarT | lib.NullScalar]: ...
+@overload
+def choose(
+    indices: lib.ChunkedArray[IntegerScalar],
+    c0: str | Sequence[str],
+    /,
+    *values: ScalarOrArray[StringScalar] | str | Sequence[str] | None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[StringScalar | lib.NullScalar]: ...
+@overload
+def choose(
+    indices: lib.ChunkedArray[IntegerScalar],
+    c0: ScalarOrArray[StringScalar],
+    c1: str | Sequence[str],
+    /,
+    *values: ScalarOrArray[StringScalar] | str | Sequence[str] | None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[StringScalar | lib.NullScalar]: ...
 @overload
 def choose(
     indices: lib.Array[IntegerScalar],
@@ -7341,7 +7373,7 @@ def choose(
 def choose(
     indices: lib.Array[IntegerScalar],
     /,
-    *values: ScalarOrArray[_ScalarT] | None,
+    *values: ScalarOrArray[_ScalarT],
     memory_pool: lib.MemoryPool | None = None,
 ) -> ArrayOrChunkedArray[_ScalarT]: ...
 @overload
@@ -7349,7 +7381,7 @@ def choose(
     indices: lib.Array[IntegerScalar],
     c0: str | Sequence[str],
     /,
-    *values: lib.Array[StringScalar] | StringScalar | str | Sequence[str] | None,
+    *values: lib.Array[StringScalar] | StringScalar | str | Sequence[str],
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.Array[StringScalar]: ...
 @overload
@@ -7358,9 +7390,48 @@ def choose(
     c0: lib.Array[StringScalar] | StringScalar,
     c1: str | Sequence[str],
     /,
-    *values: lib.Array[StringScalar] | StringScalar | str | Sequence[str] | None,
+    *values: lib.Array[StringScalar] | StringScalar | str | Sequence[str],
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.Array[StringScalar]: ...
+@overload
+def choose(
+    indices: lib.Array[IntegerScalar],
+    c0: None,
+    /,
+    *values: None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.NullArray: ...
+@overload
+def choose(
+    indices: lib.Array[IntegerScalar],
+    /,
+    *values: lib.Array[_ScalarT] | _ScalarT | None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[_ScalarT | lib.NullScalar]: ...
+@overload
+def choose(
+    indices: lib.Array[IntegerScalar],
+    /,
+    *values: ScalarOrArray[_ScalarT] | None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> ArrayOrChunkedArray[_ScalarT | lib.NullScalar]: ...
+@overload
+def choose(
+    indices: lib.Array[IntegerScalar],
+    c0: str | Sequence[str],
+    /,
+    *values: lib.Array[StringScalar] | StringScalar | str | Sequence[str] | None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[StringScalar | lib.NullScalar]: ...
+@overload
+def choose(
+    indices: lib.Array[IntegerScalar],
+    c0: lib.Array[StringScalar] | StringScalar,
+    c1: str | Sequence[str],
+    /,
+    *values: lib.Array[StringScalar] | StringScalar | str | Sequence[str] | None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[StringScalar | lib.NullScalar]: ...
 @overload
 def choose(
     indices: IntegerScalar | int,
@@ -7424,6 +7495,28 @@ def choose(
     *values: ScalarOrArray[_ScalarT],
     memory_pool: lib.MemoryPool | None = None,
 ) -> ScalarOrArray[_ScalarT]: ...
+@overload
+def choose(
+    indices: IntegerScalar | int,
+    c0: None,
+    /,
+    *values: None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.NullScalar: ...
+@overload
+def choose(
+    indices: IntegerScalar | int,
+    /,
+    *values: _ScalarT | None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _ScalarT | lib.NullScalar: ...
+@overload
+def choose(
+    indices: IntegerScalar | int,
+    /,
+    *values: ScalarOrArray[_ScalarT] | None,
+    memory_pool: lib.MemoryPool | None = None,
+) -> ScalarOrArray[_ScalarT | lib.NullScalar]: ...
 def choose(*args, **kwargs):
     """
     Choose values from several arrays.
@@ -7714,6 +7807,15 @@ def if_else(
 def if_else(
     cond: _ChunkedCondition,
     left: ScalarOrArray[lib.BooleanScalar] | bool | Sequence[bool],
+    right: ScalarOrArray[lib.BooleanScalar] | bool | Sequence[bool] | None,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.ChunkedArray[lib.BooleanScalar]: ...
+@overload
+def if_else(
+    cond: _ChunkedCondition,
+    left: None,
     right: ScalarOrArray[lib.BooleanScalar] | bool | Sequence[bool],
     /,
     *,
@@ -7948,7 +8050,7 @@ def if_else(
 def if_else(
     cond: _ArrayCondition,
     left: lib.Array[lib.BooleanScalar] | lib.BooleanScalar | bool | Sequence[bool],
-    right: lib.Array[lib.BooleanScalar] | lib.BooleanScalar | bool | Sequence[bool],
+    right: lib.Array[lib.BooleanScalar] | lib.BooleanScalar | bool | Sequence[bool] | None,
     /,
     *,
     memory_pool: lib.MemoryPool | None = None,
@@ -7956,7 +8058,25 @@ def if_else(
 @overload
 def if_else(
     cond: _ArrayCondition,
+    left: None,
+    right: lib.Array[lib.BooleanScalar] | lib.BooleanScalar | bool | Sequence[bool],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.BooleanArray: ...
+@overload
+def if_else(
+    cond: _ArrayCondition | _ScalarCondition,
     left: _ExactNumericArrayT,
+    right: _ExactNumericArrayT | None,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> _ExactNumericArrayT: ...
+@overload
+def if_else(
+    cond: _ArrayCondition | _ScalarCondition,
+    left: None,
     right: _ExactNumericArrayT,
     /,
     *,
@@ -8101,6 +8221,15 @@ def if_else(
 def if_else(
     cond: _ScalarCondition,
     left: lib.BooleanScalar | bool,
+    right: lib.BooleanScalar | bool | None,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.BooleanScalar: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: None,
     right: lib.BooleanScalar | bool,
     /,
     *,
@@ -8119,6 +8248,15 @@ def if_else(
 def if_else(
     cond: _ScalarCondition,
     left: lib.Int64Scalar | int,
+    right: lib.Int64Scalar | int | None,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int64Scalar: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: None,
     right: lib.Int64Scalar | int,
     /,
     *,
@@ -8217,8 +8355,26 @@ def if_else(
 @overload
 def if_else(
     cond: _ScalarCondition,
-    left: lib.Array[IntegerScalar],
-    right: lib.Array[IntegerScalar] | IntegerScalar | int | None,
+    left: lib.Array[lib.BooleanScalar],
+    right: lib.Array[lib.BooleanScalar] | lib.BooleanScalar | bool | Sequence[bool] | None,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.BooleanArray: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: lib.BooleanScalar | bool | Sequence[bool] | None,
+    right: lib.Array[lib.BooleanScalar],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.BooleanArray: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: lib.Int64Array,
+    right: _IntArrayOrScalar | int | Sequence[int],
     /,
     *,
     memory_pool: lib.MemoryPool | None = None,
@@ -8226,12 +8382,102 @@ def if_else(
 @overload
 def if_else(
     cond: _ScalarCondition,
-    left: lib.Int64Scalar | int | None,
+    left: _IntArrayOrScalar | int | Sequence[int],
+    right: lib.Int64Array,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int64Array: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: lib.Array[IntegerScalar],
+    right: lib.Int64Scalar | int | Sequence[int],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Int64Array: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: lib.Int64Scalar | int | Sequence[int],
     right: lib.Array[IntegerScalar],
     /,
     *,
     memory_pool: lib.MemoryPool | None = None,
 ) -> lib.Int64Array: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: lib.Array[_ExactNumericScalarT],
+    right: _ExactNumericScalarT,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[_ExactNumericScalarT]: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: _ExactNumericScalarT,
+    right: lib.Array[_ExactNumericScalarT],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[_ExactNumericScalarT]: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: lib.Array[UnsignedIntegerScalar],
+    right: _UnsignedArrayOrScalar,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[UnsignedIntegerScalar]: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: UnsignedIntegerScalar,
+    right: lib.Array[UnsignedIntegerScalar],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[UnsignedIntegerScalar]: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: lib.Array[SignedIntegerScalar],
+    right: _IntArrayOrScalar,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[SignedIntegerScalar]: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: SignedIntegerScalar,
+    right: lib.Array[IntegerScalar],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[SignedIntegerScalar]: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: lib.Array[UnsignedIntegerScalar],
+    right: _SignedArrayOrScalar,
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[SignedIntegerScalar]: ...
+@overload
+def if_else(
+    cond: _ScalarCondition,
+    left: UnsignedIntegerScalar,
+    right: lib.Array[SignedIntegerScalar],
+    /,
+    *,
+    memory_pool: lib.MemoryPool | None = None,
+) -> lib.Array[SignedIntegerScalar]: ...
 @overload
 def if_else(
     cond: _ScalarCondition,
