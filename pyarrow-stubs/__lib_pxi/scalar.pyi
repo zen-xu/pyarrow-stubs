@@ -208,196 +208,307 @@ class Scalar(_Weakrefable, Generic[_DataType_co]):
     def __neg__(self) -> Self: ...
     @overload
     def __add__(
-        self: DoubleScalar, other: ChunkedArray[_FloatScalar | _IntegerScalar]
+        self: Scalar[types.Float64Type], other: ChunkedArray[_FloatScalar | _IntegerScalar]
     ) -> ChunkedArray[DoubleScalar]: ...
     @overload
     def __add__(
-        self: _FloatScalar | _IntegerScalar, other: ChunkedArray[DoubleScalar]
+        self: Scalar[_FloatType | _IntegerType], other: ChunkedArray[DoubleScalar]
     ) -> ChunkedArray[DoubleScalar]: ...
     @overload
     def __add__(
-        self: _FloatScalar, other: ChunkedArray[_FloatScalar | _IntegerScalar]
+        self: Scalar[_FloatType], other: ChunkedArray[_FloatScalar | _IntegerScalar]
     ) -> ChunkedArray[_FloatScalar]: ...
     @overload
     def __add__(
-        self: _IntegerScalar, other: ChunkedArray[_FloatScalar]
+        self: Scalar[_IntegerType], other: ChunkedArray[_FloatScalar]
     ) -> ChunkedArray[_FloatScalar]: ...
     @overload
     def __add__(
-        self: _SignedIntegerScalar, other: ChunkedArray[_IntegerScalar]
+        self: Scalar[_SignedIntegerType], other: ChunkedArray[_IntegerScalar]
     ) -> ChunkedArray[_SignedIntegerScalar]: ...
     @overload
     def __add__(
-        self: _UnsignedIntegerScalar, other: ChunkedArray[_SignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: ChunkedArray[_SignedIntegerScalar]
     ) -> ChunkedArray[_SignedIntegerScalar]: ...
     @overload
     def __add__(
-        self: _UnsignedIntegerScalar, other: ChunkedArray[_UnsignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: ChunkedArray[_UnsignedIntegerScalar]
     ) -> ChunkedArray[_UnsignedIntegerScalar]: ...
     @overload
     def __add__(
-        self: _DecimalScalar, other: ChunkedArray[_DecimalScalar]
+        self: Scalar[_DecimalType], other: ChunkedArray[_DecimalScalar]
     ) -> ChunkedArray[_DecimalScalar]: ...
     @overload
-    def __add__(self, other: ChunkedArray[Any]) -> ChunkedArray[Any]: ...
+    def __add__(self, other: ChunkedArray) -> ChunkedArray: ...
     @overload
     def __add__(
-        self: DoubleScalar, other: Array[_FloatScalar | _IntegerScalar]
+        self: Scalar[types.Float64Type], other: Array[_FloatScalar | _IntegerScalar]
     ) -> Array[DoubleScalar]: ...
     @overload
     def __add__(
-        self: _FloatScalar | _IntegerScalar, other: Array[DoubleScalar]
+        self: Scalar[_FloatType | _IntegerType], other: Array[DoubleScalar]
     ) -> Array[DoubleScalar]: ...
     @overload
     def __add__(
-        self: _FloatScalar, other: Array[_FloatScalar | _IntegerScalar]
+        self: Scalar[_FloatType], other: Array[_FloatScalar | _IntegerScalar]
     ) -> Array[_FloatScalar]: ...
     @overload
-    def __add__(self: _IntegerScalar, other: Array[_FloatScalar]) -> Array[_FloatScalar]: ...
+    def __add__(self: Scalar[_IntegerType], other: Array[_FloatScalar]) -> Array[_FloatScalar]: ...
     @overload
     def __add__(
-        self: _SignedIntegerScalar, other: Array[_IntegerScalar]
+        self: Scalar[_SignedIntegerType], other: Array[_IntegerScalar]
     ) -> Array[_SignedIntegerScalar]: ...
     @overload
     def __add__(
-        self: _UnsignedIntegerScalar, other: Array[_SignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: Array[_SignedIntegerScalar]
     ) -> Array[_SignedIntegerScalar]: ...
     @overload
     def __add__(
-        self: _UnsignedIntegerScalar, other: Array[_UnsignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: Array[_UnsignedIntegerScalar]
     ) -> Array[_UnsignedIntegerScalar]: ...
     @overload
-    def __add__(self: _DecimalScalar, other: Array[_DecimalScalar]) -> Array[_DecimalScalar]: ...
+    def __add__(
+        self: Scalar[_DecimalType], other: Array[_DecimalScalar]
+    ) -> Array[_DecimalScalar]: ...
     @overload
-    def __add__(self, other: Array[Any]) -> Array[Any]: ...
+    def __add__(self, other: Array) -> Array: ...
     @overload
     def __add__(
-        self: DoubleScalar, other: _FloatScalar | _IntegerScalar | float
+        self: Scalar[types.Float64Type], other: _FloatScalar | _IntegerScalar | float
     ) -> DoubleScalar: ...
     @overload
-    def __add__(self: _FloatScalar | _IntegerScalar, other: DoubleScalar) -> DoubleScalar: ...
+    def __add__(self: Scalar[_FloatType | _IntegerType], other: DoubleScalar) -> DoubleScalar: ...
     @overload
     def __add__(
-        self: _FloatScalar, other: _FloatScalar | _IntegerScalar | int
+        self: Scalar[_FloatType], other: _FloatScalar | _IntegerScalar | int
     ) -> _FloatScalar: ...
     @overload
-    def __add__(self: _IntegerScalar, other: _FloatScalar) -> _FloatScalar: ...
+    def __add__(self: Scalar[_IntegerType], other: _FloatScalar) -> _FloatScalar: ...
     @overload
     def __add__(
-        self: _SignedIntegerScalar, other: _IntegerScalar | int
+        self: Scalar[_SignedIntegerType], other: _IntegerScalar | int
     ) -> _SignedIntegerScalar: ...
     @overload
     def __add__(
-        self: _UnsignedIntegerScalar, other: _SignedIntegerScalar | int
+        self: Scalar[_UnsignedIntegerType], other: _SignedIntegerScalar | int
     ) -> _SignedIntegerScalar: ...
     @overload
     def __add__(
-        self: _UnsignedIntegerScalar, other: _UnsignedIntegerScalar
+        self: Scalar[_UnsignedIntegerType], other: _UnsignedIntegerScalar
     ) -> _UnsignedIntegerScalar: ...
     @overload
-    def __add__(self: _FloatScalar | _IntegerScalar, other: float) -> DoubleScalar: ...
+    def __add__(self: Scalar[_FloatType | _IntegerType], other: float) -> DoubleScalar: ...
     @overload
-    def __add__(self: _DecimalScalar, other: _DecimalScalar) -> _DecimalScalar: ...
+    def __add__(self: Scalar[_DecimalType], other: _DecimalScalar) -> _DecimalScalar: ...
     @overload
-    def __add__(self, other: Any) -> Scalar[Any]: ...
-    __sub__ = __add__
+    def __add__(self, other: Any) -> Scalar: ...
+    @overload
+    def __sub__(
+        self: Scalar[types.Date32Type], other: ChunkedArray[Date32Scalar]
+    ) -> ChunkedArray[DurationScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[types.Date32Type], other: Array[Date32Scalar]
+    ) -> Array[DurationScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[types.Date32Type], other: Scalar[types.Date32Type]
+    ) -> DurationScalar: ...
+    @overload
+    def __sub__(
+        self: Scalar[types.Float64Type], other: ChunkedArray[_FloatScalar | _IntegerScalar]
+    ) -> ChunkedArray[DoubleScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_FloatType | _IntegerType], other: ChunkedArray[DoubleScalar]
+    ) -> ChunkedArray[DoubleScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_FloatType], other: ChunkedArray[_FloatScalar | _IntegerScalar]
+    ) -> ChunkedArray[_FloatScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_IntegerType], other: ChunkedArray[_FloatScalar]
+    ) -> ChunkedArray[_FloatScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_SignedIntegerType], other: ChunkedArray[_IntegerScalar]
+    ) -> ChunkedArray[_SignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_UnsignedIntegerType], other: ChunkedArray[_SignedIntegerScalar]
+    ) -> ChunkedArray[_SignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_UnsignedIntegerType], other: ChunkedArray[_UnsignedIntegerScalar]
+    ) -> ChunkedArray[_UnsignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_DecimalType], other: ChunkedArray[_DecimalScalar]
+    ) -> ChunkedArray[_DecimalScalar]: ...
+    @overload
+    def __sub__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __sub__(
+        self: Scalar[types.Float64Type], other: Array[_FloatScalar | _IntegerScalar]
+    ) -> Array[DoubleScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_FloatType | _IntegerType], other: Array[DoubleScalar]
+    ) -> Array[DoubleScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_FloatType], other: Array[_FloatScalar | _IntegerScalar]
+    ) -> Array[_FloatScalar]: ...
+    @overload
+    def __sub__(self: Scalar[_IntegerType], other: Array[_FloatScalar]) -> Array[_FloatScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_SignedIntegerType], other: Array[_IntegerScalar]
+    ) -> Array[_SignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_UnsignedIntegerType], other: Array[_SignedIntegerScalar]
+    ) -> Array[_SignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_UnsignedIntegerType], other: Array[_UnsignedIntegerScalar]
+    ) -> Array[_UnsignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Scalar[_DecimalType], other: Array[_DecimalScalar]
+    ) -> Array[_DecimalScalar]: ...
+    @overload
+    def __sub__(self, other: Array) -> Array: ...
+    @overload
+    def __sub__(
+        self: Scalar[types.Float64Type], other: _FloatScalar | _IntegerScalar | float
+    ) -> DoubleScalar: ...
+    @overload
+    def __sub__(self: Scalar[_FloatType | _IntegerType], other: DoubleScalar) -> DoubleScalar: ...
+    @overload
+    def __sub__(
+        self: Scalar[_FloatType], other: _FloatScalar | _IntegerScalar | int
+    ) -> _FloatScalar: ...
+    @overload
+    def __sub__(self: Scalar[_IntegerType], other: _FloatScalar) -> _FloatScalar: ...
+    @overload
+    def __sub__(
+        self: Scalar[_SignedIntegerType], other: _IntegerScalar | int
+    ) -> _SignedIntegerScalar: ...
+    @overload
+    def __sub__(
+        self: Scalar[_UnsignedIntegerType], other: _SignedIntegerScalar | int
+    ) -> _SignedIntegerScalar: ...
+    @overload
+    def __sub__(
+        self: Scalar[_UnsignedIntegerType], other: _UnsignedIntegerScalar
+    ) -> _UnsignedIntegerScalar: ...
+    @overload
+    def __sub__(self: Scalar[_FloatType | _IntegerType], other: float) -> DoubleScalar: ...
+    @overload
+    def __sub__(self: Scalar[_DecimalType], other: _DecimalScalar) -> _DecimalScalar: ...
+    @overload
+    def __sub__(self, other: Any) -> Scalar: ...
     __mul__ = __add__
     __truediv__ = __add__
     __pow__ = __add__
     @overload
     def __and__(
-        self: _SignedIntegerScalar, other: ChunkedArray[_IntegerScalar]
+        self: Scalar[_SignedIntegerType], other: ChunkedArray[_IntegerScalar]
     ) -> ChunkedArray[_SignedIntegerScalar]: ...
     @overload
     def __and__(
-        self: _UnsignedIntegerScalar, other: ChunkedArray[_SignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: ChunkedArray[_SignedIntegerScalar]
     ) -> ChunkedArray[_SignedIntegerScalar]: ...
     @overload
     def __and__(
-        self: _UnsignedIntegerScalar, other: ChunkedArray[_UnsignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: ChunkedArray[_UnsignedIntegerScalar]
     ) -> ChunkedArray[_UnsignedIntegerScalar]: ...
     @overload
     def __and__(
-        self: BooleanScalar, other: ChunkedArray[BooleanScalar]
+        self: Scalar[types.BoolType], other: ChunkedArray[BooleanScalar]
     ) -> ChunkedArray[BooleanScalar]: ...
     @overload
-    def __and__(self, other: ChunkedArray[Any]) -> ChunkedArray[Any]: ...
+    def __and__(self, other: ChunkedArray) -> ChunkedArray: ...
     @overload
     def __and__(
-        self: _SignedIntegerScalar, other: Array[_IntegerScalar]
+        self: Scalar[_SignedIntegerType], other: Array[_IntegerScalar]
     ) -> Array[_SignedIntegerScalar]: ...
     @overload
     def __and__(
-        self: _UnsignedIntegerScalar, other: Array[_SignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: Array[_SignedIntegerScalar]
     ) -> Array[_SignedIntegerScalar]: ...
     @overload
     def __and__(
-        self: _UnsignedIntegerScalar, other: Array[_UnsignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: Array[_UnsignedIntegerScalar]
     ) -> Array[_UnsignedIntegerScalar]: ...
     @overload
-    def __and__(self: BooleanScalar, other: Array[BooleanScalar]) -> Array[BooleanScalar]: ...
+    def __and__(
+        self: Scalar[types.BoolType], other: Array[BooleanScalar]
+    ) -> Array[BooleanScalar]: ...
     @overload
-    def __and__(self, other: Array[Any]) -> Array[Any]: ...
+    def __and__(self, other: Array) -> Array: ...
     @overload
     def __and__(
-        self: _SignedIntegerScalar, other: _IntegerScalar | int
+        self: Scalar[_SignedIntegerType], other: _IntegerScalar | int
     ) -> _SignedIntegerScalar: ...
     @overload
     def __and__(
-        self: _UnsignedIntegerScalar, other: _SignedIntegerScalar | int
+        self: Scalar[_UnsignedIntegerType], other: _SignedIntegerScalar | int
     ) -> _SignedIntegerScalar: ...
     @overload
     def __and__(
-        self: _UnsignedIntegerScalar, other: _UnsignedIntegerScalar
+        self: Scalar[_UnsignedIntegerType], other: _UnsignedIntegerScalar
     ) -> _UnsignedIntegerScalar: ...
     @overload
-    def __and__(self: BooleanScalar, other: BooleanScalar | bool) -> BooleanScalar: ...
+    def __and__(self: Scalar[types.BoolType], other: BooleanScalar | bool) -> BooleanScalar: ...
     @overload
-    def __and__(self, other: Any) -> Scalar[Any]: ...
+    def __and__(self, other: Any) -> Scalar: ...
     __or__ = __and__
     __xor__ = __and__
     @overload
     def __lshift__(
-        self: _SignedIntegerScalar, other: ChunkedArray[_IntegerScalar]
+        self: Scalar[_SignedIntegerType], other: ChunkedArray[_IntegerScalar]
     ) -> ChunkedArray[_SignedIntegerScalar]: ...
     @overload
     def __lshift__(
-        self: _UnsignedIntegerScalar, other: ChunkedArray[_SignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: ChunkedArray[_SignedIntegerScalar]
     ) -> ChunkedArray[_SignedIntegerScalar]: ...
     @overload
     def __lshift__(
-        self: _UnsignedIntegerScalar, other: ChunkedArray[_UnsignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: ChunkedArray[_UnsignedIntegerScalar]
     ) -> ChunkedArray[_UnsignedIntegerScalar]: ...
     @overload
-    def __lshift__(self, other: ChunkedArray[Any]) -> ChunkedArray[Any]: ...
+    def __lshift__(self, other: ChunkedArray) -> ChunkedArray: ...
     @overload
     def __lshift__(
-        self: _SignedIntegerScalar, other: Array[_IntegerScalar]
+        self: Scalar[_SignedIntegerType], other: Array[_IntegerScalar]
     ) -> Array[_SignedIntegerScalar]: ...
     @overload
     def __lshift__(
-        self: _UnsignedIntegerScalar, other: Array[_SignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: Array[_SignedIntegerScalar]
     ) -> Array[_SignedIntegerScalar]: ...
     @overload
     def __lshift__(
-        self: _UnsignedIntegerScalar, other: Array[_UnsignedIntegerScalar]
+        self: Scalar[_UnsignedIntegerType], other: Array[_UnsignedIntegerScalar]
     ) -> Array[_UnsignedIntegerScalar]: ...
     @overload
-    def __lshift__(self, other: Array[Any]) -> Array[Any]: ...
+    def __lshift__(self, other: Array) -> Array: ...
     @overload
     def __lshift__(
-        self: _SignedIntegerScalar, other: _IntegerScalar | int
+        self: Scalar[_SignedIntegerType], other: _IntegerScalar | int
     ) -> _SignedIntegerScalar: ...
     @overload
     def __lshift__(
-        self: _UnsignedIntegerScalar, other: _SignedIntegerScalar | int
+        self: Scalar[_UnsignedIntegerType], other: _SignedIntegerScalar | int
     ) -> _SignedIntegerScalar: ...
     @overload
     def __lshift__(
-        self: _UnsignedIntegerScalar, other: _UnsignedIntegerScalar
+        self: Scalar[_UnsignedIntegerType], other: _UnsignedIntegerScalar
     ) -> _UnsignedIntegerScalar: ...
     @overload
-    def __lshift__(self, other: Any) -> Scalar[Any]: ...
+    def __lshift__(self, other: Any) -> Scalar: ...
     __rshift__ = __lshift__
 
 class NullScalar(Scalar[types.NullType]): ...
@@ -449,6 +560,20 @@ class Decimal64Scalar(Scalar[types.Decimal64Type[types._Precision, types._Scale]
 class Decimal128Scalar(Scalar[types.Decimal128Type[types._Precision, types._Scale]]): ...
 class Decimal256Scalar(Scalar[types.Decimal256Type[types._Precision, types._Scale]]): ...
 
+_SignedIntegerType: TypeAlias = (
+    types.Int8Type | types.Int16Type | types.Int32Type | types.Int64Type
+)
+_UnsignedIntegerType: TypeAlias = (
+    types.UInt8Type | types.UInt16Type | types.Uint32Type | types.UInt64Type
+)
+_IntegerType: TypeAlias = _SignedIntegerType | _UnsignedIntegerType
+_FloatType: TypeAlias = types.Float16Type | types.Float32Type | types.Float64Type
+_DecimalType: TypeAlias = (
+    types.Decimal32Type[Any, Any]
+    | types.Decimal64Type[Any, Any]
+    | types.Decimal128Type[Any, Any]
+    | types.Decimal256Type[Any, Any]
+)
 _SignedIntegerScalar: TypeAlias = Int8Scalar | Int16Scalar | Int32Scalar | Int64Scalar
 _UnsignedIntegerScalar: TypeAlias = UInt8Scalar | UInt16Scalar | UInt32Scalar | UInt64Scalar
 _IntegerScalar: TypeAlias = _SignedIntegerScalar | _UnsignedIntegerScalar

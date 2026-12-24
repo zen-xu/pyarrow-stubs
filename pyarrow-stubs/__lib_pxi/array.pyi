@@ -2820,7 +2820,8 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     def __neg__(self) -> Self: ...
     @overload
     def __add__(
-        self: DoubleArray, other: ChunkedArray[scalar._FloatScalar | scalar._IntegerScalar]
+        self: Array[scalar.DoubleScalar],
+        other: ChunkedArray[scalar._FloatScalar | scalar._IntegerScalar],
     ) -> ChunkedArray[scalar.DoubleScalar]: ...
     @overload
     def __add__(
@@ -2855,10 +2856,10 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         self: Array[scalar._DecimalScalar], other: ChunkedArray[scalar._DecimalScalar]
     ) -> ChunkedArray[scalar._DecimalScalar]: ...
     @overload
-    def __add__(self, other: ChunkedArray[Any]) -> ChunkedArray[Any]: ...
+    def __add__(self, other: ChunkedArray) -> ChunkedArray: ...
     @overload
     def __add__(
-        self: DoubleArray,
+        self: Array[scalar.DoubleScalar],
         other: Array[scalar._FloatScalar | scalar._IntegerScalar]
         | scalar._FloatScalar
         | scalar._IntegerScalar
@@ -2867,7 +2868,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     @overload
     def __add__(
         self: Array[scalar._FloatScalar | scalar._IntegerScalar],
-        other: DoubleArray | scalar.DoubleScalar,
+        other: Array[scalar.DoubleScalar] | scalar.DoubleScalar,
     ) -> DoubleArray: ...
     @overload
     def __add__(
@@ -2906,8 +2907,105 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         other: Array[scalar._DecimalScalar] | scalar._DecimalScalar,
     ) -> Array[scalar._DecimalScalar]: ...
     @overload
-    def __add__(self, other: Any) -> Array[Any]: ...
-    __sub__ = __add__
+    def __add__(self, other: Any) -> Array: ...
+    @overload
+    def __sub__(
+        self: Array[scalar.Date32Scalar], other: ChunkedArray[scalar.Date32Scalar]
+    ) -> ChunkedArray[scalar.DurationScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar.Date32Scalar], other: Array[scalar.Date32Scalar] | scalar.Date32Scalar
+    ) -> DurationArray: ...
+    @overload
+    def __sub__(
+        self: Array[scalar.DoubleScalar],
+        other: ChunkedArray[scalar._FloatScalar | scalar._IntegerScalar],
+    ) -> ChunkedArray[scalar.DoubleScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._FloatScalar | scalar._IntegerScalar],
+        other: ChunkedArray[scalar.DoubleScalar],
+    ) -> ChunkedArray[scalar.DoubleScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._FloatScalar],
+        other: ChunkedArray[scalar._FloatScalar | scalar._IntegerScalar],
+    ) -> ChunkedArray[scalar._FloatScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._IntegerScalar], other: ChunkedArray[scalar._FloatScalar]
+    ) -> ChunkedArray[scalar._FloatScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._SignedIntegerScalar], other: ChunkedArray[scalar._IntegerScalar]
+    ) -> ChunkedArray[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: ChunkedArray[scalar._SignedIntegerScalar],
+    ) -> ChunkedArray[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: ChunkedArray[scalar._UnsignedIntegerScalar],
+    ) -> ChunkedArray[scalar._UnsignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._DecimalScalar], other: ChunkedArray[scalar._DecimalScalar]
+    ) -> ChunkedArray[scalar._DecimalScalar]: ...
+    @overload
+    def __sub__(self, other: ChunkedArray) -> ChunkedArray: ...
+    @overload
+    def __sub__(
+        self: Array[scalar.DoubleScalar],
+        other: Array[scalar._FloatScalar | scalar._IntegerScalar]
+        | scalar._FloatScalar
+        | scalar._IntegerScalar
+        | float,
+    ) -> DoubleArray: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._FloatScalar | scalar._IntegerScalar],
+        other: Array[scalar.DoubleScalar] | scalar.DoubleScalar,
+    ) -> DoubleArray: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._FloatScalar],
+        other: Array[scalar._FloatScalar | scalar._IntegerScalar]
+        | scalar._FloatScalar
+        | scalar._IntegerScalar
+        | int,
+    ) -> Array[scalar._FloatScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._IntegerScalar], other: Array[scalar._FloatScalar] | scalar._FloatScalar
+    ) -> Array[scalar._FloatScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._SignedIntegerScalar],
+        other: Array[scalar._IntegerScalar] | scalar._IntegerScalar | int,
+    ) -> Array[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: Array[scalar._SignedIntegerScalar] | scalar._SignedIntegerScalar | int,
+    ) -> Array[scalar._SignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._UnsignedIntegerScalar],
+        other: Array[scalar._UnsignedIntegerScalar] | scalar._UnsignedIntegerScalar,
+    ) -> Array[scalar._UnsignedIntegerScalar]: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._FloatScalar | scalar._IntegerScalar], other: float
+    ) -> DoubleArray: ...
+    @overload
+    def __sub__(
+        self: Array[scalar._DecimalScalar],
+        other: Array[scalar._DecimalScalar] | scalar._DecimalScalar,
+    ) -> Array[scalar._DecimalScalar]: ...
+    @overload
+    def __sub__(self, other: Any) -> Array: ...
     __mul__ = __add__
     __truediv__ = __add__
     __pow__ = __add__
@@ -2927,10 +3025,10 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     ) -> ChunkedArray[scalar._UnsignedIntegerScalar]: ...
     @overload
     def __and__(
-        self: BooleanArray, other: ChunkedArray[scalar.BooleanScalar]
+        self: Array[scalar.BooleanScalar], other: ChunkedArray[scalar.BooleanScalar]
     ) -> ChunkedArray[scalar.BooleanScalar]: ...
     @overload
-    def __and__(self, other: ChunkedArray[Any]) -> ChunkedArray[Any]: ...
+    def __and__(self, other: ChunkedArray) -> ChunkedArray: ...
     @overload
     def __and__(
         self: Array[scalar._SignedIntegerScalar],
@@ -2948,10 +3046,11 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
     ) -> Array[scalar._UnsignedIntegerScalar]: ...
     @overload
     def __and__(
-        self: BooleanArray, other: BooleanArray | scalar.BooleanScalar | bool
+        self: Array[scalar.BooleanScalar],
+        other: Array[scalar.BooleanScalar] | scalar.BooleanScalar | bool,
     ) -> BooleanArray: ...
     @overload
-    def __and__(self, other: Any) -> Array[Any]: ...
+    def __and__(self, other: Any) -> Array: ...
     __or__ = __and__
     __xor__ = __and__
     @overload
@@ -2969,7 +3068,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         other: ChunkedArray[scalar._UnsignedIntegerScalar],
     ) -> ChunkedArray[scalar._UnsignedIntegerScalar]: ...
     @overload
-    def __lshift__(self, other: ChunkedArray[Any]) -> ChunkedArray[Any]: ...
+    def __lshift__(self, other: ChunkedArray) -> ChunkedArray: ...
     @overload
     def __lshift__(
         self: Array[scalar._SignedIntegerScalar],
@@ -2986,7 +3085,7 @@ class Array(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         other: Array[scalar._UnsignedIntegerScalar] | scalar._UnsignedIntegerScalar,
     ) -> Array[scalar._UnsignedIntegerScalar]: ...
     @overload
-    def __lshift__(self, other: Any) -> Array[Any]: ...
+    def __lshift__(self, other: Any) -> Array: ...
     __rshift__ = __lshift__
     def __dlpack_device__(self) -> tuple[int, int]:
         """
@@ -3065,6 +3164,18 @@ class BaseListArray(Array[_ScalarT]):
     def value_lengths(self: LargeListArray | LargeListViewArray) -> Int64Array: ...
     @overload
     def value_lengths(self) -> Int32Array: ...
+
+class _ListValuesDescriptor:
+    @overload
+    def __get__(
+        self, instance: ListArray[scalar.ListScalar[_DataTypeT]], owner: Any = None
+    ) -> Array[Scalar[_DataTypeT]]: ...
+    @overload
+    def __get__(
+        self, instance: ListArray[scalar.MapScalar[Any, Any]], owner: Any = None
+    ) -> StructArray: ...
+    @overload
+    def __get__(self, instance: ListArray[Any], owner: Any = None) -> Array[Any]: ...
 
 class ListArray(BaseListArray[_ScalarT]):
     @overload
@@ -3197,10 +3308,9 @@ class ListArray(BaseListArray[_ScalarT]):
     ) -> Array[Scalar[_DataTypeT]]: ...
     @overload
     def flatten(self, recursive: bool = False) -> Array[Any]: ...
-    @property
-    def values(self: ListArray[scalar.ListScalar[_DataTypeT]]) -> Array[Scalar[_DataTypeT]]:
-        """
-        Return the underlying array of values which backs the ListArray
+    values: _ListValuesDescriptor
+    """
+    Return the underlying array of values which backs the ListArray
         ignoring the array's offset.
 
         If any of the list elements are null, but are backed by a
@@ -4108,8 +4218,6 @@ class MapArray(ListArray[scalar.MapScalar[_MapKeyT, _MapItemT]]):
     @property
     def items(self) -> Array[Scalar[_MapItemT]]:
         """Flattened array of items across all maps in array"""
-    @property
-    def values(self) -> StructArray: ...
 
 class UnionArray(Array[scalar.UnionScalar]):
     @deprecated("Use field() instead")
