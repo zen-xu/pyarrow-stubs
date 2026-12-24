@@ -1,6 +1,6 @@
 from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -90,7 +90,9 @@ def test_cast_options_control_overflow():
         values.cast(pa.int8())
 
     options = pc.CastOptions(pa.int8(), allow_int_overflow=True)
-    result = assert_type(values.cast(options=options), pa.Array)
+    result = values.cast(options=options)
+    if TYPE_CHECKING:
+        assert_type(result, pa.Array[Any])
     assert isinstance(result, pa.Int8Array)
     assert result.to_pylist() == [-128, None]
     assert values.cast(None, None, options).equals(result)

@@ -76,7 +76,7 @@ def test_interchange_from_dataframe():
     assert_type(protocol_df_chunk_to_pyarrow(table, allow_copy=False), pa.RecordBatch)
 
     col = _PyArrowColumn(pa.array([1, 2]))
-    assert_type(column_to_array(col), pa.Array)
+    assert_type(column_to_array(col), pa.Array[Any])
     assert_type(bool_column_to_array(col), pa.Array)
     assert_type(categorical_column_to_dictionary(col), pa.DictionaryArray)
     assert_type(parse_datetime_format_str("tsn:UTC"), tuple[str, str])

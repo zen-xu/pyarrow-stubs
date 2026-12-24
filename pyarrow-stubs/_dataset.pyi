@@ -1489,7 +1489,7 @@ class PartitioningFactory(lib._Weakrefable):
 
 class KeyValuePartitioning(Partitioning):
     @property
-    def dictionaries(self) -> list[lib.Array | None]:
+    def dictionaries(self) -> list[lib.Array[Any] | None]:
         """
         The unique values for each partition field, if available.
 

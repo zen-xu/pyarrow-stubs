@@ -2750,7 +2750,7 @@ class _Tabular(_PandasConvertible[pd.DataFrame], Generic[_ColumnT]):
         year: [[2021,2022,2019,2021]]
         """
 
-class RecordBatch(_Tabular[Array]):
+class RecordBatch(_Tabular[Array[Any]]):
     """
     Batch of rows of columns of equal length
 

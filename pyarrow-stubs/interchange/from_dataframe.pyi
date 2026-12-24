@@ -77,7 +77,7 @@ def protocol_df_chunk_to_pyarrow(df: DataFrameObject, allow_copy: bool = True) -
     pa.RecordBatch
     """
 
-def column_to_array(col: ColumnObject, allow_copy: bool = True) -> Array:
+def column_to_array(col: ColumnObject, allow_copy: bool = True) -> Array[Any]:
     """
     Convert a column holding one of the primitive dtypes to a PyArrow array.
     A primitive type is one of: int, uint, float, bool (1 bit).

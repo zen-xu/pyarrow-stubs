@@ -56,23 +56,59 @@ def test_array_core_methods_and_properties():
     assert_type(arr.__array__(dtype=np.dtype("float64"), copy=True), np.ndarray)
     assert_type(arr.to_pandas(integer_object_nulls=True), pd.Series)
     assert_type(arr.to_tensor(allow_nulls=True), pa.Tensor)
-    assert_type(pa.Array.from_dlpack(arr, copy=False), pa.Array)
+    assert_type(pa.Array.from_dlpack(arr, copy=False), pa.Array[Any])
     assert_type(arr.__dlpack__(max_version=(1, 0), copy=False), Any)
     assert_type(arr.__dlpack_device__(), tuple[int, int])
     assert_type(abs(arr), pa.Int64Array)
     assert_type(-arr, pa.Int64Array)
-    assert_type(arr + 1, pa.Array)
-    assert_type(arr + arr, pa.Array)
-    assert_type(arr + pa.chunked_array([[1, 2, 3]]), pa.ChunkedArray)
-    assert_type(arr - 1, pa.Array)
-    assert_type(arr * 2, pa.Array)
-    assert_type(arr / 2, pa.Array)
-    assert_type(arr**2, pa.Array)
-    assert_type(arr & 1, pa.Array)
-    assert_type(arr | 1, pa.Array)
-    assert_type(arr ^ 1, pa.Array)
-    assert_type(arr << 1, pa.Array)
-    assert_type(arr >> 1, pa.Array)
+    assert_type(
+        arr + 1,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr + arr,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr + pa.chunked_array([[1, 2, 3]]),
+        pa.ChunkedArray[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr - 1,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr * 2,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr / 2,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr**2,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr & 1,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr | 1,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr ^ 1,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr << 1,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        arr >> 1,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
     assert_type(arr.copy_to(pa.default_cpu_memory_manager()), pa.Int64Array)
     stats = arr.statistics
     assert_type(stats, lib.ArrayStatistics | None)
@@ -117,7 +153,7 @@ def test_array_factories_nulls_and_from_buffers():
         pa.Array.from_pandas(pd.Series([1, 2]), type=pa.int32()),
         pa.Array[pa.Scalar[lib.Int32Type]],
     )
-    assert_type(pa.Array.from_pandas(pd.Series([1, 2])), pa.Array[pa.Scalar])
+    assert_type(pa.Array.from_pandas(pd.Series([1, 2])), pa.Array[Any])
     pa.nulls("3")  # E: invalid-argument-type
 
 
@@ -127,10 +163,10 @@ def test_nested_and_encoded_array_subclasses():
     lists = pa.ListArray.from_arrays(offsets, vals)
     assert_type(lists, pa.ListArray[pa.ListScalar[lib.Int32Type]])
     assert_type(lists.offsets, pa.Int32Array)
-    assert_type(lists.values, pa.Array)
+    assert_type(lists.values, pa.Array[pa.Scalar[lib.Int32Type]])
     assert_type(lists.value_lengths(), pa.Int32Array)
     assert_type(lists.value_parent_indices(), pa.Int64Array)
-    assert_type(lists.flatten(), pa.Array)
+    assert_type(lists.flatten(), pa.Array[pa.Scalar[lib.Int32Type]])
     assert_type(
         pa.ListArray.from_arrays([0, 2], ["a", "b"]), pa.ListArray[pa.ListScalar[lib.StringType]]
     )
@@ -143,12 +179,15 @@ def test_nested_and_encoded_array_subclasses():
     assert_type(maps, pa.MapArray[lib.StringType, lib.Int32Type])
     assert_type(maps.keys, pa.Array[pa.Scalar[lib.StringType]])
     assert_type(maps.items, pa.Array[pa.Scalar[lib.Int32Type]])
+    assert_type(maps.values, pa.StructArray)
+    map_base: pa.ListArray[pa.MapScalar[lib.StringType, lib.Int32Type]] = maps
+    assert_type(map_base.values, pa.StructArray)
 
     structs = pa.StructArray.from_arrays([keys, vals], names=["k", "v"])
     assert_type(structs, pa.StructArray)
     assert_type(structs.field("k"), pa.Array[Any])
     assert_type(structs.field(1), pa.Array[Any])
-    assert_type(structs.flatten(), list[pa.Array])
+    assert_type(structs.flatten(), list[pa.Array[Any]])
     assert_type(structs.sort("descending", by="k", null_placement="at_start"), pa.StructArray)
 
     type_codes = pa.array([0, 1], pa.int8())
@@ -156,7 +195,7 @@ def test_nested_and_encoded_array_subclasses():
     assert_type(union_sparse, pa.UnionArray)
     assert_type(union_sparse.type_codes, pa.Int8Array)
     assert_type(union_sparse.offsets, pa.Int32Array)
-    assert_type(union_sparse.field(0), pa.Array)
+    assert_type(union_sparse.field(0), pa.Array[Any])
     union_dense = pa.UnionArray.from_dense(
         type_codes, pa.array([0, 0], pa.int32()), [pa.array([1]), pa.array(["a"])]
     )

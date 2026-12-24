@@ -254,7 +254,7 @@ def test_encoded_and_union_scalars():
     assert_type(pa.scalar(None, tagged), pa.UnionScalar)
     item = pa.UnionArray.from_sparse(pa.array([0], pa.int8()), [pa.array([7])])[0]
     assert_type(item.type_code, int)
-    assert_type(item.value, pa.Scalar | None)
+    assert_type(item.value, pa.Scalar[Any] | None)
 
 
 def test_extension_and_generic_scalars():
@@ -271,7 +271,7 @@ def test_extension_and_generic_scalars():
     assert_type(pa.scalar(3, opaque), pa.OpaqueScalar)
     wrapped = pa.ExtensionScalar.from_storage(opaque, pa.scalar(3, pa.int8()))
     assert_type(wrapped, pa.ExtensionScalar)
-    assert_type(wrapped.value, pa.Scalar | None)
+    assert_type(wrapped.value, pa.Scalar[Any] | None)
     pa.ExtensionScalar.from_storage(pa.int32(), 1)  # E: invalid-argument-type
     tensor = pa.scalar([1, 2], pa.fixed_shape_tensor(pa.int32(), [2]))
     assert_type(tensor, lib.FixedShapeTensorScalar)
@@ -291,19 +291,25 @@ def test_scalar_operators_and_protocols():
     chunked = pa.chunked_array([[1, 2], [3]])
     assert_type(abs(num), pa.Int64Scalar)
     assert_type(-num, pa.Int64Scalar)
-    assert_type(num + 1, pa.Scalar)
-    assert_type(num + num, pa.Scalar)
-    assert_type(num + arr, pa.Array)
-    assert_type(num + chunked, pa.ChunkedArray)
-    assert_type(num - 1, pa.Scalar)
-    assert_type(num * 2, pa.Scalar)
-    assert_type(num / 2, pa.Scalar)
-    assert_type(num**2, pa.Scalar)
-    assert_type(num & 3, pa.Scalar)
-    assert_type(num | 3, pa.Scalar)
-    assert_type(num ^ 3, pa.Scalar)
-    assert_type(num << 1, pa.Scalar)
-    assert_type(num >> 1, pa.Scalar)
+    assert_type(num + 1, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
+    assert_type(num + num, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
+    assert_type(
+        num + arr,
+        pa.Array[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(
+        num + chunked,
+        pa.ChunkedArray[pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar],
+    )
+    assert_type(num - 1, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
+    assert_type(num * 2, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
+    assert_type(num / 2, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
+    assert_type(num**2, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
+    assert_type(num & 3, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
+    assert_type(num | 3, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
+    assert_type(num ^ 3, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
+    assert_type(num << 1, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
+    assert_type(num >> 1, pa.Int8Scalar | pa.Int16Scalar | pa.Int32Scalar | pa.Int64Scalar)
     assert_type(bool(pa.scalar(True)), bool)
     assert_type([10, 20, 30][pa.scalar(1, pa.int32())], int)
     assert_type(pa.scalar(1.5).__float__(), float)
