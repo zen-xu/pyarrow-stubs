@@ -219,13 +219,18 @@ def test_mixed_numeric_selection_and_floor():
     assert_type(pc.if_else(m, i, None), pa.Int64Array)
     assert_type(pc.if_else(m, i, [1, 2, 3]), pa.Int64Array)
     assert_type(pc.if_else(m, 1, 2), pa.Int64Array)
-    assert_type(pc.if_else(m, i[0], i[1]), pa.Array[pa.Int64Scalar])
+    assert_type(pc.if_else(m, i[0], i[1]), pa.Int64Array)
     assert_type(pc.if_else(True, i[0], i[1]), pa.Int64Scalar)
     assert_type(pc.if_else(c, i, 1), pa.ChunkedArray[pa.Int64Scalar])
+    assert_type(pc.if_else(c, 1, 2), pa.ChunkedArray[pa.Int64Scalar])
+    assert_type(pc.if_else(m, i8, 1), pa.Array[pc.SignedIntegerScalar])
+    assert_type(pc.if_else(m, k, 1), pa.ChunkedArray[pc.SignedIntegerScalar])
+    assert_type(pc.if_else(m, 1, k), pa.ChunkedArray[pc.SignedIntegerScalar])
+    assert_type(pc.if_else(m, words, "x"), pa.Array[pc.StringScalar])
     assert_type(pc.if_else(m, i, f[0]), pa.DoubleArray)
     assert_type(pc.if_else(m, f, 1.5), pa.DoubleArray)
     assert_type(pc.if_else(m, f32, 1.5), pa.DoubleArray)
-    assert_type(pc.if_else(c, i, f[0]), pa.ChunkedArray[pa.DoubleScalar])
+    assert_type(pc.if_else(c, i, f[0]), pa.ChunkedArray[pc.FloatScalar])
     assert_type(pc.if_else(c, f32, 1.5), pa.ChunkedArray[pa.DoubleScalar])
     pc.floor(pc.if_else(m, f, 1.5))
     pc.floor(pc.if_else(m, f32, 1.5))
@@ -236,9 +241,12 @@ def test_mixed_numeric_selection_and_floor():
 
     assert_type(pc.case_when(cond, i, i[0]), pa.Int64Array)
     assert_type(pc.choose(j, i, 1), pa.Int64Array)
-    assert_type(pc.coalesce(i, k), pa.ChunkedArray[pa.Int64Scalar])
-    assert_type(pc.max_element_wise(i, i[0]), pa.Int64Array)
-    assert_type(pc.min_element_wise(i, k), pa.ChunkedArray[pa.Int64Scalar])
+    assert_type(pc.choose(0, 1, 2), pa.Int64Scalar)
+    assert_type(pc.coalesce(i, i, k), pc.ScalarOrArray[pc.SignedIntegerScalar])
+    assert_type(pc.max_element_wise(i8[0], i8[1]), pa.Int8Scalar)
+    pc.bit_wise_not(pc.max_element_wise(i8[0], i8[1]))
+    pc.sum(pc.max_element_wise(i[0], i[1], i))
+    pc.sum(pc.min_element_wise(i, k))
     pc.floor(pc.coalesce(f, f[0]))
     pc.floor(pc.case_when(cond, f, f[0]))
     pc.floor(pc.choose(j, f, f[0]))
@@ -249,3 +257,7 @@ def test_mixed_numeric_selection_and_floor():
     pc.floor(i + 1)  # E: no-matching-overload
     pc.floor(pc.if_else(m, i, 1))  # E: no-matching-overload
     pc.sum(pc.if_else(m, words, words[0]))  # E: no-matching-overload
+    _wrong_scalar: pa.DoubleScalar = pc.max_element_wise(i8[0], i8[1])  # E: invalid-assignment
+    d32 = pa.array([pa.scalar(1, pa.date32()).as_py()], pa.date32())
+    assert_type(d32 - d32, pa.DurationArray)
+    pc.bit_wise_not(d32 - d32)  # E: no-matching-overload

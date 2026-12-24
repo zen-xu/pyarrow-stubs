@@ -179,6 +179,9 @@ def test_nested_and_encoded_array_subclasses():
     assert_type(maps, pa.MapArray[lib.StringType, lib.Int32Type])
     assert_type(maps.keys, pa.Array[pa.Scalar[lib.StringType]])
     assert_type(maps.items, pa.Array[pa.Scalar[lib.Int32Type]])
+    assert_type(maps.values, pa.StructArray)
+    map_base: pa.ListArray[pa.MapScalar[lib.StringType, lib.Int32Type]] = maps
+    assert_type(map_base.values, pa.StructArray)
 
     structs = pa.StructArray.from_arrays([keys, vals], names=["k", "v"])
     assert_type(structs, pa.StructArray)
