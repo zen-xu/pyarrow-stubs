@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 import pyarrow as pa
 import pyarrow.lib as lib
@@ -92,3 +92,27 @@ def test_record_batch_selection_and_conversions():
     batch.cast(pa.int32())  # E: invalid-argument-type
     batch.take(["id"])  # E: invalid-argument-type
     batch.filter([True], "keep")  # E: invalid-argument-type
+
+
+def test_record_batch_arrow_pycapsule_protocols():
+    class ArrowArrayExportable(Protocol):
+        def __arrow_c_array__(
+            self, requested_schema: object | None = None
+        ) -> tuple[object, object]: ...
+
+    class ArrowStreamExportable(Protocol):
+        def __arrow_c_stream__(self, requested_schema: object | None = None) -> object: ...
+
+    class ArrowDeviceArrayExportable(Protocol):
+        def __arrow_c_device_array__(
+            self, requested_schema: object | None = None, **kwargs: Any
+        ) -> tuple[object, object]: ...
+
+    def consume_array(data: ArrowArrayExportable) -> None: ...
+    def consume_stream(data: ArrowStreamExportable) -> None: ...
+    def consume_device_array(data: ArrowDeviceArrayExportable) -> None: ...
+
+    batch = pa.record_batch({"a": [1]})
+    consume_array(batch)
+    consume_stream(batch)
+    consume_device_array(batch)

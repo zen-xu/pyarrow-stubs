@@ -1603,7 +1603,7 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         >>> n_legs.to_pylist()
         [2, 2, 4, 4, None, 100]
         """
-    def __arrow_c_stream__(self, requested_schema: CapsuleType | None = None) -> CapsuleType:
+    def __arrow_c_stream__(self, requested_schema: object | None = None) -> CapsuleType:
         """
         Export to a C ArrowArrayStream PyCapsule.
 
@@ -3720,7 +3720,7 @@ class RecordBatch(_Tabular[Array[Any]]):
         This is a low-level function intended for expert users.
         """
     def __arrow_c_array__(
-        self, requested_schema: CapsuleType | None = None
+        self, requested_schema: object | None = None
     ) -> tuple[CapsuleType, CapsuleType]:
         """
         Get a pair of PyCapsules containing a C ArrowArray representation of the object.
@@ -3739,7 +3739,7 @@ class RecordBatch(_Tabular[Array[Any]]):
             A pair of PyCapsules containing a C ArrowSchema and ArrowArray,
             respectively.
         """
-    def __arrow_c_stream__(self, requested_schema: CapsuleType | None = None) -> CapsuleType:
+    def __arrow_c_stream__(self, requested_schema: object | None = None) -> CapsuleType:
         """
         Export the batch as an Arrow C stream PyCapsule.
 
@@ -3808,7 +3808,7 @@ class RecordBatch(_Tabular[Array[Any]]):
         This is a low-level function intended for expert users.
         """
     def __arrow_c_device_array__(
-        self, requested_schema: CapsuleType | None = None, **kwargs
+        self, requested_schema: object | None = None, **kwargs
     ) -> tuple[CapsuleType, CapsuleType]:
         """
         Get a pair of PyCapsules containing a C ArrowDeviceArray representation
@@ -5333,7 +5333,7 @@ class Table(_Tabular[ChunkedArray[Any]]):
         n_legs: [[null,5,null,5,null]]
         animal: [[null,"Brittle stars",null,"Brittle stars",null]]
         """
-    def __arrow_c_stream__(self, requested_schema: CapsuleType | None = None) -> CapsuleType:
+    def __arrow_c_stream__(self, requested_schema: object | None = None) -> CapsuleType:
         """
         Export the table as an Arrow C stream PyCapsule.
 

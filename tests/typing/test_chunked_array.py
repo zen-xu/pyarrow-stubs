@@ -1,7 +1,7 @@
 import datetime as dt
 
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 import pyarrow as pa
 
@@ -243,3 +243,12 @@ def test_bare_chunked_array_defaults_to_scalar():
     out = identity(pa.chunked_array([[1, 2]]))
     assert_type(out, pa.ChunkedArray[pa.Scalar[pa.DataType]])
     assert_type(out[0], pa.Scalar[pa.DataType])
+
+
+def test_chunked_array_arrow_c_stream_protocol():
+    class ArrowStreamExportable(Protocol):
+        def __arrow_c_stream__(self, requested_schema: object | None = None) -> object: ...
+
+    def consume(data: ArrowStreamExportable) -> None: ...
+
+    consume(pa.chunked_array([[1, 2]]))
