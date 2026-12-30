@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 import pyarrow as pa
 
@@ -217,3 +217,12 @@ def test_table_joins():
     left.join(right, "id", join_type="cross")  # E: invalid-argument-type
     left.join(right, keys=[0])  # E: invalid-argument-type
     left.join_asof(right, "time", ["id"], tolerance="1s")  # E: invalid-argument-type
+
+
+def test_table_arrow_c_stream_protocol():
+    class ArrowStreamExportable(Protocol):
+        def __arrow_c_stream__(self, requested_schema: object | None = None) -> object: ...
+
+    def consume(data: ArrowStreamExportable) -> None: ...
+
+    consume(pa.table({"a": [1]}))
