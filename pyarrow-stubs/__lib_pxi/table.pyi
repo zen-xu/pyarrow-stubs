@@ -5356,6 +5356,7 @@ class Table(_Tabular[ChunkedArray[Any]]):
         Whether all ChunkedArrays are CPU-accessible.
         """
 
+@overload
 def record_batch(
     data: Mapping[str, Sequence[Any] | Array[Any]]
     | Collection[Array[Any]]
@@ -5365,7 +5366,19 @@ def record_batch(
     names: list[str] | None = None,
     schema: Schema | None = None,
     metadata: MetaData | None = None,
-) -> RecordBatch:
+) -> RecordBatch: ...
+@overload
+def record_batch(
+    data: Mapping[str, Sequence[Any] | Array[Any]]
+    | Collection[Array[Any]]
+    | pd.DataFrame
+    | SupportArrowArray
+    | SupportArrowDeviceArray,
+    names: Schema,
+    schema: None = None,
+    metadata: None = None,
+) -> RecordBatch: ...
+def record_batch(*args, **kwargs):
     """
     Create a pyarrow.RecordBatch from another Python data structure or sequence
     of arrays.
@@ -5515,6 +5528,18 @@ def table(
     names: list[str] | None = None,
     schema: Schema | None = None,
     metadata: MetaData | None = None,
+    nthreads: int | None = None,
+) -> Table: ...
+@overload
+def table(
+    data: Collection[ArrayOrChunkedArray[Any]]
+    | pd.DataFrame
+    | SupportArrowArray
+    | SupportArrowStream
+    | SupportArrowDeviceArray,
+    names: Schema,
+    schema: None = None,
+    metadata: None = None,
     nthreads: int | None = None,
 ) -> Table: ...
 def table(*args, **kwargs):

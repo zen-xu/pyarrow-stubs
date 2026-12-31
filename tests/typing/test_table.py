@@ -19,6 +19,7 @@ def test_table_factories():
     ids = pa.array([1, 2])
     names = pa.chunked_array([["a"], ["b"]])
     assert_type(pa.table({"id": ids, "name": names}, schema), pa.Table)
+    assert_type(pa.table([ids, pa.array(["a", "b"])], schema), pa.Table)
     assert_type(pa.table([ids, names], names=["id", "name"], metadata={b"v": b"1"}), pa.Table)
     assert_type(pa.Table.from_arrays([ids, names], schema=schema), pa.Table)
     assert_type(pa.Table.from_arrays([ids], names=["id"], metadata={"v": "1"}), pa.Table)
@@ -26,8 +27,10 @@ def test_table_factories():
     rows = [{"id": 1, "name": "a"}, {"id": 2, "name": None}]
     assert_type(pa.Table.from_pylist(rows, schema=schema), pa.Table)
     assert_type(pa.Table.from_pylist(rows, metadata={"v": b"1"}), pa.Table)
-    pa.table({"id": ids}, names=["other"])  # E: invalid-argument-type
+    pa.table({"id": ids}, names=["other"])  # E: no-matching-overload
     pa.table({"id": 1})  # E: no-matching-overload
+    pa.table([ids, names], schema, schema=schema)  # E: no-matching-overload
+    pa.table([ids, names], schema, metadata={"v": "1"})  # E: no-matching-overload
     pa.Table.from_pydict({"id": 1})  # E: invalid-argument-type
     pa.Table.from_pylist([1, 2])  # E: invalid-argument-type
     pa.Table.from_arrays([ids], names=[1])  # E: invalid-argument-type
@@ -135,6 +138,8 @@ def test_table_batch_and_struct_round_trips():
 
 def test_table_dataframe_and_python_conversions():
     df = pd.DataFrame({"id": [1, 2]})
+    schema = pa.schema([("id", pa.int64())])
+    assert_type(pa.table(df, schema), pa.Table)
     assert_type(pa.table(df, nthreads=2), pa.Table)
     table = pa.Table.from_pandas(df, preserve_index=False, nthreads=1, columns=["id"], safe=True)
     assert_type(table, pa.Table)

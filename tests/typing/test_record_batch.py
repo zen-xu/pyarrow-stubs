@@ -17,6 +17,7 @@ def test_record_batch_factories():
     ids = pa.array([1, 2])
     names = pa.array(["a", "b"])
     assert_type(pa.record_batch({"id": ids, "name": names}, schema=schema), pa.RecordBatch)
+    assert_type(pa.record_batch([ids, names], schema), pa.RecordBatch)
     assert_type(
         pa.record_batch([ids, names], names=["id", "name"], metadata={"v": "1"}), pa.RecordBatch
     )
@@ -26,12 +27,15 @@ def test_record_batch_factories():
     )
     df = pd.DataFrame({"id": [1, 2]})
     assert_type(pa.record_batch(df), pa.RecordBatch)
+    assert_type(pa.record_batch(df, pa.schema([("id", pa.int64())])), pa.RecordBatch)
     assert_type(
         pa.RecordBatch.from_pandas(df, preserve_index=False, nthreads=1, columns=["id"]),
         pa.RecordBatch,
     )
     structs = pa.StructArray.from_arrays([ids, names], names=["id", "name"])
     assert_type(pa.RecordBatch.from_struct_array(structs), pa.RecordBatch)
+    pa.record_batch([ids, names], schema, schema=schema)  # E: no-matching-overload
+    pa.record_batch([ids, names], schema, metadata={"v": "1"})  # E: no-matching-overload
     pa.RecordBatch.from_struct_array(ids)  # E: invalid-argument-type
     pa.RecordBatch.from_arrays([ids], names=[1])  # E: invalid-argument-type
 
